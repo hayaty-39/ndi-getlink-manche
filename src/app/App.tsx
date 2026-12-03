@@ -10,6 +10,7 @@ import { MuseumRoomsRoute } from "../integration/MuseumRoomsRoute";
 import { QuizRoute } from "../integration/QuizRoute";
 import { TimelineRoute } from "../integration/TimelineRoute";
 import { routeToHash, useHashRoute, type Route } from "./router";
+import { TabBar } from "./TabBar";
 import "./App.css";
 
 const NAV: Route[] = [
@@ -28,6 +29,20 @@ function useLang(services: AppServices) {
   return lang;
 }
 
+/** true quand la media query correspond ; suit les changements (rotation, redimensionnement). */
+function useMediaQuery(query: string) {
+  const read = () => typeof window !== "undefined" && window.matchMedia(query).matches;
+  const [matches, setMatches] = useState(read);
+  useEffect(() => {
+    const media = window.matchMedia(query);
+    const onChange = () => setMatches(media.matches);
+    onChange();
+    media.addEventListener("change", onChange);
+    return () => media.removeEventListener("change", onChange);
+  }, [query]);
+  return matches;
+}
+
 function useConnection(services: AppServices) {
   const [state, setState] = useState(services.network.getState());
   useEffect(() => services.network.subscribe(setState), [services]);
@@ -38,6 +53,8 @@ export function App({ services }: { services: AppServices }) {
   const route = useHashRoute(services.storage);
   useLang(services); // re-rend à chaque changement de langue
   const connection = useConnection(services);
+  // Sur mobile, l'en-tête tient sur une ligne : la balise montre un mot court (le nom complet reste lu).
+  const compact = useMediaQuery("(max-width: 899px)");
   const { t } = services.language;
 
   // La traversée est immersive : plein écran, sans en-tête ni navigation (elle a son bouton « Quitter »).
@@ -58,12 +75,13 @@ export function App({ services }: { services: AppServices }) {
           <ConnectionBeacon
             state={connection}
             label={t("app.net.label")}
-            text={t(`app.net.${connection}`)}
+            text={t(compact ? `app.net.short.${connection}` : `app.net.${connection}`)}
           />
           <LangSwitch language={services.language} />
         </div>
       </header>
       <JourneyAnnouncements services={services} />
+      {/* Ordinateur : navigation en haut. Mobile (< 900 px) : barre du bas (TabBar). */}
       <nav className="app__nav" aria-label={t("app.nav.label")}>
         {NAV.map((r) => (
           <a
@@ -95,6 +113,7 @@ export function App({ services }: { services: AppServices }) {
           <QuizRoute services={services} />
         )}
       </main>
+      <TabBar route={route} language={services.language} />
     </div>
   );
 }
