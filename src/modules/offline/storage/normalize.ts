@@ -77,12 +77,16 @@ export function mergePreferences(current: unknown, patch: Partial<Preferences>):
   return isLang(patch.lang) ? { ...base, lang: patch.lang } : base;
 }
 
+/** Jeux connus (contrat v2, ARCHITECTURE §9) : un score d'un autre jeu est ignoré à la relecture. */
+const GAMES: readonly ScoreEntry["game"][] = ["treasure", "quiz", "duel", "torch"];
+const isGame = (v: unknown): v is ScoreEntry["game"] => GAMES.some((g) => g === v);
+
 /** Vérifie qu'une entrée relue a bien la forme d'un ScoreEntry. */
 export function isScoreEntry(v: unknown): v is ScoreEntry {
   return (
     isRecord(v) &&
     typeof v.id === "string" &&
-    (v.game === "treasure" || v.game === "quiz") &&
+    isGame(v.game) &&
     typeof v.label === "string" &&
     typeof v.score === "number" &&
     typeof v.correct === "number" &&

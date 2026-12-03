@@ -13,6 +13,7 @@ import "../../../shared/styles/base.css";
 import type { Services } from "../../../shared/contracts";
 import { createLanguageService } from "../../../shared/i18n";
 import { createMockNetwork, createMockOffline, createMockStorage, createMockSync } from "../../../shared/mocks";
+import { FaceOffDuel } from "../FaceOffDuel";
 import { FamilyChallenge } from "../FamilyChallenge";
 import { TreasureHunt } from "../TreasureHunt";
 
@@ -31,22 +32,27 @@ const services: Services = {
 
 function Preview() {
   const [exits, setExits] = useState(0);
-  const [game, setGame] = useState<"hunt" | "quiz">(location.hash === "#quiz" ? "quiz" : "hunt");
+  const games = ["hunt", "quiz", "duel"] as const;
+  type Game = (typeof games)[number];
+  const fromHash = games.find((g) => `#${g}` === location.hash);
+  const [game, setGame] = useState<Game>(fromHash ?? "hunt");
   return (
     <div style={{ padding: "var(--space-4)" }}>
       <p style={{ display: "flex", gap: "var(--space-3)", alignItems: "center", color: "var(--ink-300)" }}>
         <button type="button" onClick={() => void language.setLang(language.getLang() === "fr" ? "en" : "fr")}>
           FR / EN
         </button>
-        <button type="button" onClick={() => setGame(game === "hunt" ? "quiz" : "hunt")}>
+        <button type="button" onClick={() => setGame(games[(games.indexOf(game) + 1) % games.length] ?? "hunt")}>
           Jeu : {game}
         </button>
         <span>onExit : {exits}</span>
       </p>
       {game === "hunt" ? (
         <TreasureHunt services={services} onExit={() => setExits((n) => n + 1)} />
-      ) : (
+      ) : game === "quiz" ? (
         <FamilyChallenge services={services} onExit={() => setExits((n) => n + 1)} />
+      ) : (
+        <FaceOffDuel services={services} onExit={() => setExits((n) => n + 1)} />
       )}
     </div>
   );
