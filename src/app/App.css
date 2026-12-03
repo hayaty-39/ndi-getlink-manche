@@ -70,7 +70,8 @@
 .app-tabbar { display: none; }
 
 @media (max-width: 899px) {
-  .app { padding-bottom: calc(68px + env(safe-area-inset-bottom, 0px)); }
+  /* 68 px de barre + 24 px pour le portail doré qui dépasse au-dessus de la barre. */
+  .app { padding-bottom: calc(92px + env(safe-area-inset-bottom, 0px)); }
   .app__nav { display: none; }
   .app__main:not(.app__main--flush) { padding-top: var(--space-4); }
 
