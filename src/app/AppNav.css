@@ -1,0 +1,84 @@
+/* Navigation à 4 portes (brief v2-5). Téléphone d'abord : barre fixe en bas. */
+.doors {
+  position: fixed;
+  z-index: 50;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  padding: var(--space-1) var(--space-2) calc(var(--space-1) + env(safe-area-inset-bottom));
+  border-top: 1px solid var(--border);
+  background: color-mix(in srgb, var(--bg-deep) 94%, transparent);
+  backdrop-filter: blur(10px);
+}
+.doors__door {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 2px;
+  min-height: 56px;
+  border-radius: var(--radius-s);
+  color: var(--ink-300);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-decoration: none;
+  transition: color var(--dur-fast) var(--ease-out), transform var(--dur-fast) var(--ease-out);
+}
+.doors__door:active { transform: scale(0.94); }
+.doors__icon {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: transform var(--dur-base) var(--ease-out);
+}
+.doors__door:hover { color: var(--ink-100); }
+.doors__door:hover .doors__icon { transform: translateY(-2px) scale(1.08); }
+.doors__door[aria-current="page"] { color: var(--gold-400); }
+/* Porte ouverte : une petite lumière s'allume au-dessus. */
+.doors__door::before {
+  content: "";
+  position: absolute;
+  top: 2px;
+  width: 22px;
+  height: 3px;
+  border-radius: 3px;
+  background: var(--gold-400);
+  box-shadow: 0 0 12px var(--gold-400);
+  opacity: 0;
+  transform: scaleX(0.2);
+  transition: opacity var(--dur-base) var(--ease-out), transform var(--dur-base) var(--ease-out);
+}
+.doors__door[aria-current="page"]::before { opacity: 1; transform: none; }
+
+/* ---------- Ordinateur : dans l'en-tête, en ligne ---------- */
+@media (min-width: 900px) {
+  .doors {
+    position: static;
+    display: flex;
+    gap: var(--space-1);
+    padding: 0;
+    border: 0;
+    background: none;
+    backdrop-filter: none;
+  }
+  .doors__door {
+    display: inline-flex;
+    gap: var(--space-2);
+    min-height: 44px;
+    padding: 0 var(--space-4);
+    font-size: 0.9375rem;
+  }
+  .doors__door::before { top: auto; bottom: 0; left: var(--space-4); right: var(--space-4); width: auto; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .doors__door,
+  .doors__icon,
+  .doors__door::before { transition: none; }
+  .doors__door:hover .doors__icon { transform: none; }
+}

@@ -1,0 +1,102 @@
+/* Tunnel de lumière. Uniquement les variables de tokens.css ; seules transform et opacity sont animées. */
+.lt {
+  --lt-color: var(--cyan-300);
+  --lt-trail: var(--gold-400);
+  --lt-ring-dur: 2.6s;
+  --lt-ray-dur: 1.3s;
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.lt[data-tone="gold"] {
+  --lt-color: var(--gold-400);
+  --lt-trail: var(--gold-200);
+}
+.lt[data-speed="warp"] {
+  --lt-ring-dur: 0.55s;
+  --lt-ray-dur: 0.35s;
+}
+
+/* Point de fuite : petite lumière au bout du tunnel. */
+.lt__core {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 18vmin;
+  height: 18vmin;
+  margin: -9vmin 0 0 -9vmin;
+  border-radius: 50%;
+  background: radial-gradient(circle, color-mix(in srgb, var(--lt-color) 55%, transparent), transparent 68%);
+  transition: transform var(--dur-slow) var(--ease-out);
+}
+.lt[data-speed="warp"] .lt__core { transform: scale(5); }
+
+/* Arches : forme de voûte (haut arrondi, bas presque droit), comme la section du tunnel. */
+.lt__ring {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 92vmax;
+  height: 74vmax;
+  margin: -37vmax 0 0 -46vmax;
+  border: 2px solid var(--lt-color);
+  border-radius: 50% 50% 12% 12% / 62% 62% 10% 10%;
+  box-shadow: 0 0 18px color-mix(in srgb, var(--lt-color) 60%, transparent),
+    inset 0 0 18px color-mix(in srgb, var(--lt-color) 35%, transparent);
+  opacity: 0;
+  transform: scale(0.02);
+  animation: lt-rush var(--lt-ring-dur) linear infinite;
+  animation-delay: calc(var(--i) * var(--lt-ring-dur) / -9);
+}
+@keyframes lt-rush {
+  0% { transform: scale(0.02); opacity: 0; }
+  20% { opacity: 0.85; }
+  100% { transform: scale(1.35); opacity: 0; }
+}
+
+/* Traînées : une barre tournée autour du point de fuite, dont la lumière file vers l'extérieur. */
+.lt__ray {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 75vmax;
+  height: 2px;
+  transform-origin: 0 50%;
+  transform: rotate(var(--a));
+}
+.lt__streak {
+  display: block;
+  width: 40%;
+  height: 100%;
+  border-radius: 2px;
+  background: linear-gradient(90deg, transparent, var(--lt-trail));
+  opacity: 0;
+  transform: translateX(0) scaleX(0.2);
+  transform-origin: 0 50%;
+  animation: lt-streak var(--lt-ray-dur) cubic-bezier(.55, 0, 1, .45) infinite;
+  animation-delay: calc(var(--i) * -0.37s);
+}
+.lt__ray:nth-child(3n) .lt__streak { --lt-trail: var(--lt-color); height: 1px; }
+@keyframes lt-streak {
+  0% { transform: translateX(5%) scaleX(0.2); opacity: 0; }
+  25% { opacity: 0.9; }
+  100% { transform: translateX(250%) scaleX(1.2); opacity: 0; }
+}
+
+.lt[data-paused="true"] .lt__ring,
+.lt[data-paused="true"] .lt__streak { animation-play-state: paused; }
+
+/* Figé : quelques arches immobiles à des profondeurs différentes, sans traînées. */
+.lt[data-speed="still"] .lt__ring {
+  animation: none;
+  opacity: 0.35;
+  transform: scale(calc(0.12 + var(--i) * 0.11));
+}
+.lt[data-speed="still"] .lt__streak { animation: none; opacity: 0; }
+
+@media (prefers-reduced-motion: reduce) {
+  .lt__ring { animation: none; opacity: 0.35; transform: scale(calc(0.12 + var(--i) * 0.11)); }
+  .lt__streak { animation: none; opacity: 0; }
+  .lt__core { transition: none; }
+}

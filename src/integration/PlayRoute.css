@@ -1,0 +1,87 @@
+/* #/play — Pause en famille (brief v2-6). */
+.play {
+  display: grid;
+  gap: var(--space-8);
+  max-width: 1080px;
+  margin: 0 auto;
+}
+.play__eyebrow {
+  margin: 0 0 var(--space-2);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+.play__title { font-size: clamp(2.5rem, 10vw, 4.5rem); line-height: 1; }
+.play__lead { margin: var(--space-3) 0 0; max-width: 44ch; color: var(--ink-300); }
+
+.play__doors { display: grid; gap: var(--space-6); }
+
+/* Une porte = une arche du tunnel. Asymétrique : la chasse est plus haute que le quiz. */
+.arch {
+  --arch-color: var(--gold-400);
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  align-content: end;
+  gap: var(--space-2);
+  min-height: 300px;
+  padding: var(--space-12) var(--space-6) var(--space-6);
+  overflow: hidden;
+  border: 1.5px solid var(--arch-color);
+  border-radius: 999px 999px var(--radius-m) var(--radius-m);
+  color: var(--ink-100);
+  text-decoration: none;
+  transition: transform var(--dur-base) var(--ease-out), border-color var(--dur-base) var(--ease-out);
+}
+.arch--quiz { --arch-color: var(--cyan-300); min-height: 260px; }
+/* Lumière intérieure : invisible au repos, elle « monte » au survol (ouverture de la porte). */
+.arch__light {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: radial-gradient(ellipse at 50% 110%, color-mix(in srgb, var(--arch-color) 32%, transparent), transparent 65%);
+  opacity: 0.35;
+  transform: translateY(30%);
+  transition: opacity var(--dur-slow) var(--ease-out), transform var(--dur-slow) var(--ease-out);
+}
+.arch:hover,
+.arch:focus-visible { transform: translateY(-6px); }
+.arch:hover .arch__light,
+.arch:focus-visible .arch__light { opacity: 1; transform: none; }
+.arch:active { transform: scale(0.98); }
+.arch__num {
+  position: absolute;
+  top: var(--space-8);
+  left: 50%;
+  transform: translateX(-50%);
+  font-family: "Unbounded", sans-serif;
+  font-weight: 600;
+  font-size: 3.5rem;
+  line-height: 1;
+  color: color-mix(in srgb, var(--arch-color) 30%, transparent);
+}
+.arch__name { font-family: "Instrument Serif", serif; font-size: 2.25rem; line-height: 1.05; color: var(--arch-color); }
+.arch__rule { color: var(--ink-100); }
+.arch__meta { font-size: 0.875rem; color: var(--ink-300); }
+.arch__go {
+  justify-self: start;
+  margin-top: var(--space-2);
+  padding: var(--space-2) var(--space-4);
+  border-radius: 999px;
+  background: var(--arch-color);
+  color: var(--abyss-950);
+  font-weight: 600;
+}
+.play__note { margin: 0; color: var(--ink-300); font-size: 0.9375rem; }
+
+@media (min-width: 760px) {
+  .play__doors { grid-template-columns: 1.25fr 1fr; align-items: end; }
+  .arch { min-height: 440px; }
+  .arch--quiz { min-height: 360px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .arch, .arch__light { transition: none; }
+  .arch:hover, .arch:focus-visible { transform: none; }
+}
