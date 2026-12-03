@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none" stroke="#000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+  <title>Ondes gravitationnelles</title>
+  <circle cx="27" cy="30" r="3" vector-effect="non-scaling-stroke"/>
+  <circle cx="37" cy="30" r="3" vector-effect="non-scaling-stroke"/>
+  <circle cx="32" cy="30" r="10" vector-effect="non-scaling-stroke"/>
+  <circle cx="32" cy="30" r="17" stroke-dasharray="3 3" vector-effect="non-scaling-stroke"/>
+  <circle cx="32" cy="30" r="24" stroke-dasharray="1.5 4" vector-effect="non-scaling-stroke"/>
+  <path d="M14 60h36" vector-effect="non-scaling-stroke"/>
+</svg>

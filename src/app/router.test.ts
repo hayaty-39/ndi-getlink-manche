@@ -7,6 +7,11 @@ describe("router", () => {
     expect(parseRoute("")).toEqual({ name: "home" });
     expect(parseRoute("#/rooms")).toEqual({ name: "rooms" });
     expect(parseRoute("#/room/inventions")).toEqual({ name: "room", id: "inventions" });
+    expect(parseRoute("#/room/inventions/crispr-2012")).toEqual({
+      name: "room",
+      id: "inventions",
+      objectId: "crispr-2012",
+    });
     expect(parseRoute("#/timeline")).toEqual({ name: "timeline" });
     expect(parseRoute("#/journey")).toEqual({ name: "journey" });
     expect(parseRoute("#/living")).toEqual({ name: "living" });
@@ -14,13 +19,31 @@ describe("router", () => {
     expect(parseRoute("#/quiz")).toEqual({ name: "quiz" });
   });
 
+  it("lit l'année et le filtre de la frise, et ignore les valeurs invalides", () => {
+    expect(parseRoute("#/timeline?year=2015&cat=discovery")).toEqual({
+      name: "timeline",
+      year: 2015,
+      cat: "discovery",
+    });
+    expect(parseRoute("#/timeline?year=abc&cat=nope")).toEqual({ name: "timeline" });
+    expect(routeToHash({ name: "timeline", year: 2042, cat: "innovation" })).toBe(
+      "#/timeline?year=2042&cat=innovation",
+    );
+    expect(routeToHash({ name: "timeline" })).toBe("#/timeline");
+    expect(parseRoute(routeToHash({ name: "timeline", year: 2007 }))).toEqual({ name: "timeline", year: 2007 });
+  });
+
   it("renvoie l'accueil pour une route inconnue", () => {
     expect(parseRoute("#/nope")).toEqual({ name: "home" });
     expect(parseRoute("#/room/")).toEqual({ name: "home" });
+    expect(parseRoute("#/room/a/b/c")).toEqual({ name: "home" });
   });
 
   it("fait l'aller-retour route ↔ hash", () => {
     expect(routeToHash({ name: "room", id: "discoveries" })).toBe("#/room/discoveries");
+    expect(routeToHash({ name: "room", id: "discoveries", objectId: "higgs-boson-2012" })).toBe(
+      "#/room/discoveries/higgs-boson-2012",
+    );
     expect(hashToPath(routeToHash({ name: "quiz" }))).toBe("/quiz");
     expect(hashToPath("#/rooms/")).toBe("/rooms");
   });
