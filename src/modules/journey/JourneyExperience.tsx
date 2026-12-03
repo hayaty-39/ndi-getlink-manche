@@ -175,7 +175,12 @@ export function JourneyExperience({ services, onExit, onOpenActivity }: JourneyE
               <p className="jr__offline" data-state={offlineStatus.state}>
                 {t(`journey.offline.${offlineStatus.state}`)}
               </p>
-              <button type="button" className="jr-btn jr-btn--primary" onClick={() => journey.start()}>
+              {/* Un seul bouton doré : si la carte « Pause en famille » est ouverte (démo), elle le porte. */}
+              <button
+                type="button"
+                className={breakOpen ? "jr-btn jr-btn--ghost" : "jr-btn jr-btn--primary"}
+                onClick={() => journey.start()}
+              >
                 {t("journey.start")}
               </button>
             </>
