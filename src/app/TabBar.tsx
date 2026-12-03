@@ -14,6 +14,8 @@ const ACTIVITIES: Tab[] = [
   { route: { name: "living" }, icon: "relic" },
   { route: { name: "hunt" }, icon: "treasure" },
   { route: { name: "quiz" }, icon: "quiz" },
+  { route: { name: "duel" }, icon: "duel" },
+  { route: { name: "torch" }, icon: "torch" },
   { route: { name: "play" }, icon: "activities" },
   { route: { name: "passport" }, icon: "passport" },
 ];

@@ -7,13 +7,14 @@ import { JourneyRoute } from "../integration/JourneyRoute";
 import { LivingRoute } from "../integration/LivingRoute";
 import { MuseumHomeRoute } from "../integration/MuseumHomeRoute";
 import { MuseumRoomsRoute } from "../integration/MuseumRoomsRoute";
-import { ComingSoonRoute } from "../integration/ComingSoonRoute";
 import { DemoRoute } from "../integration/DemoRoute";
+import { DuelRoute } from "../integration/DuelRoute";
 import { JuryTourBar } from "../integration/JuryTourBar";
 import { PassportRoute } from "../integration/PassportRoute";
 import { PlayRoute } from "../integration/PlayRoute";
 import { QuizRoute } from "../integration/QuizRoute";
 import { TimelineRoute } from "../integration/TimelineRoute";
+import { TorchRoute } from "../integration/TorchRoute";
 import { AppNav } from "./AppNav";
 import { CrashBoundary } from "./CrashBoundary";
 import { CrossingBar } from "./CrossingBar";
@@ -46,8 +47,9 @@ function Page({ route, services }: { route: Route; services: AppServices }) {
     case "passport":
       return <PassportRoute services={services} />;
     case "duel":
+      return <DuelRoute services={services} />;
     case "torch":
-      return <ComingSoonRoute services={services} game={route.name} />;
+      return <TorchRoute services={services} />;
     case "demo":
       return <DemoRoute services={services} />;
     case "journey":
