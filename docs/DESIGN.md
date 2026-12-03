@@ -129,7 +129,7 @@ Inspiration : la photo d'un tunnel filmé en pose longue (arches de lumière cya
 
 | # | Écran | Concept | Point focal | Moment « wow » |
 |---|---|---|---|---|
-| v2-1 | Page d'entrée (`PortalIntro`) | On entre dans le tunnel avant d'entrer dans le musée. | Le grand chiffre de l'année, qui défile de 2006 à 2046. | Au clic, le tunnel accélère, un flash doré, et le musée apparaît. |
+| v2-1 | Page d'entrée (`PortalIntro`) | « Le Wi-Fi devient tunnel » : la coupure de réseau se transforme en voyage. | Un grand symbole Wi-Fi qui émet. | On maintient le bouton : les barres meurent une à une, l'écran grésille, « Plus de réseau. » ; puis les ondes se rallument en or, des piliers tombent jusqu'au sol et elles deviennent les arches du tunnel, dans lequel on plonge (l'année file jusqu'à 2046). |
 | v2-2 | Changement de page (`RouteWarp`) | Chaque clic est un petit saut dans le temps. | La page qui arrive, qui monte de la profondeur. | Des traînées de lumière traversent l'écran en 0,45 s. |
 | v2-3 | Coupure réseau (`NetworkStage`) | La coupure n'est pas une erreur, c'est le moment où le portail s'allume. | La phrase « Le portail s'allume. » | L'écran s'éteint puis le tunnel s'allume en or ; au retour, une vague cyan et l'état réel de la synchronisation. |
 | v2-4 | Barre de traversée (`CrossingBar`) | On sait toujours où on est pendant la traversée. | La navette sur la ligne Folkestone → Calais. | La ligne devient cyan sous la Manche. |
@@ -137,4 +137,4 @@ Inspiration : la photo d'un tunnel filmé en pose longue (arches de lumière cya
 | v2-6 | Jeux (`#/play`) | Deux portes en arche du tunnel, une par jeu. | La grande arche de la chasse au trésor. | La porte s'éclaire de l'intérieur au survol. |
 | v2-7 | Carnet (`#/passport`) | Un tampon par salle, énigme et quiz ; la synchronisation visible. | Le grand compteur de tampons. | Les tampons gagnés « s'abattent » un par un. |
 
-Auto-critique (§8, §9) : seules `transform` et `opacity` sont animées ; une animation continue par écran (le tunnel ; l'anneau du bouton d'entrée ne pulse que 3 fois) ; tout est figé avec `prefers-reduced-motion` ; aucune couleur en dur ; le texte de la page d'entrée a un voile sombre derrière lui pour garder le contraste au-dessus des traînées.
+Auto-critique (§8, §9) : seules `transform` et `opacity` sont animées ; une animation continue par écran (le tunnel ; sur la page d'entrée, une seule animation continue à la fois (le Wi-Fi qui émet, puis le tunnel)) ; tout est figé avec `prefers-reduced-motion` ; aucune couleur en dur ; le texte de la page d'entrée a un voile sombre derrière lui pour garder le contraste au-dessus des traînées.

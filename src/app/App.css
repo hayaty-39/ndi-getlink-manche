@@ -1,4 +1,4 @@
-.app { min-height: 100vh; display: flex; flex-direction: column; }
+.app { min-height: 100vh; display: flex; flex-direction: column; overflow-x: clip; }
 .app__header {
   position: sticky;
   top: 0;
