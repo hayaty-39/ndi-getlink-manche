@@ -1,0 +1,329 @@
+/* Module games — défi en famille (OU-4). Uniquement les variables de src/shared/styles/tokens.css.
+   Préfixe gm- ; sélecteurs préfixés par le bloc pour primer sur App.css. Animations : transform/opacity. */
+
+.gm-quiz {
+  --gm-team-0: var(--gold-400);
+  --gm-team-1: var(--cyan-300);
+  display: grid;
+  gap: var(--space-6);
+  max-width: 760px;
+  margin: 0 auto;
+}
+.gm-quiz [data-team="0"] { --gm-team: var(--gm-team-0); }
+.gm-quiz [data-team="1"] { --gm-team: var(--gm-team-1); }
+
+.gm-quiz .gm-quiz__header { display: flex; }
+.gm-quiz .gm-quiz__error {
+  margin: 0;
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--signal-degraded);
+  border-radius: var(--radius-s);
+  color: var(--ink-100);
+}
+.gm-quiz .gm-quiz__eyebrow {
+  margin: 0 0 var(--space-2);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+.gm-quiz .gm-quiz__title {
+  font-size: clamp(2rem, 7vw, 3.25rem);
+  line-height: 1.05;
+  color: var(--ink-100);
+  max-width: 14ch;
+}
+.gm-quiz .gm-quiz__lead {
+  margin: var(--space-3) 0 0;
+  max-width: 48ch;
+  color: var(--ink-300);
+}
+.gm-quiz :is(h1, h2)[tabindex="-1"]:focus { outline: none; }
+.gm-quiz :is(h1, h2)[tabindex="-1"]:focus-visible { outline: 2px solid var(--gold-400); outline-offset: 4px; }
+
+/* ---------- Lanterne : un cœur et un halo dont l'opacité suit le score (--gm-glow, 0 → 1) ---------- */
+.gm-lantern {
+  --gm-size: 48px;
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  width: var(--gm-size);
+  height: var(--gm-size);
+  flex: none;
+}
+.gm-lantern__glow {
+  position: absolute;
+  inset: -40%;
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--gm-team, var(--gold-400)) 0%, transparent 65%);
+  opacity: calc(0.12 + var(--gm-glow, 0) * 0.6);
+  transition: opacity var(--dur-slow) var(--ease-out);
+}
+.gm-lantern__core {
+  position: relative;
+  width: 42%;
+  height: 42%;
+  border: 1.5px solid var(--gm-team, var(--gold-400));
+  border-radius: 50%;
+  background: var(--gm-team, var(--gold-400));
+  opacity: calc(0.35 + var(--gm-glow, 0) * 0.65);
+  transition: opacity var(--dur-slow) var(--ease-out);
+}
+.gm-lantern--small { --gm-size: 32px; }
+.gm-lantern--big { --gm-size: clamp(96px, 30vw, 160px); }
+
+/* ---------- Départ ---------- */
+.gm-setup { display: grid; gap: var(--space-4); }
+.gm-setup__teams {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-4);
+}
+.gm-setup__field {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  column-gap: var(--space-3);
+  row-gap: var(--space-2);
+}
+.gm-setup__field .gm-lantern { grid-row: span 2; }
+.gm-setup__label { font-weight: 600; color: var(--ink-100); }
+.gm-setup__input {
+  min-height: 48px;
+  width: 100%;
+  padding: 0 var(--space-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-s);
+  background: var(--surface);
+  color: var(--ink-100);
+  font: inherit;
+}
+.gm-setup__input:focus-visible { outline: 2px solid var(--gold-400); outline-offset: 2px; border-color: var(--gold-400); }
+.gm-quiz .gm-setup__hint { margin: 0; font-size: 0.875rem; color: var(--ink-300); }
+
+.gm-quiz .gm-rules { display: grid; gap: var(--space-3); }
+.gm-quiz .gm-rules__title { font-size: 1.5rem; color: var(--ink-100); }
+.gm-rules__list {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding-left: var(--space-6);
+  color: var(--ink-300);
+}
+
+/* ---------- Tableau des scores : l'équipe active est éclairée, l'autre reste dans l'ombre ---------- */
+.gm-scoreboard {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-3);
+}
+.gm-scoreboard__team {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  grid-template-areas: "lantern score" "name name";
+  align-items: center;
+  gap: var(--space-3);
+  min-width: 0;
+  padding: var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-m);
+  background: var(--surface);
+  opacity: 0.6;
+  transition: opacity var(--dur-base) var(--ease-out);
+}
+.gm-scoreboard__team[data-active="true"] { opacity: 1; border-color: var(--gm-team); }
+.gm-scoreboard__team .gm-lantern { --gm-size: 32px; grid-area: lantern; }
+.gm-scoreboard__name {
+  grid-area: name;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 600;
+  color: var(--ink-100);
+}
+.gm-scoreboard__score {
+  grid-area: score;
+  justify-self: end;
+  font-family: "Unbounded", sans-serif;
+  font-weight: 600;
+  font-size: 1.5rem;
+  line-height: 1;
+  color: var(--gm-team);
+}
+
+/* ---------- « Au tour de… » ---------- */
+.gm-quiz .gm-handoff { display: grid; gap: var(--space-4); padding: var(--space-6); }
+.gm-quiz .gm-handoff__title { display: grid; gap: var(--space-2); }
+.gm-handoff__turn {
+  font-family: "Instrument Sans", sans-serif;
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--ink-300);
+}
+.gm-handoff__team {
+  overflow-wrap: anywhere;
+  font-size: clamp(2rem, 8vw, 3.25rem);
+  line-height: 1.05;
+  color: var(--gm-team);
+}
+
+/* ---------- Question (point focal) ---------- */
+.gm-quiz .gm-question { display: grid; gap: var(--space-4); padding: var(--space-6); }
+.gm-question__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+.gm-question__meta { display: grid; gap: var(--space-2); justify-items: start; }
+.gm-quiz .gm-question__count { margin: 0; font-size: 0.875rem; color: var(--ink-300); }
+.gm-quiz .gm-question__text {
+  font-size: clamp(1.375rem, 4.6vw, 1.875rem);
+  line-height: 1.25;
+  color: var(--ink-100);
+}
+
+/* Chrono : grand chiffre dans un anneau doré qui se vide. */
+.gm-timer {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: clamp(88px, 24vw, 112px);
+  aspect-ratio: 1;
+  flex: none;
+}
+.gm-timer__ring { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); }
+.gm-timer__track { fill: none; stroke: var(--border); stroke-width: 5; }
+.gm-timer__fill {
+  fill: none;
+  stroke: var(--gold-400);
+  stroke-width: 5;
+  stroke-linecap: round;
+}
+.gm-timer__value {
+  font-family: "Unbounded", sans-serif;
+  font-weight: 600;
+  font-size: clamp(2rem, 9vw, 2.75rem);
+  line-height: 1;
+  color: var(--ink-100);
+}
+.gm-timer__value[data-urgent="true"] { color: var(--gold-400); }
+
+.gm-quiz .gm-choices {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.gm-quiz .gm-choices__btn {
+  width: 100%;
+  min-height: 52px;
+  justify-content: flex-start;
+  text-align: left;
+}
+
+/* ---------- Correction ---------- */
+.gm-verdict {
+  display: grid;
+  gap: var(--space-3);
+  animation: gm-quiz-fade var(--dur-base) var(--ease-out);
+}
+.gm-verdict:focus { outline: none; }
+.gm-verdict:focus-visible { outline: 2px solid var(--gold-400); outline-offset: 4px; }
+.gm-quiz .gm-verdict__result {
+  margin: 0;
+  font-family: "Instrument Serif", serif;
+  font-size: 1.5rem;
+  color: var(--ink-100);
+}
+.gm-verdict[data-correct="true"] .gm-verdict__result { color: var(--gold-200); }
+.gm-quiz .gm-verdict__answer { margin: 0; color: var(--ink-100); }
+.gm-quiz .gm-verdict__source { margin: 0; font-size: 0.875rem; color: var(--ink-300); }
+.gm-verdict__source-label { font-weight: 600; }
+
+/* ---------- Résultats ---------- */
+.gm-results {
+  display: grid;
+  gap: var(--space-8);
+  justify-items: center;
+  text-align: center;
+}
+.gm-results__lanterns {
+  display: flex;
+  justify-content: center;
+  gap: clamp(var(--space-6), 10vw, var(--space-16));
+  padding: var(--space-16) 0 var(--space-8);
+  /* Le halo déborde de la lanterne : on le contient (pas de défilement horizontal à 360 px). */
+  width: 100%;
+  overflow: hidden;
+}
+.gm-results__lanterns .gm-lantern[data-lit="true"] { animation: gm-quiz-light var(--dur-slow) var(--ease-out) 300ms both; }
+.gm-results__intro { display: grid; justify-items: center; }
+.gm-quiz .gm-results__title {
+  font-size: clamp(2rem, 7vw, 3.25rem);
+  line-height: 1.05;
+  color: var(--ink-100);
+  overflow-wrap: anywhere;
+}
+.gm-results__scores {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-3);
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.gm-results__team {
+  display: grid;
+  gap: var(--space-1);
+  justify-items: center;
+  min-width: 0;
+  padding: var(--space-4) var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-m);
+  background: var(--surface);
+}
+.gm-results__team[data-lit="true"] { border-color: var(--gm-team); }
+.gm-results__name { max-width: 100%; overflow-wrap: anywhere; font-weight: 600; color: var(--ink-100); }
+.gm-results__value {
+  font-family: "Unbounded", sans-serif;
+  font-weight: 600;
+  font-size: clamp(2.5rem, 13vw, 4.5rem);
+  line-height: 1;
+  color: var(--gm-team);
+}
+.gm-results__unit { font-family: "Instrument Sans", sans-serif; font-size: 0.875rem; color: var(--ink-300); }
+.gm-results__detail { font-size: 0.875rem; color: var(--ink-300); }
+.gm-results__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-3);
+}
+
+@keyframes gm-quiz-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes gm-quiz-light {
+  from { opacity: 0.3; transform: scale(0.8); }
+  to { opacity: 1; transform: none; }
+}
+
+@media (min-width: 640px) {
+  .gm-scoreboard__team { grid-template-columns: auto 1fr auto; grid-template-areas: "lantern name score"; }
+  .gm-setup__teams { grid-template-columns: 1fr 1fr; }
+  .gm-quiz .gm-choices { grid-template-columns: 1fr 1fr; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gm-lantern__glow,
+  .gm-lantern__core,
+  .gm-scoreboard__team { transition: none; }
+  .gm-results__lanterns .gm-lantern[data-lit="true"] { animation: gm-quiz-fade var(--dur-fast) linear both; }
+  .gm-verdict { animation: none; }
+}
