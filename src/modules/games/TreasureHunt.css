@@ -1,0 +1,344 @@
+/* Module games — chasse au trésor (OU-3). Uniquement les variables de src/shared/styles/tokens.css.
+   Préfixe gm- ; sélecteurs préfixés par le bloc pour primer sur App.css. Transform/opacity uniquement. */
+
+.gm-hunt {
+  position: relative;
+  display: grid;
+  gap: var(--space-6);
+  max-width: 760px;
+  margin: 0 auto;
+  isolation: isolate;
+}
+.gm-hunt .gm-hunt__header { display: flex; }
+.gm-hunt .gm-hunt__loading { color: var(--ink-300); }
+.gm-hunt .gm-hunt__error {
+  margin: 0;
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--signal-degraded);
+  border-radius: var(--radius-s);
+  color: var(--ink-100);
+}
+
+/* ---------- Filigrane : l'année de l'énigme ---------- */
+.gm-hunt .gm-hunt__watermark {
+  position: absolute;
+  z-index: -1;
+  top: 2.5rem;
+  right: -0.06em;
+  font-family: "Unbounded", sans-serif;
+  font-weight: 600;
+  font-size: clamp(6rem, 28vw, 15rem);
+  line-height: 1;
+  letter-spacing: -0.04em;
+  color: var(--surface);
+  pointer-events: none;
+  user-select: none;
+}
+
+/* ---------- Intro ---------- */
+.gm-hunt .gm-hunt__eyebrow {
+  margin: 0 0 var(--space-2);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+.gm-hunt .gm-hunt__title {
+  font-size: clamp(2rem, 7vw, 3.25rem);
+  line-height: 1.05;
+  color: var(--ink-100);
+  max-width: 14ch;
+}
+.gm-hunt .gm-hunt__lead {
+  margin: var(--space-3) 0 0;
+  max-width: 48ch;
+  color: var(--ink-300);
+}
+
+/* ---------- Constellation : 5 nœuds reliés par un fil ---------- */
+.gm-constellation {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.gm-constellation::before {
+  /* le fil, éteint */
+  content: "";
+  position: absolute;
+  top: 9px;
+  left: 10%;
+  right: 10%;
+  height: 1px;
+  background: var(--border);
+}
+.gm-constellation__node {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+}
+.gm-constellation__dot {
+  width: 18px;
+  height: 18px;
+  border: 1.5px solid var(--border);
+  border-radius: 50%;
+  background: var(--bg);
+  transition: transform var(--dur-base) var(--ease-out), opacity var(--dur-base) var(--ease-out);
+}
+.gm-constellation__node[data-state="current"] .gm-constellation__dot {
+  border-color: var(--gold-400);
+  transform: scale(1.25);
+}
+.gm-constellation__node[data-state="solved"] .gm-constellation__dot {
+  border-color: var(--gold-400);
+  background: var(--gold-400);
+}
+.gm-constellation__year {
+  font-family: "Unbounded", sans-serif;
+  font-weight: 600;
+  font-size: 0.75rem;
+  color: var(--ink-300);
+}
+.gm-constellation__node[data-state="solved"] .gm-constellation__year,
+.gm-constellation__node[data-state="current"] .gm-constellation__year { color: var(--gold-200); }
+
+/* ---------- Carte de l'énigme (point focal) ---------- */
+.gm-hunt .gm-riddle {
+  display: grid;
+  gap: var(--space-4);
+  padding: var(--space-6);
+}
+.gm-riddle__top {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+.gm-hunt .gm-riddle__count {
+  margin: 0;
+  font-size: 0.875rem;
+  color: var(--ink-300);
+}
+.gm-hunt .gm-riddle__points {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  margin: 0;
+}
+.gm-riddle__points-value {
+  font-family: "Unbounded", sans-serif;
+  font-weight: 600;
+  font-size: clamp(2rem, 9vw, 2.75rem);
+  line-height: 1;
+  color: var(--gold-400);
+}
+.gm-riddle__points-label { font-size: 0.8125rem; color: var(--ink-300); }
+.gm-hunt .gm-riddle__question {
+  font-size: clamp(1.375rem, 4.6vw, 1.875rem);
+  line-height: 1.25;
+  color: var(--ink-100);
+}
+.gm-riddle__question:focus { outline: none; }
+.gm-riddle__question:focus-visible { outline: 2px solid var(--gold-400); outline-offset: 4px; }
+
+/* ---------- Indices ---------- */
+.gm-hunt .gm-hints__title {
+  margin-bottom: var(--space-2);
+  font-family: "Instrument Sans", sans-serif;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink-300);
+}
+.gm-hints__list {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.gm-hints__item {
+  padding-left: var(--space-3);
+  border-left: 1px dashed var(--gold-200);
+  color: var(--ink-100);
+  animation: gm-fade var(--dur-base) var(--ease-out);
+}
+.gm-hints__label { font-weight: 600; color: var(--gold-200); }
+
+/* ---------- Réponses ---------- */
+.gm-choices {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.gm-hunt .gm-choices__btn {
+  width: 100%;
+  min-height: 52px;
+  justify-content: flex-start;
+  text-align: left;
+}
+.gm-hunt .gm-choices__btn[data-wrong="true"] {
+  cursor: default;
+  opacity: 0.45;
+  text-decoration: line-through;
+}
+.gm-hunt .gm-feedback {
+  min-height: 1.5em;
+  margin: 0;
+  color: var(--gold-200);
+}
+
+/* ---------- Réussite ---------- */
+.gm-solved {
+  display: grid;
+  gap: var(--space-3);
+  justify-items: start;
+  animation: gm-fade var(--dur-base) var(--ease-out);
+}
+.gm-solved:focus { outline: none; }
+.gm-solved:focus-visible { outline: 2px solid var(--gold-400); outline-offset: 4px; }
+.gm-hunt .gm-solved__answer {
+  margin: 0;
+  font-family: "Instrument Serif", serif;
+  font-size: 1.5rem;
+  color: var(--ink-100);
+}
+.gm-hunt .gm-solved__reward {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  margin: 0;
+}
+.gm-solved__points {
+  font-family: "Unbounded", sans-serif;
+  font-weight: 600;
+  color: var(--gold-400);
+}
+.gm-hunt .gm-solved__source {
+  margin: 0;
+  font-size: 0.875rem;
+  color: var(--ink-300);
+}
+.gm-solved__source-label { font-weight: 600; }
+
+/* ---------- Écran final ---------- */
+.gm-final {
+  display: grid;
+  gap: var(--space-8);
+  justify-items: center;
+  text-align: center;
+}
+.gm-final__portal {
+  --ui-portal-size: min(70vw, 300px);
+  display: flex;
+  justify-content: center;
+  /* À l'ouverture, PortalRings grossit ses anneaux (scale 1.9) pendant qu'ils s'effacent :
+     on les contient pour éviter tout défilement horizontal sur mobile (T-15). */
+  width: 100%;
+  overflow: hidden;
+}
+.gm-final__intro { display: grid; justify-items: center; }
+.gm-hunt .gm-final__title {
+  font-size: clamp(2rem, 7vw, 3.25rem);
+  line-height: 1.05;
+  color: var(--ink-100);
+}
+.gm-final__title:focus { outline: none; }
+.gm-final__title:focus-visible { outline: 2px solid var(--gold-400); outline-offset: 4px; }
+.gm-hunt .gm-final__score {
+  display: grid;
+  justify-items: center;
+  margin: var(--space-4) 0 0;
+}
+.gm-final__score-value {
+  font-family: "Unbounded", sans-serif;
+  font-weight: 600;
+  font-size: clamp(3.5rem, 18vw, 6rem);
+  line-height: 1;
+  color: var(--gold-400);
+}
+.gm-final__score-label { color: var(--ink-300); }
+
+.gm-hunt .gm-final__secret {
+  width: 100%;
+  text-align: left;
+  animation: gm-rise var(--dur-slow) var(--ease-out) 400ms both;
+}
+.gm-final__secret-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-bottom: var(--space-3);
+}
+.gm-hunt .gm-final__secret-title {
+  display: grid;
+  font-size: 1.75rem;
+  color: var(--ink-100);
+}
+.gm-final__secret-eyebrow {
+  font-family: "Instrument Sans", sans-serif;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+.gm-hunt .gm-final__secret p { margin: 0; color: var(--ink-300); }
+
+.gm-final__badges { width: 100%; }
+.gm-hunt .gm-final__badges-title {
+  margin-bottom: var(--space-3);
+  font-size: 1.5rem;
+  color: var(--ink-100);
+}
+.gm-final__badge-list {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.gm-final__badge-list li { display: grid; justify-items: center; gap: var(--space-1); }
+.gm-final__badge-year {
+  font-family: "Unbounded", sans-serif;
+  font-size: 0.6875rem;
+  color: var(--ink-300);
+}
+.gm-final__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-3);
+}
+
+@keyframes gm-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes gm-rise {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: none; }
+}
+
+@media (min-width: 640px) {
+  .gm-choices { grid-template-columns: 1fr 1fr; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gm-constellation__dot { transition: none; }
+  .gm-hunt .gm-final__secret { animation: gm-fade var(--dur-fast) linear both; }
+}
