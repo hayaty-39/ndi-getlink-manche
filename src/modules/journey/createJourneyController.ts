@@ -7,6 +7,7 @@ import type {
   Services,
 } from "../../shared/contracts";
 import { createEmitter } from "../../shared/utils/emitter";
+import { createJourneyEffects, type EffectsDocument } from "./journeyEffects";
 import {
   BOARDING_AT,
   DEFAULT_DURATION_MS,
@@ -22,6 +23,11 @@ export interface JourneyControllerOptions {
   tickMs?: number;
   /** Horloge injectable (défaut : Date.now). */
   now?: () => number;
+  /**
+   * Document sur lequel appliquer le thème et le tremblement (défaut : `document` du navigateur s'il existe).
+   * `null` : aucun effet DOM (la langue change quand même).
+   */
+  doc?: EffectsDocument | null;
 }
 
 const RUNNING: readonly JourneyState[] = ["preparing", "boarding", "tunnel", "returning"];
@@ -36,16 +42,24 @@ const RUNNING: readonly JourneyState[] = ["preparing", "boarding", "tunnel", "re
  * - trigger() manuel (panneau démo) : émet toujours l'événement ; pendant une traversée, il compte comme
  *   « fait » (la séquence auto ne le rejoue pas) et fait avancer l'état si besoin, sans jamais le faire reculer.
  *
- * Les effets visibles (tremblement, thème, langue, activité) ne sont PAS appliqués ici : ils s'abonnent
- * via onEvent() (tâche KH-3).
+ * Effets globaux (KH-3, voir journeyEffects.ts) : appliqués ici, avant la diffusion de l'événement, pour
+ * qu'ils marchent même quand l'écran de traversée n'est pas affiché. reset() revient au thème clair.
+ * Les effets propres à l'écran (tampon, tunnel, pause en famille) sont dans JourneyExperience.
  */
 export function createJourneyController(
-  _services: Pick<Services, "language" | "network">,
+  services: Pick<Services, "language" | "network">,
   options: JourneyControllerOptions = {},
 ): JourneyController {
   const durationMs = options.durationMs ?? DEFAULT_DURATION_MS;
   const tickMs = options.tickMs ?? DEFAULT_TICK_MS;
   const now = options.now ?? Date.now;
+  const doc =
+    options.doc !== undefined
+      ? options.doc
+      : typeof document !== "undefined"
+        ? document
+        : null;
+  const effects = createJourneyEffects(services.language, doc);
 
   const initial = (): JourneySnapshot => ({
     state: "idle",
@@ -89,6 +103,7 @@ export function createJourneyController(
       if (enters) patch.state = laterState(snapshot.state, enters);
     }
     publish(patch);
+    effects.apply(event);
     events.emit(event);
   };
 
@@ -135,6 +150,7 @@ export function createJourneyController(
       clearTimer();
       startedAt = null;
       fired.clear();
+      effects.clear();
       publish(initial());
     },
 

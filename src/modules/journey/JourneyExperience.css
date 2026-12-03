@@ -334,3 +334,224 @@
   from { opacity: 0; }
   to { opacity: 1; }
 }
+
+/* =====================================================================
+   KH-3 — Effets des événements et panneau démo
+   ===================================================================== */
+
+.jr__stage { z-index: 1; }
+.jr { padding-bottom: calc(var(--space-16) + var(--space-4)); } /* place pour le bouton démo */
+
+.jr-icon {
+  width: 24px;
+  height: 24px;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* ---------- ROUGH_SEA (global : <html data-journey-fx="rough-sea">) ---------- */
+:root[data-journey-fx="rough-sea"] body {
+  animation: jr-rough-sea 1.2s var(--ease-out);
+}
+:root[data-journey-fx="rough-sea"] .jr-portal__halo {
+  animation: jr-flicker 1.2s linear;
+}
+@keyframes jr-rough-sea {
+  0%, 100% { transform: none; }
+  12% { transform: translate(-4px, 1px) rotate(-0.3deg); }
+  25% { transform: translate(4px, -2px) rotate(0.3deg); }
+  38% { transform: translate(-3px, 2px) rotate(-0.2deg); }
+  52% { transform: translate(3px, -1px) rotate(0.2deg); }
+  66% { transform: translate(-2px, 1px); }
+  80% { transform: translate(1px, -1px); }
+}
+@keyframes jr-flicker {
+  0%, 100% { opacity: 1; }
+  20% { opacity: 0.4; }
+  35% { opacity: 1; }
+  55% { opacity: 0.5; }
+  70% { opacity: 1; }
+}
+
+/* ---------- TUNNEL_ENTRY : traînées de lumière en perspective ---------- */
+.jr-trails {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  perspective: 320px;
+  pointer-events: none;
+  animation: jr-fade var(--dur-slow) var(--ease-out) both;
+}
+.jr-trails__floor {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: 220%;
+  height: 100%;
+  transform: translateX(-50%) rotateX(72deg);
+  transform-origin: 50% 100%;
+}
+.jr-trails__streak {
+  position: absolute;
+  bottom: -30%;
+  width: 1.5px;
+  height: 32%;
+  background: linear-gradient(to top, transparent, var(--gold-200));
+  opacity: 0;
+  animation: jr-trail 2.6s linear infinite;
+}
+.jr-trails__streak--1 { left: 18%; animation-delay: 0s; }
+.jr-trails__streak--2 { left: 30%; animation-delay: -1.1s; }
+.jr-trails__streak--3 { left: 41%; animation-delay: -0.4s; }
+.jr-trails__streak--4 { left: 47%; animation-delay: -1.8s; }
+.jr-trails__streak--5 { left: 53%; animation-delay: -0.9s; }
+.jr-trails__streak--6 { left: 59%; animation-delay: -2.2s; }
+.jr-trails__streak--7 { left: 70%; animation-delay: -1.5s; }
+.jr-trails__streak--8 { left: 82%; animation-delay: -0.2s; }
+.jr-trails[data-paused="true"] .jr-trails__streak { animation-play-state: paused; }
+@keyframes jr-trail {
+  0% { transform: translateY(0); opacity: 0; }
+  15% { opacity: 0.7; }
+  100% { transform: translateY(-420%); opacity: 0; }
+}
+
+/* ---------- UK_CONTROL : tampon qui s'abat ---------- */
+.jr-stamp {
+  position: absolute;
+  z-index: 3;
+  top: 22%;
+  left: 50%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-1);
+  padding: var(--space-3) var(--space-6);
+  border: 1.5px solid var(--gold-200);
+  outline: 1.5px solid var(--gold-200);
+  outline-offset: 4px;
+  border-radius: var(--radius-s);
+  background: color-mix(in srgb, var(--bg-deep) 82%, transparent);
+  color: var(--gold-200);
+  transform: translateX(-50%) rotate(-8deg);
+  animation: jr-stamp 2.6s var(--ease-out) both;
+  pointer-events: none;
+}
+.jr-stamp__title {
+  font-family: "Unbounded", sans-serif;
+  font-weight: 600;
+  font-size: clamp(1.1rem, 5.5vw, 1.75rem);
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+}
+.jr-stamp__sub { font-size: 0.875rem; letter-spacing: 0.08em; text-transform: uppercase; }
+@keyframes jr-stamp {
+  0% { opacity: 0; transform: translateX(-50%) rotate(-8deg) scale(1.8); }
+  12% { opacity: 1; transform: translateX(-50%) rotate(-8deg) scale(0.95); }
+  18% { transform: translateX(-50%) rotate(-8deg) scale(1); }
+  85% { opacity: 1; }
+  100% { opacity: 0; transform: translateX(-50%) rotate(-8deg) scale(1); }
+}
+
+/* ---------- FAMILY_BREAK : carte chaude « lanterne » ---------- */
+.jr-break {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  width: 100%;
+  padding: var(--space-6);
+  border: 1px solid var(--jr-gold-soft);
+  border-radius: var(--radius-l) var(--radius-s) var(--radius-l) var(--radius-s);
+  background: color-mix(in srgb, var(--gold-400) 10%, var(--bg));
+  animation: jr-fall var(--dur-base) var(--ease-out) both;
+}
+.jr-break__head { display: flex; align-items: center; gap: var(--space-3); }
+.jr-break__icon {
+  width: 32px;
+  height: 32px;
+  flex: none;
+  fill: none;
+  stroke: var(--gold-400);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.jr-break__title { font-size: clamp(1.6rem, 6vw, 2.2rem); color: var(--gold-200); }
+.jr-break__title:focus { outline: none; }
+.jr-break__title:focus-visible { outline: 2px solid var(--gold-400); outline-offset: 4px; }
+.jr-break__text { margin: 0; color: var(--ink-100); }
+
+/* ---------- Panneau démo ---------- */
+.jr-demo {
+  position: fixed;
+  z-index: 4;
+  right: var(--space-4);
+  bottom: var(--space-4);
+  left: var(--space-4);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: var(--space-2);
+  pointer-events: none;
+}
+.jr-demo > * { pointer-events: auto; }
+.jr-demo__toggle {
+  background: var(--bg-deep);
+  border-color: var(--border);
+}
+.jr-demo__drawer {
+  width: 100%;
+  max-width: 24rem;
+  padding: var(--space-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-m);
+  background: var(--bg-deep);
+  animation: jr-fade var(--dur-fast) var(--ease-out) both;
+}
+.jr-demo__title {
+  margin: 0 0 var(--space-3);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+.jr-demo__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--space-2);
+}
+.jr-demo__event {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  width: 100%;
+  min-height: 48px;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-s);
+  background: var(--surface);
+  color: var(--ink-100);
+  text-align: left;
+  cursor: pointer;
+  transition: background-color var(--dur-fast) var(--ease-out), transform var(--dur-fast) var(--ease-out);
+}
+.jr-demo__event .jr-icon { color: var(--gold-400); }
+.jr-demo__event:hover { background: var(--surface-strong); }
+.jr-demo__event:active { transform: scale(0.98); }
+.jr-demo__event:focus-visible { outline: 2px solid var(--gold-400); outline-offset: 2px; }
+
+/* ---------- Mouvement réduit (KH-3) ---------- */
+@media (prefers-reduced-motion: reduce) {
+  :root[data-journey-fx="rough-sea"] body,
+  :root[data-journey-fx="rough-sea"] .jr-portal__halo { animation: none; }
+  .jr-trails { display: none; }
+  /* Tampon : affiché sans chute (il disparaît quand l'écran le retire). */
+  .jr-stamp { animation: none; }
+}
