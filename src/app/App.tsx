@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
 import type { AppServices } from "../shared/contracts";
+import { LangSwitch } from "../shared/components";
 import { JourneyRoute } from "../integration/JourneyRoute";
+import { LivingRoute } from "../integration/LivingRoute";
 import { MuseumHomeRoute } from "../integration/MuseumHomeRoute";
 import { MuseumRoomsRoute } from "../integration/MuseumRoomsRoute";
 import { TimelineRoute } from "../integration/TimelineRoute";
@@ -26,7 +28,7 @@ function useLang(services: AppServices) {
 export function App({ services }: { services: AppServices }) {
   const route = useHashRoute(services.storage);
   useLang(services); // re-rend à chaque changement de langue
-  const { t, getLang, setLang } = services.language;
+  const { t } = services.language;
 
   // La traversée est immersive : plein écran, sans en-tête ni navigation (elle a son bouton « Quitter »).
   if (route.name === "journey") return <JourneyRoute services={services} />;
@@ -40,14 +42,7 @@ export function App({ services }: { services: AppServices }) {
     <div className="app">
       <header className="app__header">
         <span className="app__brand">{t("app.title")}</span>
-        <button
-          type="button"
-          className="app__lang"
-          aria-label={t("app.lang.switchLabel")}
-          onClick={() => void setLang(getLang() === "fr" ? "en" : "fr", "user")}
-        >
-          {t("app.lang.switch")}
-        </button>
+        <LangSwitch language={services.language} />
       </header>
       <nav className="app__nav" aria-label={t("app.nav.label")}>
         {NAV.map((r) => (
@@ -62,7 +57,8 @@ export function App({ services }: { services: AppServices }) {
           </a>
         ))}
       </nav>
-      <main className="app__main">
+      {/* Le Living Museum a son propre fond et ses marges : pas de marge autour. */}
+      <main className={route.name === "living" ? "app__main app__main--flush" : "app__main"}>
         {route.name === "home" ? (
           <MuseumHomeRoute services={services} />
         ) : route.name === "rooms" ? (
@@ -71,12 +67,14 @@ export function App({ services }: { services: AppServices }) {
           <MuseumRoomsRoute services={services} roomId={route.id} objectId={route.objectId} />
         ) : route.name === "timeline" ? (
           <TimelineRoute services={services} year={route.year} cat={route.cat} />
+        ) : route.name === "living" ? (
+          <LivingRoute services={services} />
         ) : (
-          <>
-            {/* Écrans vides : remplacés par les modules à l'intégration (HA-7…). */}
+          <div className="app__placeholder">
+            {/* Écrans vides : #/hunt et #/quiz attendent la PR d'Oumar (HA-7). */}
             <h1>{title}</h1>
             <p>{t("app.placeholder")}</p>
-          </>
+          </div>
         )}
       </main>
     </div>

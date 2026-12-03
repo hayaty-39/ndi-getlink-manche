@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type CSSProperties, type RefObject } from "react";
 import type { AppServices, Lang, MuseumObject } from "../../shared/contracts";
 import { museumRooms, objectsByRoom, type MuseumRoom } from "../../content/museum";
+import { Badge, Icon, SectionTitle } from "../../shared/components";
 import { ensureMuseumMessages } from "./museum.messages";
 import { Relic } from "./Relic";
 import { ROOM_ACCENT } from "./roomAccent";
@@ -102,11 +103,15 @@ interface ScreenProps {
 function RoomsIndex({ lang, t, seen, headingRef }: ScreenProps & { seen: Set<string> }) {
   return (
     <div className="ms-gallery">
-      <p className="ms-gallery__eyebrow">{t("museum.rooms.eyebrow")}</p>
-      <h1 className="ms-gallery__title" ref={headingRef} tabIndex={-1}>
+      <SectionTitle
+        as="h1"
+        className="ms-gallery__head"
+        eyebrow={t("museum.rooms.eyebrow")}
+        lead={t("museum.rooms.lead")}
+        titleRef={headingRef}
+      >
         {t("museum.rooms.title")}
-      </h1>
-      <p className="ms-gallery__lead">{t("museum.rooms.lead")}</p>
+      </SectionTitle>
 
       <ol className="ms-doors">
         {museumRooms.map((room, i) => {
@@ -166,7 +171,7 @@ function RoomView({
               <span className="ms-plinth__title">{object.title[lang]}</span>
               <span className="ms-plinth__summary">{object.summary[lang]}</span>
               <span className="ms-plinth__tags">
-                {object.isProjection && <span className="ms-badge">{t("museum.object.projection")}</span>}
+                {object.isProjection && <Badge variant="projection">{t("museum.object.projection")}</Badge>}
                 {seen.has(object.id) && (
                   <span className="ms-seen">
                     <span className="ms-seen__dot" aria-hidden="true" />
@@ -213,7 +218,7 @@ function ObjectRecord({
       <div className="ms-record__text">
         <p className="ms-record__year">
           {object.year}
-          {object.isProjection && <span className="ms-badge">{t("museum.object.projection")}</span>}
+          {object.isProjection && <Badge variant="projection">{t("museum.object.projection")}</Badge>}
         </p>
         <h1 className="ms-record__title" ref={headingRef} tabIndex={-1}>
           {object.title[lang]}
@@ -246,9 +251,5 @@ function NotFound({ text, back, href }: { text: string; back: string; href: stri
 }
 
 function BackIcon() {
-  return (
-    <svg className="ms-back__icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-      <path d="M15 5l-7 7 7 7" />
-    </svg>
-  );
+  return <Icon name="chevron-left" />;
 }

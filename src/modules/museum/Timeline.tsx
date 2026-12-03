@@ -8,6 +8,7 @@ import {
   TIMELINE_END,
   TIMELINE_START,
 } from "../../content/museum";
+import { Badge, Icon } from "../../shared/components";
 import { ensureMuseumMessages } from "./museum.messages";
 import { ROOM_ACCENT } from "./roomAccent";
 import { filterEntries, frontierPosition, layoutPositions, pickYear, yearsOf } from "./timelineLayout";
@@ -165,9 +166,7 @@ export function Timeline({ services, year, cat, onChange }: TimelineProps) {
               onClick={() => select(years[selectedIndex - 1])}
               disabled={selectedIndex <= 0}
             >
-              <svg className="ms-step__icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-                <path d="M15 5l-7 7 7 7" />
-              </svg>
+              <Icon name="chevron-left" />
               {t("museum.timeline.prev")}
             </button>
             <button
@@ -177,9 +176,7 @@ export function Timeline({ services, year, cat, onChange }: TimelineProps) {
               disabled={selectedIndex >= years.length - 1}
             >
               {t("museum.timeline.next")}
-              <svg className="ms-step__icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-                <path d="M9 5l7 7-7 7" />
-              </svg>
+              <Icon name="chevron-right" />
             </button>
           </div>
 
@@ -206,7 +203,7 @@ export function Timeline({ services, year, cat, onChange }: TimelineProps) {
                   >
                     <span className="ms-milestone__cat">
                       {room?.title[lang]}
-                      {entry.isProjection && <span className="ms-badge">{t("museum.object.projection")}</span>}
+                      {entry.isProjection && <Badge variant="projection">{t("museum.object.projection")}</Badge>}
                     </span>
                     <h2 className="ms-milestone__title">{entry.title[lang]}</h2>
                     {entry.source && (
@@ -215,9 +212,7 @@ export function Timeline({ services, year, cat, onChange }: TimelineProps) {
                     {object && (
                       <a className="ms-milestone__link" href={`#/room/${object.roomId}/${object.id}`}>
                         {t("museum.timeline.open")}
-                        <svg className="ms-step__icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-                          <path d="M5 12h14M13 6l6 6-6 6" />
-                        </svg>
+                        <Icon name="arrow-right" />
                       </a>
                     )}
                   </li>

@@ -178,15 +178,6 @@
 }
 .ms-step__btn:disabled { color: var(--ink-300); opacity: 0.5; cursor: default; }
 .ms-step__btn:focus-visible { outline: 2px solid var(--gold-400); outline-offset: 2px; }
-.ms-step__icon {
-  width: 20px;
-  height: 20px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.5;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
 
 /* ---------- Année choisie (point focal) ---------- */
 .ms-year {
