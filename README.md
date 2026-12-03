@@ -36,7 +36,7 @@ Branches : `feature/khadije`, `feature/meymate`, `feature/hayaty`. Pull Requests
 
 ## Démo
 
-URL déployée : _à compléter_
+URL déployée : https://ndi-getlink-manche.vercel.app
 Panneau démo : ajouter `?demo=1` à l'URL ou appuyer sur la touche `D`.
 
 ## Limites connues
