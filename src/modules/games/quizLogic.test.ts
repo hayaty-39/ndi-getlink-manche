@@ -5,6 +5,7 @@ import {
   bestQuizScore,
   cleanTeamName,
   findQuestion,
+  isDefaultTeamName,
   lanternGlow,
   matchScoreEntries,
   maxScoreFor,
@@ -112,5 +113,14 @@ describe("pluralKey", () => {
   it("suit la règle française (0 et 1 au singulier) et anglaise (1 seul)", () => {
     expect([0, 1, 2].map((n) => pluralKey("fr", n))).toEqual(["one", "one", "other"]);
     expect([0, 1, 2].map((n) => pluralKey("en", n))).toEqual(["other", "one", "other"]);
+  });
+});
+
+describe("isDefaultTeamName", () => {
+  it("reconnaît les noms par défaut en FR et en EN, pour la bonne équipe seulement", () => {
+    expect(isDefaultTeamName("Équipe 1", 0)).toBe(true);
+    expect(isDefaultTeamName("Team 2", 1)).toBe(true);
+    expect(isDefaultTeamName("Team 1", 1)).toBe(false);
+    expect(isDefaultTeamName("Les Dupont", 0)).toBe(false);
   });
 });

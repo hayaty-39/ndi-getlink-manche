@@ -2,7 +2,8 @@
  * NetworkService réel (ME-2), selon ARCHITECTURE §6.3 :
  * - navigator.onLine === false  -> "offline" sans appel réseau ;
  * - sinon probe() : GET /api/health?t=<now>, cache "no-store", timeout 3 s.
- *   Échec (réseau, timeout, statut ≠ 2xx, corps invalide) -> "offline" ;
+ *   Échec (réseau, statut ≠ 2xx, corps invalide) -> "offline" ;
+ *   timeout alors que navigator.onLine est vrai -> "degraded" (réseau lent : la sync est tentée) ;
  *   réponse valide en plus de 1,5 s -> "degraded" ; sinon "online".
  * - Écoute des événements online/offline, sonde au démarrage, toutes les 30 s
  *   (sauté quand l'onglet est caché) et au retour sur l'onglet.
@@ -86,7 +87,11 @@ export function createNetworkService(options: NetworkServiceOptions = {}): RealN
   async function runProbe(): Promise<ConnectionState> {
     if (!env.isOnline()) return "offline";
     const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), timeoutMs);
+    let timedOut = false;
+    const timer = setTimeout(() => {
+      timedOut = true;
+      controller.abort();
+    }, timeoutMs);
     const started = env.now();
     try {
       const sep = healthPath.includes("?") ? "&" : "?";
@@ -102,8 +107,9 @@ export function createNetworkService(options: NetworkServiceOptions = {}): RealN
       if (!isHealthBody(body)) return "offline";
       return classifyProbe({ reachable: true, elapsedMs: env.now() - started }, degradedAfterMs);
     } catch {
-      // Réseau coupé, DNS, timeout (AbortError), JSON invalide : serveur injoignable.
-      return "offline";
+      // Réseau coupé, DNS, JSON invalide : serveur injoignable ("offline").
+      // Timeout avec navigator.onLine vrai : réseau lent ("degraded"), voir classifyProbe.
+      return classifyProbe({ reachable: false, timedOut, browserOnline: env.isOnline() }, degradedAfterMs);
     } finally {
       clearTimeout(timer);
     }
