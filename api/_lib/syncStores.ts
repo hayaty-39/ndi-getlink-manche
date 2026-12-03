@@ -6,7 +6,7 @@
  * - Sinon : mémoire de l'instance (éphémère, perdue au redémarrage de la fonction) ;
  *   la réponse le dit avec durable: false.
  */
-import type { StoredSyncItem, SyncStore } from "./syncCore";
+import type { StoredSyncItem, SyncStore } from "./syncCore.js";
 
 export const KEY_PREFIX = "timeportal:sync:";
 
