@@ -62,7 +62,7 @@ Chaque événement s'annonce par une courte scène plein écran, puis par un mes
 - **Stockage du serveur** : sur le déploiement actuel, `api/sync` garde les éléments en mémoire (réponse `durable: false`). L'interface dit donc « confirmé par le serveur », jamais « enregistré définitivement ». Pour un stockage durable, il suffit d'ajouter une base Upstash dans Vercel, sans changer le code (décision D-1, `docs/ARCHITECTURE.md` §6.4).
 - **Contenu** : tout ce qui est après 2026 est une projection fictive, toujours étiquetée comme telle. Les faits avant 2026 citent leur source.
 - **Mode jury** : la visite ouvre une fiche (CRISPR), qui compte ensuite comme « vue » sur l'appareil.
-- **Tests encore ouverts** (voir `docs/DEMO_AND_TESTS.md`) : traversée automatique regardée en entier (T-07), parties complètes du duel et de la lampe hors ligne (T-16, T-17), coupure réelle du Wi-Fi sur le site déployé (T-18, T-19), les 5 scènes en mouvement réduit (T-20), vrai téléphone en mode avion (T-14, T-15).
+- **Tests encore ouverts** (voir `docs/DEMO_AND_TESTS.md`) : traversée automatique regardée en entier (T-07), parties complètes du duel et de la lampe hors ligne (T-16, T-17), les 5 scènes en mouvement réduit (T-20), vrai téléphone en mode avion (T-14, T-15).
 
 ## Pour les développeurs
 

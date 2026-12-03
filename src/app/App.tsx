@@ -18,6 +18,7 @@ import { TorchRoute } from "../integration/TorchRoute";
 import { AppNav } from "./AppNav";
 import { CrashBoundary } from "./CrashBoundary";
 import { CrossingBar } from "./CrossingBar";
+import { watchFreshVersion } from "./freshVersion";
 import { useConnection, useLang, useMediaQuery } from "./hooks";
 import { NetworkStage } from "./NetworkStage";
 import { PortalIntro } from "./PortalIntro";
@@ -74,6 +75,11 @@ export function App({ services }: { services: AppServices }) {
     if (entered) shell.removeAttribute("inert");
     else shell.setAttribute("inert", "");
   }, [entered]);
+
+  // HA-16 : une nouvelle version déployée remplace l'ancienne pendant la page d'entrée, jamais en pleine visite.
+  const enteredRef = useRef(entered);
+  enteredRef.current = entered;
+  useEffect(() => watchFreshVersion(() => !enteredRef.current), []);
 
   const overlays = (
     <>
