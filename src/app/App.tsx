@@ -1,5 +1,7 @@
 import { useEffect, useState } from "react";
 import type { AppServices } from "../shared/contracts";
+import { JourneyRoute } from "../integration/JourneyRoute";
+import { MuseumHomeRoute } from "../integration/MuseumHomeRoute";
 import { routeToHash, useHashRoute, type Route } from "./router";
 import "./App.css";
 
@@ -23,6 +25,9 @@ export function App({ services }: { services: AppServices }) {
   const route = useHashRoute(services.storage);
   useLang(services); // re-rend à chaque changement de langue
   const { t, getLang, setLang } = services.language;
+
+  // La traversée est immersive : plein écran, sans en-tête ni navigation (elle a son bouton « Quitter »).
+  if (route.name === "journey") return <JourneyRoute services={services} />;
 
   const title =
     route.name === "room"
@@ -54,9 +59,15 @@ export function App({ services }: { services: AppServices }) {
         ))}
       </nav>
       <main className="app__main">
-        {/* Écrans vides : remplacés par les modules à l'intégration (HA-6, HA-7…). */}
-        <h1>{title}</h1>
-        <p>{t("app.placeholder")}</p>
+        {route.name === "home" ? (
+          <MuseumHomeRoute services={services} />
+        ) : (
+          <>
+            {/* Écrans vides : remplacés par les modules à l'intégration (HA-3, HA-4, HA-7…). */}
+            <h1>{title}</h1>
+            <p>{t("app.placeholder")}</p>
+          </>
+        )}
       </main>
     </div>
   );

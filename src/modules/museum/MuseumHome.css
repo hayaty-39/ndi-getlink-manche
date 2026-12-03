@@ -1,0 +1,236 @@
+/* Module museum — accueil (HA-2). Uniquement les variables de src/shared/styles/tokens.css.
+   Préfixe ms- pour ne rien écraser ailleurs. Sélecteurs préfixés par .ms-home pour primer sur App.css. */
+
+.ms-home {
+  --ms-gold-glow: color-mix(in srgb, var(--gold-400) 22%, transparent);
+  --ms-gold-faint: color-mix(in srgb, var(--gold-400) 10%, transparent);
+  position: relative;
+  display: grid;
+  gap: var(--space-8);
+  max-width: 1120px;
+  margin: 0 auto;
+  isolation: isolate;
+}
+
+/* ---------- Filigrane 2046 ---------- */
+.ms-home .ms-home__watermark {
+  position: absolute;
+  z-index: -1;
+  top: -0.12em;
+  right: -0.08em;
+  font-family: "Unbounded", sans-serif;
+  font-weight: 600;
+  font-size: clamp(7rem, 30vw, 22rem);
+  line-height: 1;
+  letter-spacing: -0.04em;
+  color: var(--surface);
+  pointer-events: none;
+  user-select: none;
+}
+
+/* ---------- Texte d'accueil ---------- */
+.ms-home .ms-home__eyebrow {
+  margin: 0 0 var(--space-3);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+.ms-home .ms-home__title {
+  font-size: clamp(2.5rem, 9vw, 4.75rem);
+  line-height: 1.02;
+  color: var(--ink-100);
+  max-width: 12ch;
+}
+.ms-home .ms-home__lead {
+  margin: var(--space-4) 0 0;
+  max-width: 46ch;
+  font-size: 1.0625rem;
+  color: var(--ink-300);
+}
+
+/* ---------- Lanceur : portail + bouton ---------- */
+.ms-launcher {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-4);
+}
+.ms-home .ms-launcher__hint {
+  margin: 0;
+  font-size: 0.875rem;
+  color: var(--ink-300);
+  text-align: center;
+}
+
+.ms-portal {
+  --ms-portal-size: min(78vw, 340px);
+  position: relative;
+  width: var(--ms-portal-size);
+  aspect-ratio: 1;
+  /* rotateX(58deg) écrase les anneaux : on récupère l'espace vide au-dessus et en dessous. */
+  margin-block: calc(var(--ms-portal-size) * -0.2);
+  perspective: 900px;
+}
+.ms-portal__halo {
+  position: absolute;
+  inset: 18%;
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--ms-gold-glow), transparent 70%);
+}
+.ms-portal__svg {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  transform: rotateX(58deg);
+  transform-origin: center;
+}
+.ms-portal__ring {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: transform var(--dur-base) var(--ease-out), opacity var(--dur-base) var(--ease-out);
+}
+.ms-portal__ring circle {
+  fill: none;
+  stroke: var(--gold-400);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+}
+.ms-portal__ring--2 circle { stroke: var(--gold-200); }
+.ms-portal__ring--4 circle { opacity: 0.7; }
+.ms-portal__core { fill: var(--gold-200); }
+
+/* Seule animation continue de l'écran : rotation lente, chaque anneau à sa vitesse. */
+.ms-portal__ring--1 { animation: ms-spin 26s linear infinite; }
+.ms-portal__ring--2 { animation: ms-spin 40s linear infinite reverse; }
+.ms-portal__ring--3 { animation: ms-spin 58s linear infinite; }
+.ms-portal__ring--4 { animation: ms-spin 84s linear infinite reverse; }
+.ms-portal[data-paused="true"] .ms-portal__ring { animation-play-state: paused; }
+
+@keyframes ms-spin {
+  to { transform: rotate(360deg); }
+}
+
+/* Ouverture : les anneaux s'écartent puis on passe à #/journey (400 ms). */
+.ms-launcher[data-opening="true"] .ms-portal__svg {
+  transition: transform var(--dur-base) var(--ease-out), opacity var(--dur-base) var(--ease-out);
+  transform: rotateX(58deg) scale(1.9);
+  opacity: 0;
+}
+.ms-launcher[data-opening="true"] .ms-portal__halo {
+  transition: transform var(--dur-base) var(--ease-out);
+  transform: scale(1.6);
+}
+
+/* ---------- Bouton (local en attendant les composants partagés HA-2b) ---------- */
+.ms-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: 52px;
+  padding: var(--space-3) var(--space-8);
+  border: 1px solid transparent;
+  border-radius: var(--radius-s);
+  font-size: 1.0625rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform var(--dur-fast) var(--ease-out), opacity var(--dur-fast) var(--ease-out);
+}
+.ms-btn:active { transform: scale(0.97); }
+.ms-btn:disabled { cursor: default; opacity: 0.8; }
+.ms-btn:focus-visible { outline: 2px solid var(--gold-400); outline-offset: 3px; }
+.ms-btn--primary {
+  background: var(--accent);
+  color: var(--abyss-950);
+}
+.ms-btn__icon {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* ---------- Salles : une ligne de liens, pas une grille de cartes ---------- */
+.ms-home .ms-home__rooms-title {
+  margin-bottom: var(--space-3);
+  font-size: 1.5rem;
+  color: var(--ink-100);
+}
+.ms-rooms {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--border);
+}
+.ms-rooms li { border-bottom: 1px solid var(--border); }
+.ms-room {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  column-gap: var(--space-4);
+  row-gap: var(--space-1);
+  align-items: baseline;
+  min-height: 44px;
+  padding: var(--space-4) var(--space-2);
+  text-decoration: none;
+  color: var(--ink-100);
+  transition: transform var(--dur-fast) var(--ease-out);
+}
+.ms-room:hover { transform: translateX(var(--space-1)); }
+.ms-room:focus-visible { outline: 2px solid var(--gold-400); outline-offset: 2px; }
+.ms-room__index {
+  grid-row: span 2;
+  font-family: "Unbounded", sans-serif;
+  font-weight: 600;
+  font-size: 0.875rem;
+  color: var(--room-accent);
+}
+.ms-room__name {
+  font-family: "Instrument Serif", serif;
+  font-size: 1.5rem;
+  line-height: 1.15;
+  color: var(--room-accent);
+}
+.ms-room__intro {
+  font-size: 0.9375rem;
+  color: var(--ink-300);
+}
+.ms-home .ms-home__more {
+  margin: var(--space-4) 0 0;
+  color: var(--ink-300);
+}
+.ms-home__more a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--ink-100);
+  text-underline-offset: 4px;
+}
+
+/* ---------- Ordinateur : asymétrie, portail décalé à droite ---------- */
+@media (min-width: 900px) {
+  .ms-home {
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    grid-template-areas:
+      "intro focal"
+      "rooms focal";
+    column-gap: var(--space-16);
+    row-gap: var(--space-12);
+    align-items: start;
+  }
+  .ms-home__intro { grid-area: intro; padding-top: var(--space-8); }
+  .ms-home__focal { grid-area: focal; align-self: center; }
+  .ms-home__rooms { grid-area: rooms; }
+  .ms-portal { --ms-portal-size: min(36vw, 420px); }
+}
+
+/* Mouvement réduit : portail figé, ouverture immédiate (gérée aussi en JS). */
+@media (prefers-reduced-motion: reduce) {
+  .ms-portal__ring { animation: none; }
+  .ms-room:hover { transform: none; }
+}
