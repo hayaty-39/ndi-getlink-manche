@@ -1,0 +1,70 @@
+/* KH-6 — micro-interaction commune à tous les boutons d'action (design v2 « tunnel de lumière »).
+   Au survol ou à l'appui : une traînée de lumière dorée traverse le bouton, qui « s'enfonce » légèrement.
+   Un seul endroit pour tout le site : boutons partagés (ui-btn) et boutons des modules (même geste partout).
+   Uniquement transform et opacity ; rien ne bouge avec prefers-reduced-motion. */
+
+:is(.ui-btn, .jr-btn, .jr-ann__action, .jr-demo__event, .lv-btn, .gm-choices__btn) {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+/* La traînée : une bande de lumière inclinée, rangée à gauche, hors du bouton. */
+:is(.ui-btn, .jr-btn, .jr-ann__action, .jr-demo__event, .lv-btn, .gm-choices__btn)::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 60%;
+  background: linear-gradient(
+    100deg,
+    transparent 10%,
+    color-mix(in srgb, var(--gold-200) 35%, transparent) 50%,
+    transparent 90%
+  );
+  opacity: 0;
+  transform: translateX(-110%) skewX(-18deg);
+  pointer-events: none;
+}
+/* Sur un bouton doré (primaire), la traînée est claire pour rester visible. */
+:is(.ui-btn--primary, .jr-btn--primary)::after {
+  background: linear-gradient(
+    100deg,
+    transparent 10%,
+    color-mix(in srgb, var(--ink-100) 45%, transparent) 50%,
+    transparent 90%
+  );
+}
+
+@media (hover: hover) {
+  :is(.ui-btn, .jr-btn, .jr-ann__action, .jr-demo__event, .lv-btn, .gm-choices__btn):hover:not(:disabled)::after {
+    opacity: 1;
+    transform: translateX(210%) skewX(-18deg);
+    transition: transform 0.45s var(--ease-out), opacity 0.1s linear;
+  }
+}
+/* Clavier : la même traînée au focus. */
+:is(.ui-btn, .jr-btn, .jr-ann__action, .jr-demo__event, .lv-btn, .gm-choices__btn):focus-visible::after {
+  opacity: 1;
+  transform: translateX(210%) skewX(-18deg);
+  transition: transform 0.45s var(--ease-out), opacity 0.1s linear;
+}
+
+/* Appui (doigt, souris, clavier) : le bouton s'enfonce et la traînée passe. */
+:is(.ui-btn, .jr-btn, .jr-ann__action, .jr-demo__event, .lv-btn, .gm-choices__btn):active:not(:disabled) {
+  transform: translateY(1px) scale(0.97);
+}
+:is(.ui-btn, .jr-btn, .jr-ann__action, .jr-demo__event, .lv-btn, .gm-choices__btn):active:not(:disabled)::after {
+  opacity: 1;
+  transform: translateX(210%) skewX(-18deg);
+  transition: transform 0.3s var(--ease-out), opacity 0.05s linear;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :is(.ui-btn, .jr-btn, .jr-ann__action, .jr-demo__event, .lv-btn, .gm-choices__btn)::after { display: none; }
+  :is(.ui-btn, .jr-btn, .jr-ann__action, .jr-demo__event, .lv-btn, .gm-choices__btn):active:not(:disabled) {
+    transform: none;
+  }
+}

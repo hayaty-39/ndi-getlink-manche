@@ -1,4 +1,12 @@
 .app { min-height: 100vh; display: flex; flex-direction: column; overflow-x: clip; }
+/* KH-6 : fond commun, le tunnel de lumière figé (aucune animation), assez faible pour ne pas gêner la lecture. */
+.app__backdrop {
+  position: fixed;
+  z-index: -1;
+  opacity: 0.22;
+}
+/* Pas de lueur au bout du tunnel : le seul point lumineux de l'écran reste son point focal doré (DESIGN §8). */
+.app__backdrop .lt__core { display: none; }
 .app__header {
   position: sticky;
   top: 0;
