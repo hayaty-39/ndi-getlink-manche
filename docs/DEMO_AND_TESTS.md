@@ -13,19 +13,19 @@
 | ID | Test | Étapes | Attendu | Responsable | Résultat |
 |---|---|---|---|---|---|
 | T-01 | Build et types | `npm run build` | Aucune erreur TypeScript strict | Tous (avant PR) | ✅ 03/12 Hayaty |
-| T-02 | Logique pure | `npm test` | Tests Vitest verts (points/indices, chrono, file de sync, séquence d'événements) | Tous | ✅ 03/12 Hayaty (139 tests ; jeux non livrés) |
-| T-03 | PWA installable, zéro requête externe | Ouvrir `preview` en ligne ; DevTools → Application → Manifest ; Network | Manifest valide, SW actif, installation proposée, **aucune requête hors origine** | Meymate | ◐ en ligne : manifeste + 0 requête externe ; SW à vérifier dans Chrome |
-| T-04 | Préchargement | Ouvrir en ligne, attendre | `OfflineService` passe à `ready` ; ressources visibles dans Cache Storage | Meymate | ☐ |
-| T-05 | Coupure réelle + actualisation | Couper Internet, actualiser (F5) sur plusieurs routes | L'app se charge, aucun écran blanc, images et polices présentes | Meymate / Hayaty | ☐ |
-| T-06 | Musée hors ligne | Hors ligne : parcourir 3 salles, 12 fiches, la frise | Tout s'affiche, images locales, projections étiquetées | Hayaty | ◐ en ligne seulement |
+| T-02 | Logique pure | `npm test` | Tests Vitest verts (points/indices, chrono, file de sync, séquence d'événements) | Tous | ✅ 03/12 Hayaty (191 tests) |
+| T-03 | PWA installable, zéro requête externe | Ouvrir `preview` en ligne ; DevTools → Application → Manifest ; Network | Manifest valide, SW actif, installation proposée, **aucune requête hors origine** | Meymate | ✅ 03/12 Hayaty (SW actif, installée sur téléphone) |
+| T-04 | Préchargement | Ouvrir en ligne, attendre | `OfflineService` passe à `ready` ; ressources visibles dans Cache Storage | Meymate | ✅ 03/12 Hayaty (Chrome, hors connexion) |
+| T-05 | Coupure réelle + actualisation | Couper Internet, actualiser (F5) sur plusieurs routes | L'app se charge, aucun écran blanc, images et polices présentes | Meymate / Hayaty | ✅ 03/12 Hayaty (F5 hors ligne) |
+| T-06 | Musée hors ligne | Hors ligne : parcourir 3 salles, 12 fiches, la frise | Tout s'affiche, images locales, projections étiquetées | Hayaty | ✅ 03/12 Hayaty (hors ligne) |
 | T-07 | Traversée automatique | Démarrer la traversée hors ligne | Les 5 événements se déclenchent dans l'ordre avec le bon effet | Khadije | ☐ |
-| T-08 | Panneau démo | Déclencher chaque événement à la main, hors ligne | Chacun marche, dans n'importe quel ordre, sans casser l'état | Khadije | ◐ en ligne seulement |
-| T-09 | Langue FR/EN | `UK_CONTROL` puis `FRANCE_RETURN` ; bascule manuelle ; actualiser hors ligne | EN puis FR automatiquement ; choix conservé après refresh ; `<html lang>` à jour ; aucune clé de traduction visible | Hayaty | ◐ en ligne seulement |
-| T-10 | Chasse au trésor | Hors ligne : 5 énigmes, indices, badges, objet secret | 100 pts − 20 par indice (min 20) ; badges ; écran final avec score | Meymate | ◐ en ligne seulement |
-| T-11 | Quiz famille | Hors ligne : 18 questions, chrono 20 s, 2 équipes | Alternance des tours, scores, équipe gagnante, résultats FR et EN | Meymate | ◐ en ligne seulement |
-| T-12 | Living Museum | Hors ligne : 3 objets interactifs | Réagissent au clic/clavier, détails affichés | Khadije | ◐ en ligne seulement |
-| T-13 | Sauvegarde | Jouer, actualiser hors ligne | Progression, énigmes résolues, scores, dernière page conservés | Meymate | ◐ en ligne seulement |
-| T-14 | Synchronisation | Hors ligne : jouer (file > 0) ; rétablir Internet ; puis refaire avec le serveur injoignable | Reconnexion → `POST /api/sync` → file vidée, pas de doublon ; serveur injoignable → file **conservée**, erreur visible, aucun faux succès | Meymate | ☐ |
+| T-08 | Panneau démo | Déclencher chaque événement à la main, hors ligne | Chacun marche, dans n'importe quel ordre, sans casser l'état | Khadije | ✅ 03/12 Hayaty (hors ligne) |
+| T-09 | Langue FR/EN | `UK_CONTROL` puis `FRANCE_RETURN` ; bascule manuelle ; actualiser hors ligne | EN puis FR automatiquement ; choix conservé après refresh ; `<html lang>` à jour ; aucune clé de traduction visible | Hayaty | ✅ 03/12 Hayaty (hors ligne + F5) |
+| T-10 | Chasse au trésor | Hors ligne : 5 énigmes, indices, badges, objet secret | 100 pts − 20 par indice (min 20) ; badges ; écran final avec score | Meymate | ✅ 03/12 Hayaty (hors ligne) |
+| T-11 | Quiz famille | Hors ligne : 18 questions, chrono 20 s, 2 équipes | Alternance des tours, scores, équipe gagnante, résultats FR et EN | Meymate | ✅ 03/12 Hayaty (hors ligne) |
+| T-12 | Living Museum | Hors ligne : 3 objets interactifs | Réagissent au clic/clavier, détails affichés | Khadije | ✅ 03/12 Hayaty (hors ligne) |
+| T-13 | Sauvegarde | Jouer, actualiser hors ligne | Progression, énigmes résolues, scores, dernière page conservés | Meymate | ✅ 03/12 Hayaty (hors ligne + F5) |
+| T-14 | Synchronisation | Hors ligne : jouer (file > 0) ; rétablir Internet ; puis refaire avec le serveur injoignable | Reconnexion → `POST /api/sync` → file vidée, pas de doublon ; serveur injoignable → file **conservée**, erreur visible, aucun faux succès | Meymate | ✗ 03/12 : `/api/sync` répond 500 sur Vercel |
 | T-15 | Accessibilité et responsive | Clavier seul ; mobile 360 px ; `prefers-reduced-motion` ; contraste | Tout atteignable au clavier, focus visible, contraste ≥ 4,5:1, tremblement désactivé si réduit, pas de scroll horizontal | Khadije / Hayaty | ◐ 360/1280 px, contraste, clavier (accueil) ; reste à faire |
 
 Légende : ✅ fait et réussi · ◐ fait en partie (voir le journal) · ☐ pas encore fait.
@@ -49,7 +49,23 @@ Légende : ✅ fait et réussi · ◐ fait en partie (voir le journal) · ☐ pa
 | T-10 | Partie complète de la chasse : 1 indice sur l'énigme 1 (80 pts) puis 4 bonnes réponses (+100) = 480 ; 5 badges, objet secret « Projection fictive » ; écran final conservé après F5 ; « Retour au musée » → `#/` ; FR et EN, 360 px sans scroll horizontal | OK en ligne (03/12, Hayaty). **Hors ligne à faire** |
 | T-11 | Duel complet : écran « on est prêts » entre les tours, alternance Équipe 1 / Équipe 2 sur 18 questions, chrono qui décompte (20 → 18 s), points, écran « Équipe 1 gagne ! » 4–1 ; FR et EN, 360 px | OK en ligne (03/12, Hayaty). Fin du chrono (temps écoulé) et **hors ligne à faire** |
 
-**Pas encore faits** : T-04, T-05, T-07 (traversée automatique de 5 min, couverte par les tests Vitest de Khadije mais pas regardée en vrai), T-14 (demande un déploiement Vercel).
+**03/12/2026 — Hayaty** · Chrome sur PC (`npm run preview`, « Hors connexion » dans DevTools) et téléphone :
+
+| Test | Ce qui a été vérifié | Résultat |
+|---|---|---|
+| T-03 | Service Worker `sw.js` « activé et en cours d'exécution », clients `#/` et `#/quiz` | OK |
+| T-04 | Case « Hors connexion » cochée dans DevTools : l'accueil s'affiche | OK |
+| T-04 à T-13 | Toujours hors connexion : salles, fiches, frise, traversée (panneau démo), Living Museum, chasse au trésor et quiz complets, F5 sur plusieurs pages | OK (résultat rapporté par Hayaty) |
+| T-03 | Installation de la PWA sur un vrai téléphone depuis l'URL Vercel | OK (rapporté par Hayaty) |
+
+**03/12/2026 — Hayaty (avec Claude Code)** · déploiement Vercel https://ndi-getlink-manche.vercel.app :
+
+| Test | Ce qui a été vérifié | Résultat |
+|---|---|---|
+| T-14 | `GET /api/health` → 200 `{"ok":true,"service":"timeportal"}` ; la balise affiche « En ligne » ; `index`, `sw.js` et le manifeste répondent 200 en HTTPS | En partie |
+| T-14 | `POST /api/sync` et `GET /api/sync` → **500 `FUNCTION_INVOCATION_FAILED`** : la fonction plante avant de répondre (le GET devrait donner 405). Cause probable : imports relatifs sans extension (`./_lib/syncCore`) dans un projet `"type": "module"`, que Node ne résout pas sur Vercel | **Échec**, signalé à Meymate. La file de sync ne peut pas se vider (elle garde ses éléments : pas de faux succès) |
+
+**Pas encore faits** : T-07 (traversée automatique de 5 min regardée en vrai, Khadije) ; dans T-11, le chrono qui arrive à 0 ; dans T-15, `prefers-reduced-motion` et un passage complet au clavier ; T-14 (attend la correction de `/api/sync`).
 
 **Bon à savoir pour les tests en local** : `npm run preview` ne sert pas les fonctions `api/`. La balise de connexion affiche donc « Hors ligne » même avec Internet, et la file de sync reste en attente. C'est le comportement honnête attendu : la vraie synchronisation se teste sur l'URL Vercel.
 
