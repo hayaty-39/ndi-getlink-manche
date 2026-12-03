@@ -227,7 +227,7 @@ Pour chaque écran, écris d'abord le brief en 3 phrases (DESIGN §10) et attend
 | HA-13 ✅ | P1 | **Le musée qui s'éclaire** (DESIGN §5.4) : chaque salle s'allume selon les fiches vues (`completedExhibitions`) ; ouvrir une fiche = la relique « se révèle » (halo + tracé du dessin). | O, I | Visible après 1, 2, 4 fiches |
 | HA-14 ✅ | P1 | **Mode jury** (`#/demo`, bouton discret « Démo 3 min ») : visite guidée qui enchaîne les 5 événements (`journey.trigger`), une relique, un jeu, puis la coupure (avec `network.simulate`, affichée « Simulation »). Plan B si le Wi-Fi de la salle pose problème. | R, C | Démo complète en 3 min sans toucher au Wi-Fi |
 | HA-15 ✅ | P1 | **Intégrer** les PR de Khadije et Meymate : `#/duel`, `#/torch` dans `#/play`, l'activité « Activités » de la barre du bas, et des tampons du Carnet (duel gagné, 3 étoiles à la lampe). Pause en famille → `#/play`. | I, F | T-16, T-17 en `preview` hors ligne |
-| HA-16 | — | Relecture et fusion (ordre : HA-11 → Meymate → Khadije → Hayaty), tests T-01 à T-20, README pour le jury, démo v2 répétée. | — | DEMO_AND_TESTS coché |
+| HA-16 ◐ | — | Relecture et fusion (ordre : HA-11 → Meymate → Khadije → Hayaty), tests T-01 à T-20, README pour le jury, démo v2 répétée. **04/12** : PR de Meymate et Khadije fusionnées ; README jury écrit ; v2 compilée testée serveur arrêté, bug de la balise « En ligne » corrigé. Reste : fusionner la dernière PR, tests encore ouverts, répéter la démo. | — | DEMO_AND_TESTS coché |
 
 Prompt :
 ```

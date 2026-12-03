@@ -20,7 +20,11 @@ export function LangSwitch({ language }: { language: LanguageService }) {
     registered.add(language);
   }
   const [lang, setLang] = useState(language.getLang());
-  useEffect(() => language.subscribe(setLang), [language]);
+  useEffect(() => {
+    const unsubscribe = language.subscribe(setLang);
+    setLang(language.getLang()); // relire après l'abonnement : rien de perdu entre les deux (HA-16)
+    return unsubscribe;
+  }, [language]);
 
   return (
     <button
