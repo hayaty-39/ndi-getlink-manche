@@ -5,7 +5,7 @@
 ## 1. Le projet en 3 lignes
 
 **TIME PORTAL 2046** : une PWA React qui transforme la perte de connexion pendant la traversée sous la Manche en voyage dans le temps. Le visiteur explore un musée numérique des réussites de l'Humanité (2006–2046) et joue, **sans Internet**.
-Défi : « Mission sous la Manche » (Nuit de l'Info). Équipe : Khadije, Meymate, Oumar, Hayaty.
+Défi : « Mission sous la Manche » (Nuit de l'Info). Équipe : Khadije, Meymate, Hayaty (la partie jeux d'Oumar est reprise par Meymate depuis le 03/12/2026).
 
 **Règle d'or : une version petite mais 100 % fonctionnelle hors ligne vaut mieux qu'une version complète à moitié cassée.**
 
@@ -20,14 +20,15 @@ Défi : « Mission sous la Manche » (Nuit de l'Info). Équipe : Khadije, Meymat
 
 ## 3. Qui es-tu ? (obligatoire au début de chaque session)
 
-Si l'utilisateur ne l'a pas dit, **demande : « Quel membre es-tu : Khadije, Meymate, Oumar ou Hayaty ? »**, puis applique la ligne correspondante. Ne devine pas.
+Si l'utilisateur ne l'a pas dit, **demande : « Quel membre es-tu : Khadije, Meymate ou Hayaty ? »**, puis applique la ligne correspondante. Ne devine pas.
 
 | Membre | Dossiers et fichiers AUTORISÉS (lecture et écriture) | Branche |
 |---|---|---|
-| **Khadije** | `src/modules/journey/`, `src/modules/living/`, `public/images/journey/`, `public/images/living/` | `feature/khadije` |
-| **Meymate** | `src/modules/offline/`, `api/`, `public/icons/` | `feature/meymate` |
-| **Oumar** | `src/modules/games/`, `src/content/games.ts`, `public/images/games/` | `feature/oumar` |
+| **Khadije** | `src/modules/journey/`, `src/modules/living/`, `public/images/journey/`, `public/images/living/` · **design (voir ci-dessous)** : `docs/DESIGN.md`, `src/shared/styles/`, `src/shared/components/`, et les fichiers `.css` de tous les modules | `feature/khadije` |
+| **Meymate** | `src/modules/offline/`, `api/`, `public/icons/`, **`src/modules/games/`, `src/content/games.ts`, `public/images/games/`** (repris d'Oumar) | `feature/meymate` |
 | **Hayaty** | `src/modules/museum/`, `src/app/`, `src/shared/`, `src/integration/`, `src/content/museum.ts`, `public/fonts/`, `public/images/museum/`, `vite.config.ts`, `package.json`, `tsconfig.json`, `.github/`, `docs/`, `CLAUDE.md` | `feature/hayaty` |
+
+**Design (décision d'équipe du 03/12/2026)** : Khadije est responsable du design de toute l'application. Elle peut modifier `docs/DESIGN.md`, les variables et le thème (`src/shared/styles/`), les composants partagés (`src/shared/components/`) et le **CSS** de n'importe quel module (`src/**/*.css`). Elle ne modifie pas la logique ni le TSX des autres : si un changement de design demande de toucher au balisage d'un autre module, elle le demande à son propriétaire (§12). Les règles du design restent valables : variables de `tokens.css`, aucune couleur en dur, contraste ≥ 4,5:1, `prefers-reduced-motion`, zéro ressource externe. Pour limiter les conflits, Hayaty ne modifie plus `src/shared/styles/` ni `src/shared/components/` sans prévenir Khadije.
 
 **Garde-fou : avant CHAQUE création ou modification de fichier, vérifie que le chemin est dans la liste du membre. Si ce n'est pas le cas, ARRÊTE-TOI** et écris à l'utilisateur : « Ce fichier appartient à X. Voici ce que je propose de lui demander : … ». Tu peux **lire** tous les fichiers, jamais modifier ceux des autres.
 

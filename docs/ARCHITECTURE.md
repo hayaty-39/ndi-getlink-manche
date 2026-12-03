@@ -12,7 +12,7 @@ Chaque module est codé **contre des contrats et des mocks**, jamais contre le c
               └───────┬───────────────┬───────────────┬────────────────┬───────┘
                       │               │               │                │
               modules/museum   modules/journey   modules/games    modules/offline
-               (Hayaty)         + living          (Oumar)         + api/ (Meymate)
+               (Hayaty)         + living          (Meymate)       + api/ (Meymate)
                                 (Khadije)
                       └───────────────┴───────┬───────┴────────────────┘
                                               ▼
@@ -32,7 +32,7 @@ time-portal-2046/
 ├── public/
 │   ├── icons/                 (Meymate)  icônes PWA
 │   ├── fonts/                 (Hayaty)   réservé : les polices viennent de @fontsource (embarquées au build)
-│   └── images/<module>/       images LOCALES (museum : Hayaty · journey, living : Khadije · games : Oumar)
+│   └── images/<module>/       images LOCALES (museum : Hayaty · journey, living : Khadije · games : Meymate)
 ├── src/
 │   ├── app/                   (Hayaty)   App.tsx · routes · layout
 │   ├── integration/           (Hayaty)   createAppServices.ts · câblage final
@@ -40,16 +40,16 @@ time-portal-2046/
 │   │   ├── contracts/         types et interfaces (voir §3)
 │   │   ├── mocks/             services factices en mémoire
 │   │   ├── i18n/              LanguageService (implémentation réelle) + dictionnaires communs
-│   │   ├── styles/            variables CSS, thème, reset
-│   │   └── components/        composants UI partagés (Button, Card, Badge, ConnectionBeacon, PortalRings, Icon, LangSwitch)
+│   │   ├── styles/            variables CSS, thème, reset (design : Khadije)
+│   │   └── components/        (design : Khadije) composants UI partagés (Button, Card, Badge, ConnectionBeacon, PortalRings, Icon, LangSwitch)
 │   ├── content/
 │   │   ├── museum.ts          (Hayaty)
-│   │   └── games.ts           (Oumar)
+│   │   └── games.ts           (Meymate)
 │   └── modules/
 │       ├── museum/            (Hayaty)   MuseumHome · Rooms · Timeline · JourneyLauncher
 │       ├── journey/           (Khadije)  traversée + 5 événements + panneau démo
 │       ├── living/            (Khadije)  3 objets interactifs SVG/CSS
-│       ├── games/             (Oumar)    TreasureHunt · FamilyChallenge
+│       ├── games/             (Meymate)  TreasureHunt · FamilyChallenge
 │       └── offline/           (Meymate)  storage · network · sync · offline (vrais services)
 ├── tests/                     Vitest (logique pure)
 ├── vite.config.ts · package.json · tsconfig.json   (Hayaty)
@@ -284,7 +284,7 @@ export interface QuizQuestion {
 |---|---|---|
 | `journey` (Khadije) | `JourneyExperience`, `createJourneyController` | `JourneyExperience({ services: AppServices; onExit(): void; onOpenActivity(t: "treasure" \| "quiz"): void })` · `createJourneyController(services: Pick<Services,"language"\|"network">): JourneyController` |
 | `living` (Khadije) | `LivingMuseum` | `LivingMuseum({ services: Services })` |
-| `games` (Oumar) | `TreasureHunt`, `FamilyChallenge` | `({ services: Services; onExit(): void })` |
+| `games` (Meymate) | `TreasureHunt`, `FamilyChallenge` | `({ services: Services; onExit(): void })` |
 | `offline` (Meymate) | `createOfflineServices` | `(language: LanguageService): Pick<Services,"storage"\|"network"\|"sync"\|"offline">` |
 | `museum` (Hayaty) | `MuseumHome`, `MuseumRooms`, `Timeline`, `JourneyLauncher` | reçoivent `services: AppServices` |
 

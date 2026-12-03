@@ -1,7 +1,7 @@
 # PRD — TIME PORTAL 2046
 
 **Défi : Mission sous la Manche × Musée des réussites de l'Humanité**
-Version 2.0 · Type : PWA (React + Vite + TypeScript) · Équipe : Khadije, Meymate, Oumar, Hayaty
+Version 2.0 · Type : PWA (React + Vite + TypeScript) · Équipe : Khadije, Meymate, Hayaty
 
 > En cas de conflit : `docs/CHALLENGE.md` > ce PRD > les autres documents.
 
@@ -49,7 +49,7 @@ Visiteur du musée · Famille · Explorateur (énigmes, badges) · Visiteur sans
 | **Traversée** (`modules/journey`) | Khadije | Écran de départ, portail animé, barre de progression, temps écoulé, étape actuelle, 5 événements, panneau démo, indicateur de connexion. |
 | **Living Museum** (`modules/living`) | Khadije | 3 objets interactifs en SVG/CSS (rotation/animation au clic, détails). **Pas de 3D.** |
 | **Hors ligne** (`modules/offline`, `api/`) | Meymate | Service Worker, cache, IndexedDB, détection réseau, file de sync rejouée vers un vrai `api/sync` idempotent. |
-| **Jeux** (`modules/games`) | Oumar | Chasse au trésor : 5 énigmes × 3 indices (100 pts de base, −20 par indice, minimum 20), badges, objet secret final. Quiz famille : 18 questions (6 facile, 6 moyen, 6 difficile), FR/EN, chrono 20 s, 2 équipes sur un seul appareil. |
+| **Jeux** (`modules/games`) | Meymate (repris d'Oumar) | Chasse au trésor : 5 énigmes × 3 indices (100 pts de base, −20 par indice, minimum 20), badges, objet secret final. Quiz famille : 18 questions (6 facile, 6 moyen, 6 difficile), FR/EN, chrono 20 s, 2 équipes sur un seul appareil. |
 | **Intégration** (`app`, `shared`, `integration`) | Hayaty | Squelette, contrats, mocks, i18n, routeur, accueil, lanceur de traversée, câblage final. |
 
 ## 6. Priorités
