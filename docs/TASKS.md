@@ -77,7 +77,7 @@ Priorité : **P0** avant **P1**. Pas de P2 avant que P0 soit testé hors ligne.
 Prompt :
 ```
 Je suis Khadije. Lis CLAUDE.md, docs/PRD.md, docs/ARCHITECTURE.md, docs/TASKS.md et docs/DESIGN.md.
-Mon périmètre : src/modules/journey/ et src/modules/living/ uniquement.
+Mon périmètre : Khadije : elle peut modifier docs/DESIGN.md, src/shared/styles/ et src/shared/components/, ainsi que les fichiers .css de tous les modules.
 Commence la tâche KH-1 en utilisant uniquement les contrats de src/shared/contracts/ et les mocks de src/shared/mocks/. Ne modifie aucun fichier hors de mon périmètre ; si un contrat manque, dis-moi quoi demander à Hayaty. Pour chaque écran, écris d'abord le brief d'écran en 3 phrases (docs/DESIGN.md §10) et attends mon accord. Termine par le rapport de CLAUDE.md §11.
 ```
 
