@@ -24,7 +24,7 @@
   max-width: 56ch;
   color: var(--ink-300);
 }
-.ms-timeline .ms-timeline__empty { color: var(--ink-300); }
+.ms-timeline .ms-timeline__empty { padding-block: var(--space-8); }
 
 /* ---------- Filtres ---------- */
 .ms-filters { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-bottom: var(--space-6); }

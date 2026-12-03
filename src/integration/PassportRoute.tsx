@@ -3,6 +3,7 @@ import type { AppServices, Lang, ProgressData, ScoreEntry } from "../shared/cont
 import { museumObjects, museumRooms } from "../content/museum";
 import { treasureBadges, treasureRiddles, treasureSecret } from "../content/games";
 import { useConnection, useSyncStatus } from "../app/hooks";
+import { Icon } from "../shared/components";
 import "./PassportRoute.css";
 
 interface Stamp {
@@ -69,7 +70,8 @@ export function PassportRoute({ services }: { services: AppServices }) {
   const connection = useConnection(services);
   const status = useSyncStatus(services);
   const [data, setData] = useState<{ progress: ProgressData; quiz: ScoreEntry[] } | null>(null);
-  const [lastResult, setLastResult] = useState<string | null>(null);
+  /** Résultat du dernier envoi lancé à la main (ok : nombre d'éléments confirmés par le serveur). */
+  const [lastResult, setLastResult] = useState<{ ok: boolean; n: number } | null>(null);
 
   useEffect(() => {
     let alive = true;
@@ -90,11 +92,7 @@ export function PassportRoute({ services }: { services: AppServices }) {
   const syncNow = async () => {
     setLastResult(null);
     const result = await sync.flush();
-    setLastResult(
-      result.ok
-        ? t("app.passport.syncOk", { n: result.acknowledged.length })
-        : t("app.passport.syncFail"),
-    );
+    setLastResult({ ok: result.ok, n: result.acknowledged.length });
   };
 
   return (
@@ -158,8 +156,17 @@ export function PassportRoute({ services }: { services: AppServices }) {
         >
           {t("app.passport.syncNow")}
         </button>
-        {lastResult && <p className="pass__sync-result">{lastResult}</p>}
-        {status.lastError && !status.syncing && <p className="pass__sync-result">{t("app.passport.syncFail")}</p>}
+        {lastResult?.ok && <p className="pass__sync-result">{t("app.passport.syncOk", { n: lastResult.n })}</p>}
+        {/* KH-9 : l'échec est dit clairement, sans alarme : rien n'est perdu, la file reste sur l'appareil. */}
+        {!status.syncing && (lastResult?.ok === false || status.lastError) && (
+          <div className="pass__sync-alert" role="alert">
+            <Icon name="portal" className="pass__sync-alert-icon" />
+            <p className="pass__sync-alert-text">
+              <strong>{t("app.passport.syncFailTitle")}</strong>
+              <span>{t("app.passport.syncFail")}</span>
+            </p>
+          </div>
+        )}
       </section>
     </div>
   );

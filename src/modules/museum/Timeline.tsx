@@ -16,7 +16,7 @@ import {
   TIMELINE_END,
   TIMELINE_START,
 } from "../../content/museum";
-import { Badge, Icon } from "../../shared/components";
+import { Badge, Icon, StateScreen } from "../../shared/components";
 import { ensureMuseumMessages } from "./museum.messages";
 import { ROOM_ACCENT } from "./roomAccent";
 import { digitsOf, dragPosition, filterEntries, nearestYear, pickYear, stepYear, yearsOf } from "./timelineLayout";
@@ -236,7 +236,12 @@ export function Timeline({ services, year, cat, onChange }: TimelineProps) {
       </div>
 
       {selected === null ? (
-        <p className="ms-timeline__empty">{t("museum.timeline.empty")}</p>
+        <StateScreen
+          as="h2"
+          className="ms-timeline__empty"
+          title={t("museum.timeline.empty")}
+          text={t("museum.timeline.emptyText")}
+        />
       ) : (
         <>
           {/* ---------- Vitrine : la relique, l'année, le repère ---------- */}

@@ -9,7 +9,8 @@
     <title>Time Portal 2046</title>
   </head>
   <body>
-    <div id="root"></div>
+    <!-- KH-9 : le portail s'affiche avant même que le code soit chargé (styles dans base.css) ; React le remplace. -->
+    <div id="root"><div class="boot" role="status" aria-label="Time Portal 2046"><span class="boot__portal" aria-hidden="true"></span><p class="boot__name">Time Portal <span class="boot__year">2046</span></p></div></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

@@ -103,6 +103,11 @@ export const appMessages = {
     "passport.syncNow": "Synchroniser maintenant",
     "passport.syncOk": "{n} élément(s) confirmé(s) par le serveur.",
     "passport.syncFail": "Le serveur n'a pas répondu : rien n'est perdu, on réessaiera.",
+    "passport.syncFailTitle": "Pas de réponse du serveur",
+    "crash.title": "Une petite turbulence dans le tunnel.",
+    "crash.text": "Cet écran n'a pas pu s'afficher. Votre progression est gardée sur cet appareil.",
+    "crash.home": "Retour au musée",
+    "crash.reload": "Recharger",
   },
   en: {
     title: "Time Portal 2046",
@@ -207,5 +212,10 @@ export const appMessages = {
     "passport.syncNow": "Sync now",
     "passport.syncOk": "{n} item(s) confirmed by the server.",
     "passport.syncFail": "The server did not answer: nothing is lost, we will try again.",
+    "passport.syncFailTitle": "No answer from the server",
+    "crash.title": "A little turbulence in the tunnel.",
+    "crash.text": "This screen could not be shown. Your progress is kept on this device.",
+    "crash.home": "Back to the museum",
+    "crash.reload": "Reload",
   },
 };
