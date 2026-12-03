@@ -17,6 +17,8 @@ describe("router", () => {
     expect(parseRoute("#/living")).toEqual({ name: "living" });
     expect(parseRoute("#/hunt")).toEqual({ name: "hunt" });
     expect(parseRoute("#/quiz")).toEqual({ name: "quiz" });
+    expect(parseRoute("#/play")).toEqual({ name: "play" });
+    expect(parseRoute("#/passport")).toEqual({ name: "passport" });
   });
 
   it("lit l'année et le filtre de la frise, et ignore les valeurs invalides", () => {
@@ -45,6 +47,8 @@ describe("router", () => {
       "#/room/discoveries/higgs-boson-2012",
     );
     expect(hashToPath(routeToHash({ name: "quiz" }))).toBe("/quiz");
+    expect(hashToPath(routeToHash({ name: "play" }))).toBe("/play");
+    expect(hashToPath(routeToHash({ name: "passport" }))).toBe("/passport");
     expect(hashToPath("#/rooms/")).toBe("/rooms");
   });
 });

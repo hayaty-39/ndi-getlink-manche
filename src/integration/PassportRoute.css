@@ -1,0 +1,107 @@
+/* #/passport — Carnet de voyage (brief v2-7). */
+.pass {
+  display: grid;
+  gap: var(--space-8);
+  max-width: 1080px;
+  margin: 0 auto;
+}
+.pass__head {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: end;
+  gap: var(--space-2) var(--space-6);
+}
+.pass__eyebrow {
+  grid-column: 1 / -1;
+  margin: 0;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+.pass__title { font-size: clamp(2.25rem, 9vw, 4rem); line-height: 1; }
+.pass__count { margin: 0; display: grid; justify-items: end; line-height: 1; }
+.pass__big {
+  font-family: "Unbounded", sans-serif;
+  font-weight: 600;
+  font-size: clamp(3rem, 14vw, 5.5rem);
+  color: var(--gold-400);
+}
+.pass__of { font-family: "Unbounded", sans-serif; color: var(--ink-300); }
+.pass__count-label { font-size: 0.8125rem; color: var(--ink-300); }
+
+/* ---------- Tampons ---------- */
+.pass__grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: var(--space-4);
+}
+.stamp {
+  --stamp-color: var(--gold-400);
+  position: relative;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: var(--space-1);
+  aspect-ratio: 1;
+  padding: var(--space-6);
+  color: var(--stamp-color);
+  text-align: center;
+  text-decoration: none;
+  transform: rotate(var(--r));
+  transition: transform var(--dur-base) var(--ease-out);
+}
+.stamp[data-tone="cyan"] { --stamp-color: var(--cyan-300); }
+.stamp[data-tone="ice"] { --stamp-color: var(--ice-200); }
+.stamp__ring { position: absolute; inset: 0; width: 100%; height: 100%; }
+.stamp__ring circle { fill: none; stroke: currentColor; stroke-width: 2; }
+.stamp__ring circle + circle { stroke-width: 1; stroke-dasharray: 2 4; }
+.stamp__top { font-family: "Unbounded", sans-serif; font-weight: 600; font-size: 0.75rem; letter-spacing: 0.2em; }
+.stamp__label { font-family: "Instrument Serif", serif; font-size: 1.125rem; line-height: 1.1; color: var(--ink-100); }
+.stamp__how { font-size: 0.6875rem; letter-spacing: 0.06em; text-transform: uppercase; }
+
+/* Tampon obtenu : il « s'abat » à l'arrivée sur la page, l'un après l'autre. */
+.stamp[data-earned="true"] { animation: stamp-down 500ms var(--ease-out) backwards; animation-delay: calc(var(--i) * 70ms); }
+@keyframes stamp-down {
+  0% { opacity: 0; transform: scale(1.6) rotate(-12deg); }
+  70% { opacity: 1; transform: scale(0.96) rotate(var(--r)); }
+}
+/* Tampon à gagner : en pointillés, discret, mais lisible (contraste du texte conservé). */
+.stamp[data-earned="false"] { color: var(--ink-300); }
+.stamp[data-earned="false"] .stamp__ring circle:first-child { stroke-dasharray: 4 6; opacity: 0.6; }
+.stamp[data-earned="false"] .stamp__label { color: var(--ink-300); }
+.stamp:hover, .stamp:focus-visible { transform: rotate(0deg) scale(1.06); }
+
+/* ---------- Synchronisation ---------- */
+.pass__sync {
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-6);
+  border: 1px solid var(--cyan-300);
+  border-radius: var(--radius-m);
+}
+.pass__sync[data-offline="true"] { border-color: var(--gold-400); }
+.pass__sync-title { font-size: 1.75rem; }
+.pass__sync-state { margin: 0; font-weight: 600; }
+.pass__sync-help, .pass__sync-result { margin: 0; color: var(--ink-300); }
+.pass__sync-btn {
+  justify-self: start;
+  min-height: 44px;
+  padding: 0 var(--space-6);
+  border: 1.5px solid var(--cyan-300);
+  border-radius: 999px;
+  background: none;
+  color: var(--ink-100);
+  font-weight: 600;
+  cursor: pointer;
+}
+.pass__sync-btn:disabled { opacity: 0.55; cursor: default; }
+
+@media (prefers-reduced-motion: reduce) {
+  .stamp { transition: none; }
+  .stamp[data-earned="true"] { animation: none; }
+}

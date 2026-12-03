@@ -14,6 +14,8 @@ const ACTIVITIES: Tab[] = [
   { route: { name: "living" }, icon: "relic" },
   { route: { name: "hunt" }, icon: "treasure" },
   { route: { name: "quiz" }, icon: "quiz" },
+  { route: { name: "play" }, icon: "activities" },
+  { route: { name: "passport" }, icon: "passport" },
 ];
 
 /** Position de l'onglet actif (0 à 4) pour le fil doré ; null si aucun (ex. traversée). */
@@ -29,6 +31,8 @@ function activeIndex(route: Route): number | null {
     case "living":
     case "hunt":
     case "quiz":
+    case "play":
+    case "passport":
       return 4;
     default:
       return null;

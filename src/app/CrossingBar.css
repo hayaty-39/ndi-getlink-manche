@@ -1,0 +1,65 @@
+/* Barre de traversée (brief v2-4). */
+.xbar {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  grid-template-areas: "a track b" "phase phase phase";
+  align-items: center;
+  column-gap: var(--space-3);
+  row-gap: var(--space-1);
+  min-height: 44px;
+  padding: var(--space-2) var(--space-4);
+  border-bottom: 1px solid var(--border);
+  background: var(--bg-deep);
+  color: var(--ink-300);
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  text-decoration: none;
+}
+.xbar:hover .xbar__phase { color: var(--gold-200); }
+.xbar__end:first-child { grid-area: a; }
+.xbar__end:nth-child(3) { grid-area: b; }
+.xbar__track {
+  grid-area: track;
+  position: relative;
+  height: 2px;
+  background: var(--border);
+}
+.xbar__fill {
+  position: absolute;
+  inset: 0;
+  background: var(--gold-400);
+  transform: scaleX(var(--xbar-p));
+  transform-origin: 0 50%;
+  transition: transform var(--dur-slow) linear;
+}
+.xbar__train {
+  position: absolute;
+  top: -12px;
+  left: 0;
+  width: 100%;
+  transform: translateX(calc(var(--xbar-p) * 100% - 16px));
+  transition: transform var(--dur-slow) linear;
+}
+.xbar__train svg { display: block; fill: var(--gold-400); }
+.xbar__window { fill: var(--abyss-950); }
+.xbar__phase {
+  grid-area: phase;
+  justify-self: center;
+  color: var(--ink-100);
+  letter-spacing: 0.06em;
+}
+/* Sous la Manche : la barre prend la couleur du tunnel. */
+.xbar[data-state="tunnel"] .xbar__fill { background: var(--cyan-300); }
+.xbar[data-state="tunnel"] .xbar__train svg { fill: var(--cyan-300); }
+
+@media (min-width: 720px) {
+  .xbar {
+    grid-template-columns: auto minmax(0, 1fr) auto auto;
+    grid-template-areas: "a track b phase";
+  }
+  .xbar__phase { justify-self: end; padding-left: var(--space-4); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .xbar__fill, .xbar__train { transition: none; }
+}

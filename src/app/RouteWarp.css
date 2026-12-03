@@ -1,0 +1,38 @@
+/* Saut temporel entre deux pages. Joue une seule fois puis disparaît (opacity 0). */
+.warp {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  overflow: hidden;
+  pointer-events: none;
+}
+.warp__streak {
+  position: absolute;
+  left: -60%;
+  top: calc(8% + var(--i) * 13%);
+  width: 60%;
+  height: 2px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, transparent, var(--gold-400));
+  opacity: 0;
+  animation: warp-pass 450ms cubic-bezier(.5, 0, .2, 1) forwards;
+  animation-delay: calc(var(--i) * 28ms);
+}
+.warp__streak:nth-child(odd) { background: linear-gradient(90deg, transparent, var(--cyan-300)); height: 1px; }
+@keyframes warp-pass {
+  0% { transform: translateX(0); opacity: 0; }
+  30% { opacity: 1; }
+  100% { transform: translateX(280%); opacity: 0; }
+}
+
+/* La page qui arrive glisse de la profondeur. */
+.app__main--enter { animation: page-in var(--dur-base) var(--ease-out); }
+@keyframes page-in {
+  from { opacity: 0; transform: translateY(12px) scale(0.985); }
+  to { opacity: 1; transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .warp { display: none; }
+  .app__main--enter { animation: none; }
+}

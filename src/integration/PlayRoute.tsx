@@ -1,0 +1,74 @@
+import { useEffect, useState } from "react";
+import type { AppServices, ScoreEntry } from "../shared/contracts";
+import { RIDDLE_COUNT, QUIZ_PER_LEVEL } from "../content/games";
+import "./PlayRoute.css";
+
+type Best = { hunt: number; quiz: ScoreEntry | null };
+
+/** Meilleurs résultats enregistrés (StorageService), pour donner envie de rejouer. */
+function useBest(services: AppServices): Best {
+  const [best, setBest] = useState<Best>({ hunt: 0, quiz: null });
+  useEffect(() => {
+    let alive = true;
+    void Promise.all([services.storage.getProgress(), services.storage.getScores("quiz")]).then(([p, scores]) => {
+      if (!alive) return;
+      const quiz = scores.reduce<ScoreEntry | null>((a, s) => (!a || s.score > a.score ? s : a), null);
+      setBest({ hunt: p.solvedRiddles.length, quiz });
+    });
+    return () => {
+      alive = false;
+    };
+  }, [services]);
+  return best;
+}
+
+/**
+ * #/play — « Pause en famille » (brief v2-6) : deux portes en forme d'arche du tunnel, une par jeu.
+ * Point focal : la grande porte de la chasse. Au survol, la porte s'éclaire de l'intérieur.
+ */
+export function PlayRoute({ services }: { services: AppServices }) {
+  const { t } = services.language;
+  const best = useBest(services);
+
+  return (
+    <div className="play">
+      <header className="play__head">
+        <p className="play__eyebrow">{t("app.play.eyebrow")}</p>
+        <h1 className="play__title">{t("app.play.title")}</h1>
+        <p className="play__lead">{t("app.play.lead")}</p>
+      </header>
+
+      <div className="play__doors">
+        <a className="arch arch--hunt" href="#/hunt">
+          <span className="arch__light" aria-hidden="true" />
+          <span className="arch__num" aria-hidden="true">
+            01
+          </span>
+          <span className="arch__name">{t("app.play.hunt")}</span>
+          <span className="arch__rule">{t("app.play.huntRule")}</span>
+          <span className="arch__meta">
+            {t("app.play.huntMeta", { n: RIDDLE_COUNT })}
+            {best.hunt > 0 && <> · {t("app.play.huntBest", { n: best.hunt, total: RIDDLE_COUNT })}</>}
+          </span>
+          <span className="arch__go">{t("app.play.go")}</span>
+        </a>
+
+        <a className="arch arch--quiz" href="#/quiz">
+          <span className="arch__light" aria-hidden="true" />
+          <span className="arch__num" aria-hidden="true">
+            02
+          </span>
+          <span className="arch__name">{t("app.play.quiz")}</span>
+          <span className="arch__rule">{t("app.play.quizRule")}</span>
+          <span className="arch__meta">
+            {t("app.play.quizMeta", { n: QUIZ_PER_LEVEL })}
+            {best.quiz && <> · {t("app.play.quizBest", { label: best.quiz.label, score: best.quiz.score })}</>}
+          </span>
+          <span className="arch__go">{t("app.play.go")}</span>
+        </a>
+      </div>
+
+      <p className="play__note">{t("app.play.offline")}</p>
+    </div>
+  );
+}

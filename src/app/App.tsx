@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { AppServices } from "../shared/contracts";
 import { ConnectionBeacon, LangSwitch } from "../shared/components";
 import { HuntRoute } from "../integration/HuntRoute";
@@ -7,46 +7,43 @@ import { JourneyRoute } from "../integration/JourneyRoute";
 import { LivingRoute } from "../integration/LivingRoute";
 import { MuseumHomeRoute } from "../integration/MuseumHomeRoute";
 import { MuseumRoomsRoute } from "../integration/MuseumRoomsRoute";
+import { PassportRoute } from "../integration/PassportRoute";
+import { PlayRoute } from "../integration/PlayRoute";
 import { QuizRoute } from "../integration/QuizRoute";
 import { TimelineRoute } from "../integration/TimelineRoute";
-import { routeToHash, useHashRoute, type Route } from "./router";
+import { AppNav } from "./AppNav";
+import { CrossingBar } from "./CrossingBar";
+import { useConnection, useLang, useMediaQuery } from "./hooks";
+import { NetworkStage } from "./NetworkStage";
+import { PortalIntro } from "./PortalIntro";
+import { RouteWarp } from "./RouteWarp";
+import { useHashRoute, type Route } from "./router";
 import { TabBar } from "./TabBar";
 import "./App.css";
 
-const NAV: Route[] = [
-  { name: "home" },
-  { name: "rooms" },
-  { name: "timeline" },
-  { name: "journey" },
-  { name: "living" },
-  { name: "hunt" },
-  { name: "quiz" },
-];
-
-function useLang(services: AppServices) {
-  const [lang, setLang] = useState(services.language.getLang());
-  useEffect(() => services.language.subscribe(setLang), [services]);
-  return lang;
-}
-
-/** true quand la media query correspond ; suit les changements (rotation, redimensionnement). */
-function useMediaQuery(query: string) {
-  const read = () => typeof window !== "undefined" && window.matchMedia(query).matches;
-  const [matches, setMatches] = useState(read);
-  useEffect(() => {
-    const media = window.matchMedia(query);
-    const onChange = () => setMatches(media.matches);
-    onChange();
-    media.addEventListener("change", onChange);
-    return () => media.removeEventListener("change", onChange);
-  }, [query]);
-  return matches;
-}
-
-function useConnection(services: AppServices) {
-  const [state, setState] = useState(services.network.getState());
-  useEffect(() => services.network.subscribe(setState), [services]);
-  return state;
+function Page({ route, services }: { route: Route; services: AppServices }) {
+  switch (route.name) {
+    case "home":
+      return <MuseumHomeRoute services={services} />;
+    case "rooms":
+      return <MuseumRoomsRoute services={services} />;
+    case "room":
+      return <MuseumRoomsRoute services={services} roomId={route.id} objectId={route.objectId} />;
+    case "timeline":
+      return <TimelineRoute services={services} year={route.year} cat={route.cat} />;
+    case "living":
+      return <LivingRoute services={services} />;
+    case "hunt":
+      return <HuntRoute services={services} />;
+    case "quiz":
+      return <QuizRoute services={services} />;
+    case "play":
+      return <PlayRoute services={services} />;
+    case "passport":
+      return <PassportRoute services={services} />;
+    case "journey":
+      return <JourneyRoute services={services} />;
+  }
 }
 
 export function App({ services }: { services: AppServices }) {
@@ -57,63 +54,67 @@ export function App({ services }: { services: AppServices }) {
   const compact = useMediaQuery("(max-width: 899px)");
   const { t } = services.language;
 
+  // Page d'entrée « portail » à chaque ouverture de l'application (brief v2-1).
+  const [entered, setEntered] = useState(false);
+  const shellRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const shell = shellRef.current;
+    if (!shell) return;
+    if (entered) shell.removeAttribute("inert");
+    else shell.setAttribute("inert", "");
+  }, [entered]);
+
+  const overlays = (
+    <>
+      {!entered && <PortalIntro services={services} onEnter={() => setEntered(true)} />}
+      {entered && <NetworkStage services={services} />}
+      <RouteWarp routeKey={route.name} />
+    </>
+  );
+
   // La traversée est immersive : plein écran, sans en-tête ni navigation (elle a son bouton « Quitter »).
   // Les annonces d'événements (JourneyAnnouncements) restent visibles sur toutes les pages.
   if (route.name === "journey")
     return (
       <>
-        <JourneyRoute services={services} />
-        <JourneyAnnouncements services={services} />
+        <div ref={shellRef}>
+          <JourneyRoute services={services} />
+          <JourneyAnnouncements services={services} />
+        </div>
+        {overlays}
       </>
     );
 
   return (
-    <div className="app">
-      <header className="app__header">
-        <span className="app__brand">{t("app.title")}</span>
-        <div className="app__header-end">
-          <ConnectionBeacon
-            state={connection}
-            label={t("app.net.label")}
-            text={t(compact ? `app.net.short.${connection}` : `app.net.${connection}`)}
-          />
-          <LangSwitch language={services.language} />
-        </div>
-      </header>
-      <JourneyAnnouncements services={services} />
-      {/* Ordinateur : navigation en haut. Mobile (< 900 px) : barre du bas (TabBar). */}
-      <nav className="app__nav" aria-label={t("app.nav.label")}>
-        {NAV.map((r) => (
-          <a
-            key={r.name}
-            href={routeToHash(r)}
-            aria-current={
-              r.name === route.name || (r.name === "rooms" && route.name === "room") ? "page" : undefined
-            }
-          >
-            {t(`app.nav.${r.name}`)}
+    <>
+      <div ref={shellRef} className="app">
+        <header className="app__header">
+          <a className="app__brand" href="#/" aria-label={t("app.title")}>
+            <span className="app__brand-mark" aria-hidden="true" />
+            Time Portal <span className="app__brand-year">2046</span>
           </a>
-        ))}
-      </nav>
-      {/* Le Living Museum a son propre fond et ses marges : pas de marge autour. */}
-      <main className={route.name === "living" ? "app__main app__main--flush" : "app__main"}>
-        {route.name === "home" ? (
-          <MuseumHomeRoute services={services} />
-        ) : route.name === "rooms" ? (
-          <MuseumRoomsRoute services={services} />
-        ) : route.name === "room" ? (
-          <MuseumRoomsRoute services={services} roomId={route.id} objectId={route.objectId} />
-        ) : route.name === "timeline" ? (
-          <TimelineRoute services={services} year={route.year} cat={route.cat} />
-        ) : route.name === "living" ? (
-          <LivingRoute services={services} />
-        ) : route.name === "hunt" ? (
-          <HuntRoute services={services} />
-        ) : (
-          <QuizRoute services={services} />
-        )}
-      </main>
-      <TabBar route={route} language={services.language} />
-    </div>
+          {/* Ordinateur : les 4 portes dans l'en-tête. Mobile (< 900 px) : barre du bas de Khadije (TabBar). */}
+          {!compact && <AppNav route={route} language={services.language} />}
+          <div className="app__header-end">
+            <ConnectionBeacon
+              state={connection}
+              label={t("app.net.label")}
+              text={t(compact ? `app.net.short.${connection}` : `app.net.${connection}`)}
+            />
+            <LangSwitch language={services.language} />
+          </div>
+        </header>
+        <CrossingBar services={services} />
+        <JourneyAnnouncements services={services} />
+        {/* Le Living Museum a son propre fond et ses marges : pas de marge autour. */}
+        <main className={route.name === "living" ? "app__main app__main--flush" : "app__main"}>
+          <div key={route.name} className="app__main--enter">
+            <Page route={route} services={services} />
+          </div>
+        </main>
+        <TabBar route={route} language={services.language} />
+      </div>
+      {overlays}
+    </>
   );
 }

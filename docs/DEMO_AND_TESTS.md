@@ -65,7 +65,19 @@ Légende : ✅ fait et réussi · ◐ fait en partie (voir le journal) · ☐ pa
 | T-14 | `GET /api/health` → 200 `{"ok":true,"service":"timeportal"}` ; la balise affiche « En ligne » ; `index`, `sw.js` et le manifeste répondent 200 en HTTPS | En partie |
 | T-14 | `POST /api/sync` et `GET /api/sync` → **500 `FUNCTION_INVOCATION_FAILED`** : la fonction plante avant de répondre (le GET devrait donner 405). Cause probable : imports relatifs sans extension (`./_lib/syncCore`) dans un projet `"type": "module"`, que Node ne résout pas sur Vercel | **Échec**, signalé à Meymate. La file de sync ne peut pas se vider (elle garde ses éléments : pas de faux succès) |
 
-**Pas encore faits** : T-07 (traversée automatique de 5 min regardée en vrai, Khadije) ; dans T-11, le chrono qui arrive à 0 ; dans T-15, `prefers-reduced-motion` et un passage complet au clavier ; T-14 (attend la correction de `/api/sync`).
+**03/12/2026 — Khadije** · Chrome sur PC, site Vercel, Windows → Accessibilité → Effets visuels → « Effets d'animation » désactivé :
+
+| Test | Ce qui a été vérifié | Résultat |
+|---|---|---|
+| T-15 | Portail de départ : anneaux immobiles · Remous : pas de tremblement, annonce « Le tremblement est désactivé » · Tunnel : thème sombre, traînées immobiles · Contrôle britannique : tampon fixe, interface en anglais · Retour côté français : interface en français · Pause en famille : carte ouverte | OK (mouvement réduit) |
+
+**03/12/2026 — Hayaty (avec Claude Code)** · après la correction de Meymate (imports `.js`) :
+
+| Test | Ce qui a été vérifié | Résultat |
+|---|---|---|
+| T-14 | `GET /api/sync` → 405, `POST /api/sync` `{}` → 400 « invalid clientId », un vrai envoi depuis l'app → 200 | En partie : reste le cycle complet (hors ligne → jeu → retour en ligne → file vidée) |
+
+**Pas encore faits** : T-07 (traversée automatique de 5 min regardée en vrai, Khadije) ; dans T-11, le chrono qui arrive à 0 ; dans T-15, le passage complet au clavier ; dans T-14, le cycle complet de synchronisation.
 
 **Bon à savoir pour les tests en local** : `npm run preview` ne sert pas les fonctions `api/`. La balise de connexion affiche donc « Hors ligne » même avec Internet, et la file de sync reste en attente. C'est le comportement honnête attendu : la vraie synchronisation se teste sur l'URL Vercel.
 

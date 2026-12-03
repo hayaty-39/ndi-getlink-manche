@@ -1,0 +1,166 @@
+import { useEffect, useState, type CSSProperties } from "react";
+import type { AppServices, Lang, ProgressData, ScoreEntry } from "../shared/contracts";
+import { museumObjects, museumRooms } from "../content/museum";
+import { treasureBadges, treasureRiddles, treasureSecret } from "../content/games";
+import { useConnection, useSyncStatus } from "../app/hooks";
+import "./PassportRoute.css";
+
+interface Stamp {
+  id: string;
+  /** Texte du tampon (court). */
+  label: string;
+  /** Ce qu'il faut faire pour l'obtenir. */
+  how: string;
+  earned: boolean;
+  tone: "gold" | "cyan" | "ice";
+  href: string;
+}
+
+/** Les tampons sont calculés à partir de la progression existante : aucune nouvelle donnée. */
+function stampsOf(p: ProgressData, quiz: ScoreEntry[], lang: Lang, t: (k: string, v?: Record<string, string | number>) => string): Stamp[] {
+  const seen = new Set(p.completedExhibitions);
+  const rooms: Stamp[] = museumRooms.map((room, i) => ({
+    id: `room-${room.id}`,
+    label: room.title[lang],
+    how: t("app.passport.howRoom"),
+    earned: museumObjects.some((o) => o.roomId === room.id && seen.has(o.id)),
+    tone: (["gold", "cyan", "ice"] as const)[i % 3] ?? "gold",
+    href: `#/room/${room.id}`,
+  }));
+  const riddles: Stamp[] = treasureRiddles.map((r) => ({
+    id: `riddle-${r.id}`,
+    label: treasureBadges[r.id]?.[lang] ?? r.id,
+    how: t("app.passport.howRiddle"),
+    earned: p.solvedRiddles.includes(r.id),
+    tone: "gold",
+    href: "#/hunt",
+  }));
+  const secret: Stamp = {
+    id: "secret",
+    label: treasureSecret.badge[lang],
+    how: t("app.passport.howSecret"),
+    earned: treasureRiddles.every((r) => p.solvedRiddles.includes(r.id)),
+    tone: "ice",
+    href: "#/hunt",
+  };
+  const quizStamp: Stamp = {
+    id: "quiz",
+    label: t("app.passport.quizStamp"),
+    how: t("app.passport.howQuiz"),
+    earned: quiz.length > 0,
+    tone: "cyan",
+    href: "#/quiz",
+  };
+  return [...rooms, ...riddles, quizStamp, secret];
+}
+
+function timeOf(ms: number, lang: Lang): string {
+  return new Date(ms).toLocaleTimeString(lang === "fr" ? "fr-FR" : "en-GB", { hour: "2-digit", minute: "2-digit" });
+}
+
+/**
+ * #/passport — Carnet de voyage (brief v2-7) : un tampon par salle visitée, énigme résolue et quiz joué.
+ * En bas, la synchronisation est visible et honnête : ce qui attend, ce qui est envoyé, et un bouton.
+ */
+export function PassportRoute({ services }: { services: AppServices }) {
+  const { language, storage, sync } = services;
+  const { t } = language;
+  const lang = language.getLang();
+  const connection = useConnection(services);
+  const status = useSyncStatus(services);
+  const [data, setData] = useState<{ progress: ProgressData; quiz: ScoreEntry[] } | null>(null);
+  const [lastResult, setLastResult] = useState<string | null>(null);
+
+  useEffect(() => {
+    let alive = true;
+    void Promise.all([storage.getProgress(), storage.getScores("quiz")]).then(([progress, quiz]) => {
+      if (alive) setData({ progress, quiz });
+    });
+    return () => {
+      alive = false;
+    };
+  }, [storage]);
+
+  if (!data) return <div className="pass" aria-busy="true" />;
+
+  const stamps = stampsOf(data.progress, data.quiz, lang, t);
+  const earned = stamps.filter((s) => s.earned).length;
+  const offline = connection === "offline";
+
+  const syncNow = async () => {
+    setLastResult(null);
+    const result = await sync.flush();
+    setLastResult(
+      result.ok
+        ? t("app.passport.syncOk", { n: result.acknowledged.length })
+        : t("app.passport.syncFail"),
+    );
+  };
+
+  return (
+    <div className="pass">
+      <header className="pass__head">
+        <p className="pass__eyebrow">{t("app.passport.eyebrow")}</p>
+        <h1 className="pass__title">{t("app.passport.title")}</h1>
+        <p className="pass__count">
+          <span className="pass__big">{earned}</span>
+          <span className="pass__of"> / {stamps.length}</span>
+          <span className="pass__count-label">{t("app.passport.stamps")}</span>
+        </p>
+      </header>
+
+      <ul className="pass__grid">
+        {stamps.map((s, i) => (
+          <li key={s.id} style={{ "--i": i, "--r": `${((i * 37) % 13) - 6}deg` } as CSSProperties}>
+            <a
+              className="stamp"
+              href={s.href}
+              data-earned={s.earned ? "true" : "false"}
+              data-tone={s.tone}
+              aria-label={`${s.label} — ${s.earned ? t("app.passport.got") : s.how}`}
+            >
+              <svg className="stamp__ring" viewBox="0 0 100 100" aria-hidden="true" focusable="false">
+                <circle cx="50" cy="50" r="46" />
+                <circle cx="50" cy="50" r="38" />
+              </svg>
+              <span className="stamp__top" aria-hidden="true">
+                {s.earned ? "2046" : "?"}
+              </span>
+              <span className="stamp__label" aria-hidden="true">
+                {s.label}
+              </span>
+              <span className="stamp__how" aria-hidden="true">
+                {s.earned ? t("app.passport.got") : s.how}
+              </span>
+            </a>
+          </li>
+        ))}
+      </ul>
+
+      <section className="pass__sync" aria-labelledby="pass-sync-title" data-offline={offline ? "true" : "false"}>
+        <h2 id="pass-sync-title" className="pass__sync-title">
+          {t("app.passport.syncTitle")}
+        </h2>
+        <p className="pass__sync-state" role="status">
+          {status.syncing
+            ? t("app.passport.syncing")
+            : status.pending > 0
+              ? t("app.passport.pending", { n: status.pending })
+              : t("app.passport.allSent")}
+          {status.lastSyncAt !== null && <> · {t("app.passport.last", { time: timeOf(status.lastSyncAt, lang) })}</>}
+        </p>
+        <p className="pass__sync-help">{offline ? t("app.passport.offlineHelp") : t("app.passport.onlineHelp")}</p>
+        <button
+          type="button"
+          className="pass__sync-btn"
+          onClick={() => void syncNow()}
+          disabled={offline || status.syncing || status.pending === 0}
+        >
+          {t("app.passport.syncNow")}
+        </button>
+        {lastResult && <p className="pass__sync-result">{lastResult}</p>}
+        {status.lastError && !status.syncing && <p className="pass__sync-result">{t("app.passport.syncFail")}</p>}
+      </section>
+    </div>
+  );
+}
