@@ -7,6 +7,8 @@ import { JourneyRoute } from "../integration/JourneyRoute";
 import { LivingRoute } from "../integration/LivingRoute";
 import { MuseumHomeRoute } from "../integration/MuseumHomeRoute";
 import { MuseumRoomsRoute } from "../integration/MuseumRoomsRoute";
+import { ComingSoonRoute } from "../integration/ComingSoonRoute";
+import { DemoRoute } from "../integration/DemoRoute";
 import { PassportRoute } from "../integration/PassportRoute";
 import { PlayRoute } from "../integration/PlayRoute";
 import { QuizRoute } from "../integration/QuizRoute";
@@ -41,6 +43,11 @@ function Page({ route, services }: { route: Route; services: AppServices }) {
       return <PlayRoute services={services} />;
     case "passport":
       return <PassportRoute services={services} />;
+    case "duel":
+    case "torch":
+      return <ComingSoonRoute services={services} game={route.name} />;
+    case "demo":
+      return <DemoRoute services={services} />;
     case "journey":
       return <JourneyRoute services={services} />;
   }
@@ -101,6 +108,11 @@ export function App({ services }: { services: AppServices }) {
               label={t("app.net.label")}
               text={t(compact ? `app.net.short.${connection}` : `app.net.${connection}`)}
             />
+            {services.network.isSimulated() && (
+              <a className="app__sim" href="#/demo" title={t("app.sim.title")}>
+                {t("app.sim.badge")}
+              </a>
+            )}
             <LangSwitch language={services.language} />
           </div>
         </header>

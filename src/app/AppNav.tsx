@@ -31,6 +31,8 @@ export function doorOf(route: Route): Door {
     case "play":
     case "hunt":
     case "quiz":
+    case "duel":
+    case "torch":
       return "play";
     case "passport":
       return "passport";

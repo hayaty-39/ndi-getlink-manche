@@ -1,5 +1,5 @@
 import type { StorageService } from "./storage";
-import type { NetworkService } from "./network";
+import type { NetworkService, NetworkSimulation } from "./network";
 import type { SyncService } from "./sync";
 import type { OfflineService } from "./offline";
 import type { LanguageService } from "./language";
@@ -13,5 +13,7 @@ export interface Services {
   language: LanguageService;
 }
 export interface AppServices extends Services {
+  /** Le réseau de l'application sait aussi être simulé pour la démo (v2, HA-11). */
+  network: NetworkService & NetworkSimulation;
   journey: JourneyController;
 }

@@ -19,6 +19,9 @@ describe("router", () => {
     expect(parseRoute("#/quiz")).toEqual({ name: "quiz" });
     expect(parseRoute("#/play")).toEqual({ name: "play" });
     expect(parseRoute("#/passport")).toEqual({ name: "passport" });
+    expect(parseRoute("#/duel")).toEqual({ name: "duel" });
+    expect(parseRoute("#/torch")).toEqual({ name: "torch" });
+    expect(parseRoute("#/demo")).toEqual({ name: "demo" });
   });
 
   it("lit l'année et le filtre de la frise, et ignore les valeurs invalides", () => {

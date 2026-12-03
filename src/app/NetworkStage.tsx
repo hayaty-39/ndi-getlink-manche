@@ -63,6 +63,7 @@ export function NetworkStage({ services }: { services: AppServices }) {
           <p className="nstage__line nstage__line--1">{t("app.stage.off1")}</p>
           <p className="nstage__line nstage__line--2">{t("app.stage.off2")}</p>
           <p className="nstage__line nstage__line--3">{t("app.stage.off3")}</p>
+          {services.network.isSimulated() && <p className="nstage__line nstage__line--3">{t("app.sim.stage")}</p>}
         </div>
       </div>
     );
@@ -83,6 +84,7 @@ export function NetworkStage({ services }: { services: AppServices }) {
       <span className="nstage__dot" data-done={done ? "true" : "false"} aria-hidden="true" />
       <span>
         {scene.kind === "return" && <strong>{t("app.stage.back")} </strong>}
+        {services.network.isSimulated() && <em>{t("app.sim.badge")} · </em>}
         {text}
       </span>
     </div>

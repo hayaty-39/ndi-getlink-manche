@@ -117,6 +117,7 @@ export interface NetworkService {
   probe(): Promise<ConnectionState>;   // vérifie réellement (voir §6)
   subscribe(l: Listener<ConnectionState>): Unsubscribe;
 }
+// v2 : SimulatedState et NetworkSimulation, voir §9
 ```
 
 ### 3.4 `storage.ts` (le SEUL système de sauvegarde)
@@ -133,7 +134,7 @@ export interface ProgressData {
 
 export interface ScoreEntry {
   id: string;                           // uuid généré par l'appelant
-  game: "treasure" | "quiz";
+  game: "treasure" | "quiz" | "duel" | "torch";   // v2 : voir §9
   label: string;                        // ex. nom d'équipe
   score: number;
   correct: number;
@@ -226,6 +227,7 @@ export interface Services {
   language: LanguageService;
 }
 export interface AppServices extends Services {
+  network: NetworkService & NetworkSimulation;   // v2 : voir §9
   journey: JourneyController;
 }
 ```
@@ -303,8 +305,8 @@ Seul `src/integration/` importe plusieurs modules ensemble.
 | `#/quiz` | Quiz famille |
 | `#/play` | Jeux : « Pause en famille », une porte par jeu (v2, Hayaty) |
 | `#/passport` | Carnet de voyage : tampons + état de la synchronisation (v2, Hayaty) |
-| `#/duel` · `#/torch` | Duel face à face · Lampe torche (v2, Meymate ; routes ajoutées en HA-11) |
-| `#/demo` | Mode jury de 3 minutes (v2, Hayaty, HA-14) |
+| `#/duel` · `#/torch` | Duel face à face · Lampe torche (v2, Meymate ; page « Bientôt » en attendant, HA-11) |
+| `#/demo` | Mode jury : simulateur de réseau (HA-11), puis visite guidée de 3 minutes (HA-14) |
 
 `lastVisitedPage` (dans `ProgressData`) est mis à jour par le routeur (Hayaty).
 
@@ -357,21 +359,28 @@ Seul `src/integration/` importe plusieurs modules ensemble.
 | Ajouter des textes | `registerMessages` dans mon module |
 | Besoin d'un fichier hors de mon périmètre | Voir `CLAUDE.md` §12 |
 
-## 9. Changements prévus en version 2 (HA-11, Hayaty)
-
-À faire en premier, en une petite PR (voir `docs/TASKS.md` §7.1) :
+## 9. Contrats version 2 (HA-11, fait le 03/12/2026)
 
 ```ts
 // storage.ts
-game: "treasure" | "quiz" | "duel" | "torch";
+game: "treasure" | "quiz" | "duel" | "torch";   // duel, torch : ME-6, ME-7
 
-// network.ts
-export interface NetworkService {
-  // … inchangé …
-  /** Démo : force un état ("offline" | "degraded"), null = retour au réel. Toujours affiché comme simulé. */
-  simulate(state: Exclude<ConnectionState, "online"> | null): void;
+// network.ts : NetworkService ne change pas ; on ajoute
+export type SimulatedState = Exclude<ConnectionState, "online">;
+export interface NetworkSimulation {
+  simulate(state: SimulatedState | null): void;   // null = retour au réel ; prévient les abonnés
   isSimulated(): boolean;
+}
+
+// services.ts : seul AppServices l'exige (createOfflineServices n'a rien à changer)
+export interface AppServices extends Services {
+  network: NetworkService & NetworkSimulation;
+  journey: JourneyController;
 }
 ```
 
-Les mocks (`src/shared/mocks/`) sont mis à jour dans la même PR. Meymate implémente `simulate` dans `createNetworkService` (ME-9). L'application (`src/app/`) affiche « Simulation » à côté de la balise quand `isSimulated()` est vrai.
+- **Aujourd'hui** : `src/integration/withNetworkSimulation.ts` ajoute la simulation au NetworkService réel (testé). Le mock `createMockNetwork` sait aussi simuler.
+- **ME-9 (Meymate)** : implémenter `simulate` / `isSimulated` dans `createNetworkService` et faire en sorte que la file de sync l'écoute (envoi reporté en hors ligne simulé). `withNetworkSimulation` délègue alors automatiquement au service réel. Tant que ce n'est pas fait, la sync suit le réseau **réel** : le panneau `#/demo` le dit.
+- **Affichage** : quand `isSimulated()` est vrai, l'en-tête montre un badge « Simulation » (lien vers `#/demo`) et la scène de coupure ajoute « Simulation de démonstration ».
+- **Routes** : `#/duel` et `#/torch` affichent une page « Bientôt » jusqu'aux PR de Meymate (HA-15 branche les vrais composants) ; `#/demo` contient le simulateur de réseau (HA-14 y ajoutera la visite guidée).
+- **Attention Meymate** : `src/modules/offline/storage/normalize.ts` ne garde aujourd'hui que les scores `"treasure"` et `"quiz"` ; il faut y accepter `"duel"` et `"torch"` (ME-6).
