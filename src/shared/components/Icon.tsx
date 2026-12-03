@@ -7,6 +7,8 @@ const PATHS = {
   "chevron-left": "M15 5l-7 7 7 7",
   "chevron-right": "M9 5l7 7-7 7",
   close: "M6 6l12 12M18 6L6 18",
+  pause: "M8.5 5v14M15.5 5v14",
+  play: "M7.5 5.5v13L18.5 12z",
   check: "M5 12.5l4.5 4.5L19 7",
   globe: "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM3 12h18M12 3c2.5 2.7 3.8 5.7 3.8 9s-1.3 6.3-3.8 9c-2.5-2.7-3.8-5.7-3.8-9S9.5 5.7 12 3z",
   // Navigation (barre du bas sur mobile)

@@ -9,6 +9,7 @@ import { MuseumHomeRoute } from "../integration/MuseumHomeRoute";
 import { MuseumRoomsRoute } from "../integration/MuseumRoomsRoute";
 import { ComingSoonRoute } from "../integration/ComingSoonRoute";
 import { DemoRoute } from "../integration/DemoRoute";
+import { JuryTourBar } from "../integration/JuryTourBar";
 import { PassportRoute } from "../integration/PassportRoute";
 import { PlayRoute } from "../integration/PlayRoute";
 import { QuizRoute } from "../integration/QuizRoute";
@@ -76,6 +77,8 @@ export function App({ services }: { services: AppServices }) {
     <>
       {!entered && <PortalIntro services={services} onEnter={() => setEntered(true)} />}
       {entered && <NetworkStage services={services} />}
+      {/* HA-14 : la carte de la démo guidée suit le jury sur toutes les pages. */}
+      {entered && <JuryTourBar services={services} raised={route.name !== "journey"} />}
       <RouteWarp routeKey={route.name} />
     </>
   );
