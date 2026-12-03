@@ -244,7 +244,12 @@ export function JourneyExperience({ services, onExit, onOpenActivity }: JourneyE
                 <>
                   <p className="jr__lead">{t("journey.completed")}</p>
                   <div className="jr__actions">
-                    <button type="button" className="jr-btn jr-btn--primary" onClick={onExit}>
+                    {/* Si la carte « Pause en famille » est ouverte, c'est elle qui porte le bouton doré. */}
+                    <button
+                      type="button"
+                      className={breakOpen ? "jr-btn jr-btn--ghost" : "jr-btn jr-btn--primary"}
+                      onClick={onExit}
+                    >
                       {t("journey.exit")}
                     </button>
                     <button type="button" className="jr-btn jr-btn--ghost" onClick={() => journey.reset()}>
