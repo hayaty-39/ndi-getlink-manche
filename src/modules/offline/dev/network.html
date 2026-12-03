@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Aperçu network (dev)</title>
+  </head>
+  <body>
+    <!-- Page de développement du module offline : /src/modules/offline/dev/network.html.
+         Non incluse dans le build. Nécessite un serveur qui répond à /api/health
+         (npm run dev seul ne le fait pas : la sonde dira alors "offline", ce qui est correct). -->
+    <main id="root"></main>
+    <script type="module" src="./network.ts"></script>
+  </body>
+</html>
