@@ -24,6 +24,40 @@ h1, h2, h3 { font-family: "Instrument Serif", serif; font-weight: 400; margin: 0
 a { color: inherit; }
 button { font: inherit; color: inherit; }
 :focus-visible { outline: 2px solid var(--gold-400); outline-offset: 2px; }
+/* KH-9 : écran de démarrage (index.html), visible avant que l'application soit prête. Jamais d'écran blanc. */
+.boot {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: var(--space-4);
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+.boot__portal {
+  position: relative;
+  width: 72px;
+  height: 72px;
+  border: 1.5px solid var(--gold-400);
+  border-radius: 50%;
+}
+.boot__portal::after {
+  content: "";
+  position: absolute;
+  inset: 12px;
+  border: 1.5px dashed var(--cyan-300);
+  border-radius: 50%;
+  animation: boot-turn 6s linear infinite;
+}
+@keyframes boot-turn {
+  to { transform: rotate(360deg); }
+}
+.boot__name {
+  margin: 0;
+  font-family: "Unbounded", sans-serif;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+.boot__year { color: var(--gold-400); }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;

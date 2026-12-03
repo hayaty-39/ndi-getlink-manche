@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type CSSProperties, type RefObject } from "react";
 import type { AppServices, Lang, MuseumObject } from "../../shared/contracts";
 import { museumRooms, objectsByRoom, type MuseumRoom } from "../../content/museum";
-import { Badge, Icon, SectionTitle } from "../../shared/components";
+import { Badge, ButtonLink, Icon, SectionTitle, StateScreen } from "../../shared/components";
 import { ensureMuseumMessages } from "./museum.messages";
 import { Relic } from "./Relic";
 import { ROOM_ACCENT } from "./roomAccent";
@@ -74,7 +74,15 @@ export function MuseumRooms({ services, roomId, objectId }: MuseumRoomsProps) {
   if (!roomId) return <RoomsIndex lang={lang} t={t} seen={seen} headingRef={headingRef} />;
 
   const room = museumRooms.find((r) => r.id === roomId);
-  if (!room) return <NotFound text={t("museum.room.notFound")} back={t("museum.room.back")} href="#/rooms" />;
+  if (!room)
+    return (
+      <NotFound
+        title={t("museum.room.notFound")}
+        text={t("museum.room.notFoundText")}
+        back={t("museum.room.back")}
+        href="#/rooms"
+      />
+    );
 
   const objects = objectsByRoom(room.id);
   if (objectId) {
@@ -82,7 +90,8 @@ export function MuseumRooms({ services, roomId, objectId }: MuseumRoomsProps) {
     if (!object) {
       return (
         <NotFound
-          text={t("museum.object.notFound")}
+          title={t("museum.object.notFound")}
+          text={t("museum.object.notFoundText")}
           back={t("museum.object.back", { room: room.title[lang] })}
           href={`#/room/${room.id}`}
         />
@@ -238,15 +247,18 @@ function ObjectRecord({
   );
 }
 
-function NotFound({ text, back, href }: { text: string; back: string; href: string }) {
+/** KH-9 : page introuvable = un état clair avec le portail, une phrase positive et le chemin du retour. */
+function NotFound({ title, text, back, href }: { title: string; text: string; back: string; href: string }) {
   return (
-    <div className="ms-gallery">
-      <h1 className="ms-gallery__title">{text}</h1>
-      <a className="ms-back" href={href}>
-        <BackIcon />
-        {back}
-      </a>
-    </div>
+    <StateScreen
+      title={title}
+      text={text}
+      actions={
+        <ButtonLink href={href} variant="secondary" icon="chevron-left" iconPosition="start">
+          {back}
+        </ButtonLink>
+      }
+    />
   );
 }
 

@@ -100,6 +100,20 @@
   cursor: pointer;
 }
 .pass__sync-btn:disabled { opacity: 0.55; cursor: default; }
+/* KH-9 : échec d'envoi. Encadré calme (pas de rouge) : ce qui s'est passé, et ce qui est garanti. */
+.pass__sync-alert {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--gold-400);
+  border-radius: var(--radius-s);
+  background: var(--surface);
+}
+.pass__sync-alert-icon { flex: none; width: 24px; height: 24px; margin-top: 2px; color: var(--gold-400); }
+.pass__sync-alert-text { display: grid; gap: var(--space-1); margin: 0; color: var(--ink-300); }
+.pass__sync-alert-text strong { color: var(--ink-100); }
 
 @media (prefers-reduced-motion: reduce) {
   .stamp { transition: none; }

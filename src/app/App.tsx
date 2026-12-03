@@ -14,12 +14,13 @@ import { PlayRoute } from "../integration/PlayRoute";
 import { QuizRoute } from "../integration/QuizRoute";
 import { TimelineRoute } from "../integration/TimelineRoute";
 import { AppNav } from "./AppNav";
+import { CrashBoundary } from "./CrashBoundary";
 import { CrossingBar } from "./CrossingBar";
 import { useConnection, useLang, useMediaQuery } from "./hooks";
 import { NetworkStage } from "./NetworkStage";
 import { PortalIntro } from "./PortalIntro";
 import { RouteWarp } from "./RouteWarp";
-import { useHashRoute, type Route } from "./router";
+import { routeToHash, useHashRoute, type Route } from "./router";
 import { TabBar } from "./TabBar";
 import "./App.css";
 
@@ -85,7 +86,9 @@ export function App({ services }: { services: AppServices }) {
     return (
       <>
         <div ref={shellRef}>
-          <JourneyRoute services={services} />
+          <CrashBoundary language={services.language}>
+            <JourneyRoute services={services} />
+          </CrashBoundary>
           <JourneyAnnouncements services={services} />
         </div>
         {overlays}
@@ -124,7 +127,10 @@ export function App({ services }: { services: AppServices }) {
         {/* Le Living Museum a son propre fond et ses marges : pas de marge autour. */}
         <main className={route.name === "living" ? "app__main app__main--flush" : "app__main"}>
           <div key={route.name} className="app__main--enter">
-            <Page route={route} services={services} />
+            {/* KH-9 : un écran qui plante affiche le portail et « Retour au musée », jamais un écran blanc. */}
+            <CrashBoundary key={routeToHash(route)} language={services.language}>
+              <Page route={route} services={services} />
+            </CrashBoundary>
           </div>
         </main>
         <TabBar route={route} language={services.language} />

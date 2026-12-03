@@ -215,3 +215,46 @@
   .ui-portal__ring,
   .ui-beacon__dot { animation: none; }
 }
+
+/* ---------- StateScreen (KH-9) : chargement, page vide, erreur ---------- */
+.ui-state {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-3);
+  max-width: 30rem;
+  margin: 0 auto;
+  padding: var(--space-12) var(--space-4);
+  text-align: center;
+}
+/* Le petit portail : un anneau doré, et un anneau cyan en pointillés à l'intérieur. */
+.ui-state__portal {
+  position: relative;
+  width: 72px;
+  height: 72px;
+  margin-bottom: var(--space-2);
+  border: 1.5px solid var(--gold-400);
+  border-radius: 50%;
+}
+.ui-state__portal::after {
+  content: "";
+  position: absolute;
+  inset: 12px;
+  border: 1.5px dashed var(--cyan-300);
+  border-radius: 50%;
+}
+.ui-state[data-busy="true"] .ui-state__portal::after { animation: ui-state-turn 6s linear infinite; }
+@keyframes ui-state-turn {
+  to { transform: rotate(360deg); }
+}
+.ui-state__title { font-family: "Instrument Serif", serif; font-weight: 400; font-size: clamp(1.75rem, 6vw, 2.5rem); line-height: 1.15; margin: 0; }
+.ui-state__text { margin: 0; color: var(--ink-300); }
+.ui-state__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-3);
+  margin-top: var(--space-2);
+}
+@media (prefers-reduced-motion: reduce) {
+  .ui-state[data-busy="true"] .ui-state__portal::after { animation: none; }
+}

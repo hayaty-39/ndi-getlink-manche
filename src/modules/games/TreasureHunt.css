@@ -10,7 +10,31 @@
   isolation: isolate;
 }
 .gm-hunt .gm-hunt__header { display: flex; }
-.gm-hunt .gm-hunt__loading { color: var(--ink-300); }
+/* KH-9 (Khadije, CSS seulement) : le chargement de la partie montre le petit portail, comme les autres états. */
+.gm-hunt .gm-hunt__loading {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-4);
+  margin: 0;
+  padding: var(--space-12) var(--space-4);
+  color: var(--ink-300);
+  text-align: center;
+}
+.gm-hunt .gm-hunt__loading::before {
+  content: "";
+  width: 56px;
+  height: 56px;
+  border: 1.5px solid var(--gold-400);
+  border-top-color: transparent;
+  border-radius: 50%;
+  animation: gm-loading-turn 1.6s linear infinite;
+}
+@keyframes gm-loading-turn {
+  to { transform: rotate(360deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .gm-hunt .gm-hunt__loading::before { animation: none; }
+}
 .gm-hunt .gm-hunt__error {
   margin: 0;
   padding: var(--space-3) var(--space-4);
