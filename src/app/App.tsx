@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import type { AppServices } from "../shared/contracts";
-import { LangSwitch } from "../shared/components";
+import { ConnectionBeacon, LangSwitch } from "../shared/components";
+import { JourneyAnnouncements } from "../integration/JourneyAnnouncements";
 import { JourneyRoute } from "../integration/JourneyRoute";
 import { LivingRoute } from "../integration/LivingRoute";
 import { MuseumHomeRoute } from "../integration/MuseumHomeRoute";
@@ -25,13 +26,27 @@ function useLang(services: AppServices) {
   return lang;
 }
 
+function useConnection(services: AppServices) {
+  const [state, setState] = useState(services.network.getState());
+  useEffect(() => services.network.subscribe(setState), [services]);
+  return state;
+}
+
 export function App({ services }: { services: AppServices }) {
   const route = useHashRoute(services.storage);
   useLang(services); // re-rend à chaque changement de langue
+  const connection = useConnection(services);
   const { t } = services.language;
 
   // La traversée est immersive : plein écran, sans en-tête ni navigation (elle a son bouton « Quitter »).
-  if (route.name === "journey") return <JourneyRoute services={services} />;
+  // Les annonces d'événements (JourneyAnnouncements) restent visibles sur toutes les pages.
+  if (route.name === "journey")
+    return (
+      <>
+        <JourneyRoute services={services} />
+        <JourneyAnnouncements services={services} />
+      </>
+    );
 
   const title =
     route.name === "room"
@@ -42,8 +57,16 @@ export function App({ services }: { services: AppServices }) {
     <div className="app">
       <header className="app__header">
         <span className="app__brand">{t("app.title")}</span>
-        <LangSwitch language={services.language} />
+        <div className="app__header-end">
+          <ConnectionBeacon
+            state={connection}
+            label={t("app.net.label")}
+            text={t(`app.net.${connection}`)}
+          />
+          <LangSwitch language={services.language} />
+        </div>
       </header>
+      <JourneyAnnouncements services={services} />
       <nav className="app__nav" aria-label={t("app.nav.label")}>
         {NAV.map((r) => (
           <a
