@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import type { AppServices } from "../shared/contracts";
-import { ConnectionBeacon, LangSwitch } from "../shared/components";
+import { ConnectionBeacon, LangSwitch, LightTunnel } from "../shared/components";
 import { HuntRoute } from "../integration/HuntRoute";
 import { JourneyAnnouncements } from "../integration/JourneyAnnouncements";
 import { JourneyRoute } from "../integration/JourneyRoute";
@@ -95,6 +95,9 @@ export function App({ services }: { services: AppServices }) {
   return (
     <>
       <div ref={shellRef} className="app">
+        {/* KH-6 : le tunnel de lumière, figé et très discret, sert de fond commun à tous les écrans
+            (le Living Museum a son propre fond). */}
+        {route.name !== "living" && <LightTunnel speed="still" tone="cyan" className="app__backdrop" />}
         <header className="app__header">
           <a className="app__brand" href="#/" aria-label={t("app.title")}>
             <span className="app__brand-mark" aria-hidden="true" />

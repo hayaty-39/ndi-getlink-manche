@@ -7,6 +7,7 @@ import "@fontsource/instrument-sans/latin-400.css";
 import "@fontsource/instrument-sans/latin-600.css";
 import "./shared/styles/tokens.css";
 import "./shared/styles/base.css";
+import "./shared/styles/interactions.css";
 import { App } from "./app/App";
 import { createAppServices } from "./integration/createAppServices";
 
