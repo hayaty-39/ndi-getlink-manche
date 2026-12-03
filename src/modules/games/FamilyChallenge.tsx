@@ -238,13 +238,6 @@ export function FamilyChallenge({ services, onExit }: FamilyChallengeProps) {
             {t("quiz.teamHint")}
           </p>
 
-          {/* Design (Khadije) : « Commencer » juste sous les noms, visible sans défiler sur téléphone. */}
-          <div>
-            <Button type="submit" icon="arrow-right">
-              {t("quiz.start")}
-            </Button>
-          </div>
-
           <Card as="section" className="gm-rules">
             <h2 className="gm-rules__title">{t("quiz.rulesTitle")}</h2>
             <ul className="gm-rules__list">
@@ -253,6 +246,12 @@ export function FamilyChallenge({ services, onExit }: FamilyChallengeProps) {
               <li>{t("quiz.rule3")}</li>
             </ul>
           </Card>
+
+          <div>
+            <Button type="submit" icon="arrow-right">
+              {t("quiz.start")}
+            </Button>
+          </div>
         </form>
       </div>
     );
