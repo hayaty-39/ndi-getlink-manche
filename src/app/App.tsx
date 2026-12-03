@@ -1,11 +1,13 @@
 import { useEffect, useState } from "react";
 import type { AppServices } from "../shared/contracts";
 import { ConnectionBeacon, LangSwitch } from "../shared/components";
+import { HuntRoute } from "../integration/HuntRoute";
 import { JourneyAnnouncements } from "../integration/JourneyAnnouncements";
 import { JourneyRoute } from "../integration/JourneyRoute";
 import { LivingRoute } from "../integration/LivingRoute";
 import { MuseumHomeRoute } from "../integration/MuseumHomeRoute";
 import { MuseumRoomsRoute } from "../integration/MuseumRoomsRoute";
+import { QuizRoute } from "../integration/QuizRoute";
 import { TimelineRoute } from "../integration/TimelineRoute";
 import { routeToHash, useHashRoute, type Route } from "./router";
 import "./App.css";
@@ -48,11 +50,6 @@ export function App({ services }: { services: AppServices }) {
       </>
     );
 
-  const title =
-    route.name === "room"
-      ? t("app.screen.room", { id: route.id })
-      : t(`app.screen.${route.name}`);
-
   return (
     <div className="app">
       <header className="app__header">
@@ -92,12 +89,10 @@ export function App({ services }: { services: AppServices }) {
           <TimelineRoute services={services} year={route.year} cat={route.cat} />
         ) : route.name === "living" ? (
           <LivingRoute services={services} />
+        ) : route.name === "hunt" ? (
+          <HuntRoute services={services} />
         ) : (
-          <div className="app__placeholder">
-            {/* Écrans vides : #/hunt et #/quiz attendent la PR d'Oumar (HA-7). */}
-            <h1>{title}</h1>
-            <p>{t("app.placeholder")}</p>
-          </div>
+          <QuizRoute services={services} />
         )}
       </main>
     </div>
