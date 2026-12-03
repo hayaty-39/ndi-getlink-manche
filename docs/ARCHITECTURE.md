@@ -305,7 +305,7 @@ Seul `src/integration/` importe plusieurs modules ensemble.
 | `#/quiz` | Quiz famille |
 | `#/play` | Jeux : « Pause en famille », une porte par jeu (v2, Hayaty) |
 | `#/passport` | Carnet de voyage : tampons + état de la synchronisation (v2, Hayaty) |
-| `#/duel` · `#/torch` | Duel face à face · Lampe torche (v2, Meymate ; page « Bientôt » en attendant, HA-11) |
+| `#/duel` · `#/torch` | Duel face à face (`FaceOffDuel`) · Lampe torche (`TorchHunt`), jeux de Meymate branchés par HA-15 (`DuelRoute`, `TorchRoute`) ; « Quitter » ramène à `#/play` |
 | `#/demo` | Mode jury : simulateur de réseau (HA-11), puis visite guidée de 3 minutes (HA-14) |
 
 `lastVisitedPage` (dans `ProgressData`) est mis à jour par le routeur (Hayaty).
@@ -382,5 +382,5 @@ export interface AppServices extends Services {
 - **Aujourd'hui** : `src/integration/withNetworkSimulation.ts` ajoute la simulation au NetworkService réel (testé). Le mock `createMockNetwork` sait aussi simuler.
 - **ME-9 (Meymate)** : implémenter `simulate` / `isSimulated` dans `createNetworkService` et faire en sorte que la file de sync l'écoute (envoi reporté en hors ligne simulé). `withNetworkSimulation` délègue alors automatiquement au service réel. Tant que ce n'est pas fait, la sync suit le réseau **réel** : le panneau `#/demo` le dit.
 - **Affichage** : quand `isSimulated()` est vrai, l'en-tête montre un badge « Simulation » (lien vers `#/demo`) et la scène de coupure ajoute « Simulation de démonstration ».
-- **Routes** : `#/duel` et `#/torch` affichent une page « Bientôt » jusqu'aux PR de Meymate (HA-15 branche les vrais composants) ; `#/demo` contient le simulateur de réseau (HA-14 y ajoutera la visite guidée).
+- **Routes** : `#/duel` et `#/torch` affichent les jeux de Meymate (HA-15) ; `#/demo` contient la visite guidée de 3 minutes (HA-14, `juryTour.ts` + `JuryTourBar`) et le simulateur de réseau.
 - **Attention Meymate** : `src/modules/offline/storage/normalize.ts` ne garde aujourd'hui que les scores `"treasure"` et `"quiz"` ; il faut y accepter `"duel"` et `"torch"` (ME-6).

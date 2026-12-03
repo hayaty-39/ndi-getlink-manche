@@ -17,8 +17,14 @@ interface Stamp {
   href: string;
 }
 
-/** Les tampons sont calculés à partir de la progression existante : aucune nouvelle donnée. */
-function stampsOf(p: ProgressData, quiz: ScoreEntry[], lang: Lang, t: (k: string, v?: Record<string, string | number>) => string): Stamp[] {
+interface Scores {
+  quiz: ScoreEntry[];
+  duel: ScoreEntry[];
+  torch: ScoreEntry[];
+}
+
+/** Les tampons sont calculés à partir de la progression et des scores existants : aucune nouvelle donnée. */
+function stampsOf(p: ProgressData, scores: Scores, lang: Lang, t: (k: string, v?: Record<string, string | number>) => string): Stamp[] {
   const seen = new Set(p.completedExhibitions);
   const rooms: Stamp[] = museumRooms.map((room, i) => ({
     id: `room-${room.id}`,
@@ -48,11 +54,28 @@ function stampsOf(p: ProgressData, quiz: ScoreEntry[], lang: Lang, t: (k: string
     id: "quiz",
     label: t("app.passport.quizStamp"),
     how: t("app.passport.howQuiz"),
-    earned: quiz.length > 0,
+    earned: scores.quiz.length > 0,
     tone: "cyan",
     href: "#/quiz",
   };
-  return [...rooms, ...riddles, quizStamp, secret];
+  // HA-15 : jeux de Meymate. Duel : un duel terminé ; Lampe torche : 3 étoiles au moins sur une partie.
+  const duelStamp: Stamp = {
+    id: "duel",
+    label: t("app.passport.duelStamp"),
+    how: t("app.passport.howDuel"),
+    earned: scores.duel.length > 0,
+    tone: "ice",
+    href: "#/duel",
+  };
+  const torchStamp: Stamp = {
+    id: "torch",
+    label: t("app.passport.torchStamp"),
+    how: t("app.passport.howTorch"),
+    earned: scores.torch.some((s) => s.score >= 3),
+    tone: "gold",
+    href: "#/torch",
+  };
+  return [...rooms, ...riddles, quizStamp, duelStamp, torchStamp, secret];
 }
 
 function timeOf(ms: number, lang: Lang): string {
@@ -60,7 +83,8 @@ function timeOf(ms: number, lang: Lang): string {
 }
 
 /**
- * #/passport — Carnet de voyage (brief v2-7) : un tampon par salle visitée, énigme résolue et quiz joué.
+ * #/passport — Carnet de voyage (brief v2-7) : un tampon par salle visitée, énigme résolue, quiz joué,
+ * duel terminé et lampe torche à 3 étoiles (HA-15).
  * En bas, la synchronisation est visible et honnête : ce qui attend, ce qui est envoyé, et un bouton.
  */
 export function PassportRoute({ services }: { services: AppServices }) {
@@ -69,14 +93,19 @@ export function PassportRoute({ services }: { services: AppServices }) {
   const lang = language.getLang();
   const connection = useConnection(services);
   const status = useSyncStatus(services);
-  const [data, setData] = useState<{ progress: ProgressData; quiz: ScoreEntry[] } | null>(null);
+  const [data, setData] = useState<{ progress: ProgressData; scores: Scores } | null>(null);
   /** Résultat du dernier envoi lancé à la main (ok : nombre d'éléments confirmés par le serveur). */
   const [lastResult, setLastResult] = useState<{ ok: boolean; n: number } | null>(null);
 
   useEffect(() => {
     let alive = true;
-    void Promise.all([storage.getProgress(), storage.getScores("quiz")]).then(([progress, quiz]) => {
-      if (alive) setData({ progress, quiz });
+    void Promise.all([
+      storage.getProgress(),
+      storage.getScores("quiz"),
+      storage.getScores("duel"),
+      storage.getScores("torch"),
+    ]).then(([progress, quiz, duel, torch]) => {
+      if (alive) setData({ progress, scores: { quiz, duel, torch } });
     });
     return () => {
       alive = false;
@@ -85,7 +114,7 @@ export function PassportRoute({ services }: { services: AppServices }) {
 
   if (!data) return <div className="pass" aria-busy="true" />;
 
-  const stamps = stampsOf(data.progress, data.quiz, lang, t);
+  const stamps = stampsOf(data.progress, data.scores, lang, t);
   const earned = stamps.filter((s) => s.earned).length;
   const offline = connection === "offline";
 

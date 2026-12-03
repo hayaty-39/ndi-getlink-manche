@@ -7,6 +7,10 @@ const PATHS = {
   "chevron-left": "M15 5l-7 7 7 7",
   "chevron-right": "M9 5l7 7-7 7",
   close: "M6 6l12 12M18 6L6 18",
+  pause: "M8.5 5v14M15.5 5v14",
+  play: "M7.5 5.5v13L18.5 12z",
+  duel: "M4 8.5h13M14 5l3.5 3.5L14 12M20 15.5H7M10 12l-3.5 3.5L10 19",
+  torch: "M8.5 3.5h7l-1.5 6h-4zM10 9.5h4V20a.5.5 0 0 1-.5.5h-3a.5.5 0 0 1-.5-.5zM12 13v2.5",
   check: "M5 12.5l4.5 4.5L19 7",
   globe: "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM3 12h18M12 3c2.5 2.7 3.8 5.7 3.8 9s-1.3 6.3-3.8 9c-2.5-2.7-3.8-5.7-3.8-9S9.5 5.7 12 3z",
   // Navigation (barre du bas sur mobile)

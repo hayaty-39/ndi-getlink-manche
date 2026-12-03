@@ -1,0 +1,12 @@
+/* HA-14 : lien discret vers le mode jury, en bas de l'accueil. */
+.home-demo { margin: var(--space-12) 0 0; text-align: center; font-size: 0.875rem; }
+.home-demo__link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--ink-300);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.home-demo__link:hover { color: var(--ink-100); }
+.home-demo__link:focus-visible { outline: 2px solid var(--gold-400); outline-offset: 2px; }

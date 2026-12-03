@@ -1,0 +1,113 @@
+/* Mode jury (HA-14) : carte flottante de la visite guidée. Uniquement les variables de tokens.css. */
+.tour {
+  position: fixed;
+  z-index: 60;
+  right: var(--space-3);
+  bottom: calc(var(--space-3) + env(safe-area-inset-bottom, 0px));
+  left: var(--space-3);
+  display: grid;
+  gap: var(--space-2);
+  max-width: 520px;
+  margin-inline: auto;
+  padding: var(--space-3) var(--space-4) var(--space-3);
+  border: 1px solid color-mix(in srgb, var(--gold-400) 45%, transparent);
+  border-radius: var(--radius-m);
+  background: color-mix(in srgb, var(--abyss-950) 94%, transparent);
+  box-shadow: 0 12px 40px color-mix(in srgb, var(--abyss-950) 70%, transparent);
+  color: var(--ink-100);
+}
+/* Téléphone : au-dessus de la barre du bas (68 px + le portail qui dépasse). */
+@media (max-width: 899px) {
+  .tour[data-raised="true"] { bottom: calc(92px + var(--space-2) + env(safe-area-inset-bottom, 0px)); }
+}
+/* Ordinateur : en bas à droite, hors du contenu principal. */
+@media (min-width: 900px) {
+  .tour { left: auto; right: var(--space-6); bottom: var(--space-6); width: 420px; }
+}
+
+.tour__meta {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin: 0;
+  font-size: 0.8125rem;
+  color: var(--ink-300);
+}
+.tour__badge {
+  padding: 2px var(--space-2);
+  border-radius: 999px;
+  background: var(--gold-400);
+  color: var(--abyss-950);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+.tour__clock { margin-left: auto; font-variant-numeric: tabular-nums; }
+
+.tour__text { overflow: hidden; }
+.tour__text-in { animation: tour-in var(--dur-base) var(--ease-out) both; }
+.tour .tour__title {
+  margin: 0;
+  font-family: "Instrument Serif", serif;
+  font-size: 1.375rem;
+  line-height: 1.15;
+  color: var(--ink-100);
+}
+.tour .tour__say { margin: var(--space-1) 0 0; font-size: 0.9375rem; line-height: 1.4; color: var(--ink-300); }
+
+/* La seule animation continue : la ligne de progression de l'étape. */
+.tour__track {
+  display: block;
+  height: 3px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--surface-strong);
+}
+.tour__fill {
+  display: block;
+  height: 100%;
+  background: var(--gold-400);
+  transform-origin: left center;
+  animation-name: tour-fill;
+  animation-timing-function: linear;
+  animation-fill-mode: both;
+}
+.tour__fill[data-paused="true"] { animation-play-state: paused; }
+
+.tour__controls { display: flex; gap: var(--space-2); }
+.tour__btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: none;
+  color: var(--ink-100);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform var(--dur-fast) var(--ease-out);
+}
+.tour__btn:active { transform: scale(0.96); }
+.tour__btn:disabled { opacity: 0.4; cursor: default; }
+.tour__btn:focus-visible { outline: 2px solid var(--gold-400); outline-offset: 2px; }
+.tour__btn--main { flex: 1; border-color: var(--gold-400); }
+.tour__btn--quit { margin-left: auto; }
+
+@keyframes tour-fill {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+@keyframes tour-in {
+  from { transform: translateY(var(--space-3)); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tour__text-in { animation: none; }
+  .tour__btn { transition: none; }
+  .tour__btn:active { transform: none; }
+}
