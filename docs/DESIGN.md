@@ -2,6 +2,8 @@
 
 > Lu par tous les Claude Code avant toute interface. **Le design est commun** (mêmes règles, mêmes variables) mais **chaque membre dessine les écrans de son module**. Hayaty garde le système (`src/shared/styles/`, `src/shared/components/`) et valide le rendu à chaque PR.
 
+> **Responsable du design : Khadije** (décision d'équipe du 03/12/2026, voir `CLAUDE.md` §3). Elle peut faire évoluer ce fichier, `src/shared/styles/`, `src/shared/components/` et le CSS de tous les modules.
+
 ## 1. Pourquoi ce fichier
 
 Sans consigne précise, une IA produit toujours le même design « moyen » (dégradé violet, hero centré, trois cartes identiques). Ici on lui donne un **concept fort, des valeurs exactes et une liste d'interdits**. Tu n'es pas un générateur de templates : tu es un **ingénieur en design** qui conçoit une expérience cinématographique, avec le goût et la rigueur d'un directeur artistique.
@@ -87,7 +89,7 @@ Installation (Hayaty, dans M-0) : `npm i @fontsource/unbounded @fontsource/instr
 - Chaque écran a un moment « wow » mesuré, jamais tout bouge en même temps.
 - `@media (prefers-reduced-motion: reduce)` : plus de tremblement, plus de défilement continu, transitions réduites à un fondu.
 
-## 7. Composants partagés (Hayaty, `src/shared/components/`)
+## 7. Composants partagés (design : Khadije, `src/shared/components/`)
 
 `Button` (primaire doré, secondaire contour) · `Card` (surface + bordure fine) · `Badge` (dont « Projection ») · `ConnectionBeacon` · `SectionTitle` (Instrument Serif) · `PortalRings` · `Icon` (jeu d'icônes SVG maison : grille 24 px, trait 1,5 px, bouts ronds) · `LangSwitch`.
 Disponibles après fusion de la PR de Hayaty. **En attendant, utilise uniquement les variables de `tokens.css` et crée tes propres composants dans ton module**, sans copier du CSS d'un autre module.

@@ -25,7 +25,7 @@
 | Toute tâche de module | Gate 0 | `master` contient `src/shared/contracts/` et `npm run build` passe |
 | HA-5 (câblage réel) | PR de Meymate (ME-1 à ME-4) fusionnée | Hayaty fusionne la PR, puis `git pull` |
 | HA-6 (intégration traversée) | PR de Khadije (KH-1 à KH-3) fusionnée | idem |
-| HA-7 (intégration jeux) | PR d'Oumar (OU-1, OU-3) fusionnée | idem |
+| HA-7 (intégration jeux) | PR de Meymate pour les jeux (OU-3, OU-4) fusionnée | idem |
 | ME-5 (sync réelle) | Endpoint `api/sync` déployé sur Vercel (HTTPS) | URL de prévisualisation Vercel qui répond à `/api/health` |
 | Utiliser les composants partagés | HA-2b fusionnée | Hayaty fusionne, puis `git pull` (en attendant : variables de `tokens.css` + composants propres au module) |
 
@@ -98,7 +98,9 @@ Mon périmètre : src/modules/offline/, api/ et public/icons/ uniquement.
 Commence ME-1 en respectant EXACTEMENT les interfaces de src/shared/contracts/. N'écris pas dans vite.config.ts ni package.json : donne-moi la configuration exacte à transmettre à Hayaty. Ne simule jamais une synchronisation réussie. Un test hors ligne se fait uniquement avec npm run build && npm run preview. Les icônes PWA suivent docs/DESIGN.md (portail en anneaux dorés sur fond bleu profond). Termine par le rapport de CLAUDE.md §11.
 ```
 
-### Oumar — `src/modules/games/`, `src/content/games.ts`
+### Jeux — repris par Meymate (avant : Oumar) — `src/modules/games/`, `src/content/games.ts`
+
+OU-1 et OU-2 sont fusionnés dans `master` (faits par Oumar). Meymate reprend à partir d'OU-3, sur `feature/meymate`.
 
 | ID | P | Tâche | Prêt quand |
 |---|---|---|---|
@@ -110,9 +112,9 @@ Commence ME-1 en respectant EXACTEMENT les interfaces de src/shared/contracts/. 
 
 Prompt :
 ```
-Je suis Oumar. Lis CLAUDE.md, docs/PRD.md, docs/ARCHITECTURE.md, docs/TASKS.md et docs/DESIGN.md.
-Mon périmètre : src/modules/games/ et src/content/games.ts uniquement.
-Commence OU-1 avec les types de src/shared/contracts/content.ts. Chaque question/énigme doit avoir une source vérifiable ; si tu n'es pas sûr d'un fait, ne l'invente pas : signale-le. Sauvegarde uniquement via StorageService (jamais localStorage). Pour chaque écran, écris d'abord le brief d'écran en 3 phrases (docs/DESIGN.md §10) et attends mon accord. Termine par le rapport de CLAUDE.md §11.
+Je suis Meymate. Je reprends la partie jeux d'Oumar. Lis CLAUDE.md, docs/PRD.md, docs/ARCHITECTURE.md, docs/TASKS.md et docs/DESIGN.md.
+Mon périmètre jeux : src/modules/games/, src/content/games.ts et public/images/games/ (en plus de offline et api).
+OU-1 (contenu) et OU-2 (logique : scoring.ts, quizTimer.ts, quizMatch.ts) sont déjà dans master : réutilise-les, ne les réécris pas. Commence OU-3 (TreasureHunt) puis OU-4 (FamilyChallenge), exportés depuis src/modules/games/index.ts avec les props ({ services: AppServices; onExit(): void }) d'ARCHITECTURE §4. Sauvegarde uniquement via StorageService. Utilise les composants de src/shared/components/. Pour chaque écran, écris d'abord le brief d'écran en 3 phrases (docs/DESIGN.md §10) et attends mon accord. Termine par le rapport de CLAUDE.md §11.
 ```
 
 ### Hayaty — `src/modules/museum/`, `src/app/`, `src/shared/`, `src/integration/`, `src/content/museum.ts`, configs
@@ -128,7 +130,7 @@ Commence OU-1 avec les types de src/shared/contracts/content.ts. Chaque question
 | HA-5 | P0 | Intégration 1 : remplacer les mocks par `createOfflineServices` (PR Meymate fusionnée) | T-05 passe en `preview` |
 | HA-6 | P0 | Intégrer `journey` (PR Khadije) | T-07, T-08, T-09 |
 | HA-7 | P1 | Intégrer `games` et `living` | T-10, T-11, T-12 |
-| HA-8 | — | Relecture et fusion des PR, ordre : contrats → Meymate → Khadije → Oumar → museum | PR fusionnées |
+| HA-8 | — | Relecture et fusion des PR, ordre : contrats → Meymate (offline) → Khadije → Meymate (jeux) → museum | PR fusionnées |
 | HA-9 | — | Tests T-01 à T-15, script de démo | `docs/DEMO_AND_TESTS.md` coché |
 
 Prompt (après M-0) :
@@ -149,7 +151,7 @@ Commence HA-1. Chaque objet a une source ; tout élément après 2026 est une pr
 ## 6. Demandes entre membres (format)
 
 ```
-À : Hayaty   De : Oumar
+À : Hayaty   De : Meymate
 Besoin : …
 Pourquoi : …
 Impact si refusé : …

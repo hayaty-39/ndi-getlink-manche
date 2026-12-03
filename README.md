@@ -3,7 +3,7 @@
 Défi **Mission sous la Manche** — Nuit de l'Info.
 Une PWA qui transforme la perte de connexion sous la Manche en voyage dans le temps (musée 2006–2046, jeux, 5 événements officiels), **entièrement utilisable hors ligne**.
 
-Équipe : Khadije, Meymate, Oumar, Hayaty.
+Équipe : Khadije, Meymate, Hayaty.
 
 ## Documentation (à lire dans cet ordre)
 
@@ -28,12 +28,11 @@ npm run test
 
 | Membre | Dossiers |
 |---|---|
-| Khadije | `src/modules/journey/`, `src/modules/living/` |
-| Meymate | `src/modules/offline/`, `api/`, `public/icons/` |
-| Oumar | `src/modules/games/` |
+| Khadije | `src/modules/journey/`, `src/modules/living/` + design (`docs/DESIGN.md`, `src/shared/styles/`, `src/shared/components/`, CSS des modules) |
+| Meymate | `src/modules/offline/`, `api/`, `public/icons/`, `src/modules/games/` (repris d'Oumar) |
 | Hayaty | `src/modules/museum/`, `src/app/`, `src/shared/`, `src/integration/` |
 
-Branches : `feature/khadije`, `feature/meymate`, `feature/oumar`, `feature/hayaty`. Pull Requests relues par Hayaty.
+Branches : `feature/khadije`, `feature/meymate`, `feature/hayaty`. Pull Requests relues par Hayaty.
 
 ## Démo
 
