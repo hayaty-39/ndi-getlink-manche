@@ -5,7 +5,9 @@ import type { ConnectionState } from "../../../shared/contracts";
 
 export const HEALTH_PATH = "/api/health";
 export const PROBE_TIMEOUT_MS = 3_000;
-export const DEGRADED_AFTER_MS = 1_500;
+// 2,5 s : sur Vercel, /api/health répond déjà en ~1 s depuis l'Europe (fonction hors d'Europe, démarrage à froid).
+// Avec 1,5 s, la balise affichait « Connexion faible » sur une bonne connexion. Reste sous PROBE_TIMEOUT_MS (3 s).
+export const DEGRADED_AFTER_MS = 2_500;
 export const PROBE_INTERVAL_MS = 30_000;
 
 /** Corps attendu de GET /api/health (voir api/health.ts). */

@@ -55,13 +55,14 @@ afterEach(() => {
 });
 
 describe("classify", () => {
-  it("offline si injoignable, degraded au-delà de 1,5 s, sinon online", () => {
+  it("offline si injoignable, degraded au-delà de 2,5 s, sinon online", () => {
     expect(classifyProbe({ reachable: false })).toBe("offline");
     expect(classifyProbe({ reachable: false, timedOut: true, browserOnline: true })).toBe("degraded");
     expect(classifyProbe({ reachable: false, timedOut: true, browserOnline: false })).toBe("offline");
     expect(classifyProbe({ reachable: false, timedOut: false, browserOnline: true })).toBe("offline");
     expect(classifyProbe({ reachable: true, elapsedMs: 1500 })).toBe("online");
-    expect(classifyProbe({ reachable: true, elapsedMs: 1501 })).toBe("degraded");
+    expect(classifyProbe({ reachable: true, elapsedMs: 2500 })).toBe("online");
+    expect(classifyProbe({ reachable: true, elapsedMs: 2501 })).toBe("degraded");
   });
 
   it("n'accepte que le corps de notre endpoint", () => {
@@ -99,8 +100,14 @@ describe("createNetworkService", () => {
     expect(t.calls[0]?.init.method).toBe("GET");
   });
 
-  it("réponse lente (> 1,5 s) : degraded", async () => {
-    const t = setup({ elapsedMs: 2000 });
+  it("réponse en ~1 s (latence Vercel normale) : online", async () => {
+    const t = setup({ elapsedMs: 1100 });
+    current = t.service;
+    expect(await t.service.probe()).toBe("online");
+  });
+
+  it("réponse lente (> 2,5 s) : degraded", async () => {
+    const t = setup({ elapsedMs: 2600 });
     current = t.service;
     expect(await t.service.probe()).toBe("degraded");
     expect(t.seen).toEqual(["degraded"]);
