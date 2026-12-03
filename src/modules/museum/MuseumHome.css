@@ -2,8 +2,6 @@
    Préfixe ms- pour ne rien écraser ailleurs. Sélecteurs préfixés par .ms-home pour primer sur App.css. */
 
 .ms-home {
-  --ms-gold-glow: color-mix(in srgb, var(--gold-400) 22%, transparent);
-  --ms-gold-faint: color-mix(in srgb, var(--gold-400) 10%, transparent);
   position: relative;
   display: grid;
   gap: var(--space-8);
@@ -57,103 +55,18 @@
   align-items: center;
   gap: var(--space-4);
 }
+/* Bouton principal de l'accueil : un peu plus grand que le Button standard. */
+.ms-launcher .ms-launcher__cta {
+  min-height: 52px;
+  padding: var(--space-3) var(--space-8);
+  font-size: 1.0625rem;
+}
+.ms-launcher .ms-launcher__cta:disabled { opacity: 0.8; }
 .ms-home .ms-launcher__hint {
   margin: 0;
   font-size: 0.875rem;
   color: var(--ink-300);
   text-align: center;
-}
-
-.ms-portal {
-  --ms-portal-size: min(78vw, 340px);
-  position: relative;
-  width: var(--ms-portal-size);
-  aspect-ratio: 1;
-  /* rotateX(58deg) écrase les anneaux : on récupère l'espace vide au-dessus et en dessous. */
-  margin-block: calc(var(--ms-portal-size) * -0.2);
-  perspective: 900px;
-}
-.ms-portal__halo {
-  position: absolute;
-  inset: 18%;
-  border-radius: 50%;
-  background: radial-gradient(circle, var(--ms-gold-glow), transparent 70%);
-}
-.ms-portal__svg {
-  position: relative;
-  width: 100%;
-  height: 100%;
-  overflow: visible;
-  transform: rotateX(58deg);
-  transform-origin: center;
-}
-.ms-portal__ring {
-  transform-box: fill-box;
-  transform-origin: center;
-  transition: transform var(--dur-base) var(--ease-out), opacity var(--dur-base) var(--ease-out);
-}
-.ms-portal__ring circle {
-  fill: none;
-  stroke: var(--gold-400);
-  stroke-width: 1.5;
-  stroke-linecap: round;
-}
-.ms-portal__ring--2 circle { stroke: var(--gold-200); }
-.ms-portal__ring--4 circle { opacity: 0.7; }
-.ms-portal__core { fill: var(--gold-200); }
-
-/* Seule animation continue de l'écran : rotation lente, chaque anneau à sa vitesse. */
-.ms-portal__ring--1 { animation: ms-spin 26s linear infinite; }
-.ms-portal__ring--2 { animation: ms-spin 40s linear infinite reverse; }
-.ms-portal__ring--3 { animation: ms-spin 58s linear infinite; }
-.ms-portal__ring--4 { animation: ms-spin 84s linear infinite reverse; }
-.ms-portal[data-paused="true"] .ms-portal__ring { animation-play-state: paused; }
-
-@keyframes ms-spin {
-  to { transform: rotate(360deg); }
-}
-
-/* Ouverture : les anneaux s'écartent puis on passe à #/journey (400 ms). */
-.ms-launcher[data-opening="true"] .ms-portal__svg {
-  transition: transform var(--dur-base) var(--ease-out), opacity var(--dur-base) var(--ease-out);
-  transform: rotateX(58deg) scale(1.9);
-  opacity: 0;
-}
-.ms-launcher[data-opening="true"] .ms-portal__halo {
-  transition: transform var(--dur-base) var(--ease-out);
-  transform: scale(1.6);
-}
-
-/* ---------- Bouton (local en attendant les composants partagés HA-2b) ---------- */
-.ms-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: var(--space-2);
-  min-height: 52px;
-  padding: var(--space-3) var(--space-8);
-  border: 1px solid transparent;
-  border-radius: var(--radius-s);
-  font-size: 1.0625rem;
-  font-weight: 600;
-  cursor: pointer;
-  transition: transform var(--dur-fast) var(--ease-out), opacity var(--dur-fast) var(--ease-out);
-}
-.ms-btn:active { transform: scale(0.97); }
-.ms-btn:disabled { cursor: default; opacity: 0.8; }
-.ms-btn:focus-visible { outline: 2px solid var(--gold-400); outline-offset: 3px; }
-.ms-btn--primary {
-  background: var(--accent);
-  color: var(--abyss-950);
-}
-.ms-btn__icon {
-  width: 20px;
-  height: 20px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.5;
-  stroke-linecap: round;
-  stroke-linejoin: round;
 }
 
 /* ---------- Salles : une ligne de liens, pas une grille de cartes ---------- */
@@ -226,11 +139,10 @@
   .ms-home__intro { grid-area: intro; padding-top: var(--space-8); }
   .ms-home__focal { grid-area: focal; align-self: center; }
   .ms-home__rooms { grid-area: rooms; }
-  .ms-portal { --ms-portal-size: min(36vw, 420px); }
+  .ms-home__focal .ui-portal { --ui-portal-size: min(36vw, 420px); }
 }
 
-/* Mouvement réduit : portail figé, ouverture immédiate (gérée aussi en JS). */
+/* Mouvement réduit (le portail est figé par PortalRings, l'ouverture est immédiate en JS). */
 @media (prefers-reduced-motion: reduce) {
-  .ms-portal__ring { animation: none; }
   .ms-room:hover { transform: none; }
 }

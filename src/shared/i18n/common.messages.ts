@@ -19,8 +19,6 @@ export const appMessages = {
     "screen.hunt": "Chasse au trésor",
     "screen.quiz": "Quiz famille",
     placeholder: "Écran en construction.",
-    "lang.switch": "English",
-    "lang.switchLabel": "Passer en anglais",
   },
   en: {
     title: "Time Portal 2046",
@@ -41,7 +39,5 @@ export const appMessages = {
     "screen.hunt": "Treasure hunt",
     "screen.quiz": "Family quiz",
     placeholder: "Screen under construction.",
-    "lang.switch": "Français",
-    "lang.switchLabel": "Switch to French",
   },
 };

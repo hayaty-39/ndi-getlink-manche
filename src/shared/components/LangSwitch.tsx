@@ -1,0 +1,36 @@
+import { useEffect, useState } from "react";
+import type { LanguageService } from "../contracts";
+import { Icon } from "./Icon";
+import "./components.css";
+
+const messages = {
+  fr: { switch: "English", switchLabel: "Passer en anglais" },
+  en: { switch: "Français", switchLabel: "Switch to French" },
+};
+
+const registered = new WeakSet<LanguageService>();
+
+/**
+ * Bascule FR/EN (DESIGN §7). Change la langue avec la raison « user » ;
+ * LanguageService met à jour <html lang> et sauvegarde le choix.
+ */
+export function LangSwitch({ language }: { language: LanguageService }) {
+  if (!registered.has(language)) {
+    language.registerMessages("ui.lang", messages);
+    registered.add(language);
+  }
+  const [lang, setLang] = useState(language.getLang());
+  useEffect(() => language.subscribe(setLang), [language]);
+
+  return (
+    <button
+      type="button"
+      className="ui-btn ui-btn--secondary ui-lang"
+      aria-label={language.t("ui.lang.switchLabel")}
+      onClick={() => void language.setLang(lang === "fr" ? "en" : "fr", "user")}
+    >
+      <Icon name="globe" />
+      {language.t("ui.lang.switch")}
+    </button>
+  );
+}

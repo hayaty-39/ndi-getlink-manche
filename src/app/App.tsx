@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import type { AppServices } from "../shared/contracts";
+import { LangSwitch } from "../shared/components";
 import { JourneyRoute } from "../integration/JourneyRoute";
 import { LivingRoute } from "../integration/LivingRoute";
 import { MuseumHomeRoute } from "../integration/MuseumHomeRoute";
@@ -27,7 +28,7 @@ function useLang(services: AppServices) {
 export function App({ services }: { services: AppServices }) {
   const route = useHashRoute(services.storage);
   useLang(services); // re-rend à chaque changement de langue
-  const { t, getLang, setLang } = services.language;
+  const { t } = services.language;
 
   // La traversée est immersive : plein écran, sans en-tête ni navigation (elle a son bouton « Quitter »).
   if (route.name === "journey") return <JourneyRoute services={services} />;
@@ -41,14 +42,7 @@ export function App({ services }: { services: AppServices }) {
     <div className="app">
       <header className="app__header">
         <span className="app__brand">{t("app.title")}</span>
-        <button
-          type="button"
-          className="app__lang"
-          aria-label={t("app.lang.switchLabel")}
-          onClick={() => void setLang(getLang() === "fr" ? "en" : "fr", "user")}
-        >
-          {t("app.lang.switch")}
-        </button>
+        <LangSwitch language={services.language} />
       </header>
       <nav className="app__nav" aria-label={t("app.nav.label")}>
         {NAV.map((r) => (
