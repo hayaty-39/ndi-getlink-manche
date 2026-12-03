@@ -96,6 +96,17 @@ Légende : ✅ fait et réussi · ◐ fait en partie (voir le journal) · ☐ pa
 | T-17 (en partie) | Lampe torche lancée sans serveur : niveau 1/5, consigne, chrono 30 s, indice | OK (partie complète : Meymate) |
 | Balise de connexion | **Bug trouvé et corrigé** : sans serveur, la sonde `/api/health` échoue en 10 ms, avant que l'en-tête s'abonne ; la balise restait « En ligne » pour toujours (le service ne prévient qu'au changement). Correction dans `src/app/hooks.ts` et `LangSwitch` : s'abonner puis relire l'état. Après correction : « Hors ligne » dès le chargement, serveur arrêté ou sans `/api` | OK après correction |
 
+**04/12/2026 — Hayaty (avec Claude Code)** · site Vercel https://ndi-getlink-manche.vercel.app, navigateur intégré, mode jury (`#/demo`) :
+
+| Test | Ce qui a été vérifié | Résultat |
+|---|---|---|
+| Mise à jour | Au premier chargement, le navigateur affichait encore l'**ancienne version v1** gardée par le Service Worker ; la v2 n'est apparue qu'après une actualisation | ⚠ À savoir avant la démo : ouvrir le site **et l'actualiser une fois** sur l'appareil de démo |
+| T-18 | Visite guidée : 13 étapes, bonnes pages, anglais puis français, Lampe torche | OK |
+| T-18 | Coupure simulée sur le Carnet : écran noir « Le réseau s'éteint. / Le portail s'allume. » + « (Simulation de démonstration : le vrai réseau n'est pas coupé.) » ; badge SIMULATION ; balise « Hors ligne » ; « 1 élément en attente d'envoi », bouton d'envoi désactivé | OK |
+| T-18 | Retour au réseau réel : « Le réseau revient. Envoi de vos souvenirs en cours (1 en attente)… », puis `POST /api/sync` 200 et « Rien en attente : tout est envoyé » ; aucun message d'échec | OK |
+| Réseau lent | Juste après le retour, une sonde `/api/health` a mis plus de 3 s (fonction Vercel « froide ») : la balise est passée à « Réseau faible », et c'est vrai. L'envoi a quand même réussi | ⚠ Avant la démo : ouvrir le site 1 à 2 min avant, pour « réveiller » le serveur |
+| Affichage | Sur téléphone, le badge SIMULATION (sous l'en-tête) recouvre la fin de la barre Folkestone → Calais | Détail visuel signalé à Khadije |
+
 **Pas encore faits** : T-07 (traversée automatique de 5 min regardée en vrai, Khadije) ; dans T-11, le chrono qui arrive à 0 ; dans T-15, le vrai téléphone et le mouvement réduit en vrai hors Traversée (le clavier est fait, KH-10) ; dans T-14, le téléphone en mode avion.
 
 **Bon à savoir pour les tests en local** : `npm run preview` ne sert pas les fonctions `api/`. La balise de connexion affiche donc « Hors ligne » même avec Internet, et la file de sync reste en attente. C'est le comportement honnête attendu : la vraie synchronisation se teste sur l'URL Vercel.
@@ -135,7 +146,7 @@ Si la sync ne répond pas : l'app doit afficher l'erreur et garder la file. **On
 |---|---|---|---|---|---|
 | T-16 | Duel face à face | Hors ligne, téléphone à plat, deux joueurs : 7 manches ; une mauvaise réponse ; passer en anglais | Chaque moitié est à l'endroit pour son joueur ; blocage 1 s après une erreur ; vainqueur annoncé ; questions en anglais en EN ; score enregistré | Meymate | ☐ |
 | T-17 | Lampe torche | Hors ligne : 5 niveaux au doigt, puis à la souris, puis au clavier | La lampe suit le doigt ; 30 s par niveau ; étoiles ; indice ; jouable au clavier ; mouvement réduit = lampe large et fixe | Meymate | ☐ |
-| T-18 | Simulation de réseau | Mode jury ou panneau démo : simuler « hors ligne » puis « dégradé » puis revenir | Toujours affiché « Simulation » ; spectacle de coupure ; la file de sync attend ; retour au réel propre | Meymate / Hayaty | ◐ 03/12 Hayaty : visite guidée vérifiée en dev (13 étapes, badge « Simulation », retour au réel à la fin et en quittant). Spectacle de coupure à revoir sur Vercel : en dev, le réseau réel est déjà « hors ligne » (pas d'`/api`), donc rien ne change à l'écran |
+| T-18 | Simulation de réseau | Mode jury ou panneau démo : simuler « hors ligne » puis « dégradé » puis revenir | Toujours affiché « Simulation » ; spectacle de coupure ; la file de sync attend ; retour au réel propre | Meymate / Hayaty | ✅ 04/12 Hayaty (site Vercel, mode jury) : grand moment de coupure, « Simulation » partout, file en attente sans envoi, retour au réel puis file vidée (`POST /api/sync` 200) |
 | T-19 | Page d'entrée et coupure réelle | Ouvrir l'app ; maintenir le bouton ; puis, sur Vercel, couper le Wi-Fi puis le rallumer | Le Wi-Fi meurt et devient le tunnel ; « Le réseau s'éteint. Le portail s'allume. » ; au retour, le bandeau suit la vraie file de sync | Hayaty | ◐ page d'entrée vérifiée en dev ; coupure à tester sur Vercel |
 | T-20 | Les 5 scènes d'événements | Déclencher chaque événement (auto et manuel), mouvement normal puis réduit | Une icône + une phrase par événement ; tableau de gare FR→EN ; mouvement réduit = fondu | Khadije | ☐ |
 
