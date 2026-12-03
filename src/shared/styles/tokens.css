@@ -1,0 +1,38 @@
+:root {
+  /* Bleus profonds (couleur principale) */
+  --abyss-950: #040916;
+  --abyss-900: #070F26;
+  --blue-800:  #0B1B4D;   /* fond principal du musée */
+  --blue-600:  #1A3A9C;
+  --blue-400:  #4C74E8;
+  /* Lumière */
+  --gold-400:  #F2C14E;   /* découvertes, récompenses, focus */
+  --gold-200:  #FFE3A0;
+  --cyan-300:  #7FD8FF;   /* signal en ligne, salle Découvertes */
+  --ice-200:   #CFE0FF;   /* salle Innovations */
+  /* Texte */
+  --ink-100:   #F4F6FF;   /* texte important (blanc) */
+  --ink-300:   #A9B6DC;   /* texte secondaire */
+  /* Rôles */
+  --bg:        var(--blue-800);
+  --bg-deep:   var(--abyss-900);
+  --surface:   rgba(255,255,255,0.06);
+  --surface-strong: rgba(255,255,255,0.12);
+  --border:    rgba(207,224,255,0.18);
+  --accent:    var(--gold-400);
+  --signal-online:   var(--cyan-300);
+  --signal-offline:  var(--gold-400);   /* pas de rouge alarmant */
+  --signal-degraded: #FF9F5A;
+  /* Échelle */
+  --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px;
+  --space-6: 24px; --space-8: 32px; --space-12: 48px; --space-16: 64px;
+  --radius-s: 10px; --radius-m: 18px; --radius-l: 28px;
+  --ease-out: cubic-bezier(.2,.8,.2,1);
+  --dur-fast: 200ms; --dur-base: 400ms; --dur-slow: 800ms;
+}
+[data-theme="dark"] {            /* TUNNEL_ENTRY */
+  --bg: var(--abyss-950);
+  --bg-deep: #02050D;
+  --surface: rgba(255,255,255,0.04);
+  --ink-300: #8D9BC4;
+}
