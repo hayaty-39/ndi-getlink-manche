@@ -13,11 +13,12 @@ import { QuizRoute } from "../integration/QuizRoute";
 import { TimelineRoute } from "../integration/TimelineRoute";
 import { AppNav } from "./AppNav";
 import { CrossingBar } from "./CrossingBar";
-import { useConnection, useLang } from "./hooks";
+import { useConnection, useLang, useMediaQuery } from "./hooks";
 import { NetworkStage } from "./NetworkStage";
 import { PortalIntro } from "./PortalIntro";
 import { RouteWarp } from "./RouteWarp";
 import { useHashRoute, type Route } from "./router";
+import { TabBar } from "./TabBar";
 import "./App.css";
 
 function Page({ route, services }: { route: Route; services: AppServices }) {
@@ -49,6 +50,8 @@ export function App({ services }: { services: AppServices }) {
   const route = useHashRoute(services.storage);
   useLang(services); // re-rend à chaque changement de langue
   const connection = useConnection(services);
+  // Sur mobile, l'en-tête tient sur une ligne : la balise montre un mot court (le nom complet reste lu).
+  const compact = useMediaQuery("(max-width: 899px)");
   const { t } = services.language;
 
   // Page d'entrée « portail » à chaque ouverture de l'application (brief v2-1).
@@ -90,9 +93,14 @@ export function App({ services }: { services: AppServices }) {
             <span className="app__brand-mark" aria-hidden="true" />
             Time Portal <span className="app__brand-year">2046</span>
           </a>
-          <AppNav route={route} language={services.language} />
+          {/* Ordinateur : les 4 portes dans l'en-tête. Mobile (< 900 px) : barre du bas de Khadije (TabBar). */}
+          {!compact && <AppNav route={route} language={services.language} />}
           <div className="app__header-end">
-            <ConnectionBeacon state={connection} label={t("app.net.label")} text={t(`app.net.${connection}`)} />
+            <ConnectionBeacon
+              state={connection}
+              label={t("app.net.label")}
+              text={t(compact ? `app.net.short.${connection}` : `app.net.${connection}`)}
+            />
             <LangSwitch language={services.language} />
           </div>
         </header>
@@ -104,6 +112,7 @@ export function App({ services }: { services: AppServices }) {
             <Page route={route} services={services} />
           </div>
         </main>
+        <TabBar route={route} language={services.language} />
       </div>
       {overlays}
     </>

@@ -53,3 +53,16 @@ export function usePageHidden(): boolean {
   }, []);
   return hidden;
 }
+
+/** true quand la media query correspond ; suit les changements (rotation, redimensionnement). */
+export function useMediaQuery(query: string): boolean {
+  const [matches, setMatches] = useState(() => window.matchMedia(query).matches);
+  useEffect(() => {
+    const media = window.matchMedia(query);
+    const onChange = () => setMatches(media.matches);
+    onChange();
+    media.addEventListener("change", onChange);
+    return () => media.removeEventListener("change", onChange);
+  }, [query]);
+  return matches;
+}
