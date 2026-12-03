@@ -15,6 +15,7 @@ import { createLanguageService } from "../../../shared/i18n";
 import { createMockNetwork, createMockOffline, createMockStorage, createMockSync } from "../../../shared/mocks";
 import { FaceOffDuel } from "../FaceOffDuel";
 import { FamilyChallenge } from "../FamilyChallenge";
+import { PartyGames } from "../PartyGames";
 import { createSoundService } from "../sound/createSoundService";
 import { SoundToggle } from "../SoundToggle";
 import { TorchHunt } from "../TorchHunt";
@@ -37,7 +38,7 @@ const gameServices = { ...services, sound: createSoundService() };
 
 function Preview() {
   const [exits, setExits] = useState(0);
-  const games = ["hunt", "quiz", "duel", "torch"] as const;
+  const games = ["hunt", "quiz", "duel", "torch", "party"] as const;
   type Game = (typeof games)[number];
   const fromHash = games.find((g) => `#${g}` === location.hash);
   const [game, setGame] = useState<Game>(fromHash ?? "hunt");
@@ -59,8 +60,10 @@ function Preview() {
         <FamilyChallenge services={gameServices} onExit={() => setExits((n) => n + 1)} />
       ) : game === "duel" ? (
         <FaceOffDuel services={gameServices} onExit={() => setExits((n) => n + 1)} />
-      ) : (
+      ) : game === "torch" ? (
         <TorchHunt services={gameServices} onExit={() => setExits((n) => n + 1)} />
+      ) : (
+        <PartyGames services={gameServices} onExit={() => setExits((n) => n + 1)} />
       )}
     </div>
   );
