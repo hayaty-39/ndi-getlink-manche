@@ -26,7 +26,7 @@
 | T-12 | Living Museum | Hors ligne : 3 objets interactifs | Réagissent au clic/clavier, détails affichés | Khadije | ✅ 03/12 Hayaty (hors ligne) |
 | T-13 | Sauvegarde | Jouer, actualiser hors ligne | Progression, énigmes résolues, scores, dernière page conservés | Meymate | ✅ 03/12 Hayaty (hors ligne + F5) |
 | T-14 | Synchronisation | Hors ligne : jouer (file > 0) ; rétablir Internet ; puis refaire avec le serveur injoignable | Reconnexion → `POST /api/sync` → file vidée, pas de doublon ; serveur injoignable → file **conservée**, erreur visible, aucun faux succès | Meymate | ✗ 03/12 : `/api/sync` répond 500 sur Vercel |
-| T-15 | Accessibilité et responsive | Clavier seul ; mobile 360 px ; `prefers-reduced-motion` ; contraste | Tout atteignable au clavier, focus visible, contraste ≥ 4,5:1, tremblement désactivé si réduit, pas de scroll horizontal | Khadije / Hayaty | ◐ 360/1280 px, contraste, clavier (accueil) ; reste à faire |
+| T-15 | Accessibilité et responsive | Clavier seul ; mobile 360 px ; `prefers-reduced-motion` ; contraste | Tout atteignable au clavier, focus visible, contraste ≥ 4,5:1, tremblement désactivé si réduit, pas de scroll horizontal | Khadije / Hayaty | ◐ 03/12 Khadije (KH-10, navigateur) : 360 et 1280 px, contraste, clavier sur 9 écrans, règles de mouvement réduit OK ; reste : vrai téléphone et mouvement réduit en vrai hors Traversée |
 
 Légende : ✅ fait et réussi · ◐ fait en partie (voir le journal) · ☐ pas encore fait.
 
@@ -45,6 +45,7 @@ Légende : ✅ fait et réussi · ◐ fait en partie (voir le journal) · ☐ pa
 | T-12 | Les 3 reliques du Living Museum se réveillent | OK en ligne. Clavier et hors ligne à faire (Khadije) |
 | T-13 | Langue, fiches vues et dernière page conservées après F5 | OK en ligne. **Hors ligne, énigmes et scores à faire** (jeux absents) |
 | T-15 | 23 routes à 360 px et 10 routes à 1280 px sans scroll horizontal ; contrastes des couleurs du système ≥ 7:1 ; Tab sur l'accueil : ordre logique, focus visible | Partiel. Reste : clavier sur les autres écrans, `prefers-reduced-motion`, vrai téléphone |
+| T-15 (KH-10, 03/12, Khadije) | 17 routes à 360 px et 15 routes à 1280 px sans scroll horizontal ; contraste mesuré sur le texte réel de 10 routes, thème clair et sombre : minimum 6,74:1 ; Tab réel sur accueil, Living Museum, Jeux, Carnet, Frise, Chasse, Quiz, Traversée : ordre logique, focus visible partout, champs étiquetés ; chaque animation infinie a une règle `prefers-reduced-motion` (et la règle globale de `base.css`) | OK dans le navigateur. Reste : vrai téléphone ; mouvement réduit vérifié en vrai seulement sur la Traversée |
 
 | T-10 | Partie complète de la chasse : 1 indice sur l'énigme 1 (80 pts) puis 4 bonnes réponses (+100) = 480 ; 5 badges, objet secret « Projection fictive » ; écran final conservé après F5 ; « Retour au musée » → `#/` ; FR et EN, 360 px sans scroll horizontal | OK en ligne (03/12, Hayaty). **Hors ligne à faire** |
 | T-11 | Duel complet : écran « on est prêts » entre les tours, alternance Équipe 1 / Équipe 2 sur 18 questions, chrono qui décompte (20 → 18 s), points, écran « Équipe 1 gagne ! » 4–1 ; FR et EN, 360 px | OK en ligne (03/12, Hayaty). Fin du chrono (temps écoulé) et **hors ligne à faire** |
@@ -77,7 +78,7 @@ Légende : ✅ fait et réussi · ◐ fait en partie (voir le journal) · ☐ pa
 |---|---|---|
 | T-14 | `GET /api/sync` → 405, `POST /api/sync` `{}` → 400 « invalid clientId », un vrai envoi depuis l'app → 200 | En partie : reste le cycle complet (hors ligne → jeu → retour en ligne → file vidée) |
 
-**Pas encore faits** : T-07 (traversée automatique de 5 min regardée en vrai, Khadije) ; dans T-11, le chrono qui arrive à 0 ; dans T-15, le passage complet au clavier ; dans T-14, le cycle complet de synchronisation.
+**Pas encore faits** : T-07 (traversée automatique de 5 min regardée en vrai, Khadije) ; dans T-11, le chrono qui arrive à 0 ; dans T-15, le vrai téléphone et le mouvement réduit en vrai hors Traversée (le clavier est fait, KH-10) ; dans T-14, le cycle complet de synchronisation.
 
 **Bon à savoir pour les tests en local** : `npm run preview` ne sert pas les fonctions `api/`. La balise de connexion affiche donc « Hors ligne » même avec Internet, et la file de sync reste en attente. C'est le comportement honnête attendu : la vraie synchronisation se teste sur l'URL Vercel.
 
