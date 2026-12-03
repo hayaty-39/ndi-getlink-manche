@@ -57,6 +57,9 @@ afterEach(() => {
 describe("classify", () => {
   it("offline si injoignable, degraded au-delà de 1,5 s, sinon online", () => {
     expect(classifyProbe({ reachable: false })).toBe("offline");
+    expect(classifyProbe({ reachable: false, timedOut: true, browserOnline: true })).toBe("degraded");
+    expect(classifyProbe({ reachable: false, timedOut: true, browserOnline: false })).toBe("offline");
+    expect(classifyProbe({ reachable: false, timedOut: false, browserOnline: true })).toBe("offline");
     expect(classifyProbe({ reachable: true, elapsedMs: 1500 })).toBe("online");
     expect(classifyProbe({ reachable: true, elapsedMs: 1501 })).toBe("degraded");
   });
@@ -115,7 +118,7 @@ describe("createNetworkService", () => {
     expect(t.seen).toEqual(["offline"]);
   });
 
-  it("timeout de 3 s : la requête est annulée et l'état passe offline", async () => {
+  it("timeout de 3 s avec navigator.onLine vrai : requête annulée, état degraded (réseau lent)", async () => {
     vi.useFakeTimers();
     let aborted = false;
     const t = setup({
@@ -130,8 +133,30 @@ describe("createNetworkService", () => {
     current = t.service;
     const pending = t.service.probe();
     await vi.advanceTimersByTimeAsync(3000);
-    expect(await pending).toBe("offline");
+    expect(await pending).toBe("degraded");
     expect(aborted).toBe(true);
+    expect(t.seen).toEqual(["degraded"]);
+  });
+
+  it("timeout de 3 s si navigator.onLine passe à faux pendant la sonde : offline", async () => {
+    vi.useFakeTimers();
+    const t = setup({
+      fetch: (_url, init) =>
+        new Promise<Response>((_resolve, reject) => {
+          init.signal?.addEventListener("abort", () => reject(new DOMException("aborted", "AbortError")));
+        }),
+    });
+    current = t.service;
+    const pending = t.service.probe();
+    t.setOnline(false);
+    await vi.advanceTimersByTimeAsync(3000);
+    expect(await pending).toBe("offline");
+  });
+
+  it("erreur réseau immédiate (pas un timeout) : offline même si navigator.onLine est vrai", async () => {
+    const t = setup({ fetch: async () => Promise.reject(new TypeError("Failed to fetch")) });
+    current = t.service;
+    expect(await t.service.probe()).toBe("offline");
   });
 
   it("partage une sonde en cours au lieu d'en lancer plusieurs", async () => {

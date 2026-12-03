@@ -1,5 +1,6 @@
 import type { Lang, QuizQuestion, ScoreEntry } from "../../shared/contracts";
 import { quizByLevel, quizQuestions } from "../../content/games";
+import { gamesMessages } from "./games.messages";
 import { QUIZ_POINTS_PER_CORRECT, questionsPlayedBy, type QuizMatchState, type TeamIndex } from "./quizMatch";
 
 /**
@@ -25,6 +26,14 @@ export function findQuestion(id: string | null): QuizQuestion | undefined {
 export function cleanTeamName(raw: string, fallback: string): string {
   const name = raw.replace(/\s+/g, " ").trim().slice(0, MAX_TEAM_NAME).trim();
   return name === "" ? fallback : name;
+}
+
+/** Vrai si `name` est le nom par défaut de l'équipe dans l'une des langues (« Équipe 1 », « Team 1 »…). */
+export function isDefaultTeamName(name: string, team: TeamIndex): boolean {
+  const n = String(team + 1);
+  return [gamesMessages.fr["quiz.teamDefault"], gamesMessages.en["quiz.teamDefault"]].some(
+    (pattern) => pattern.replace("{n}", n) === name,
+  );
 }
 
 /** Forme du pluriel : en français 0 et 1 sont au singulier, en anglais seulement 1. */

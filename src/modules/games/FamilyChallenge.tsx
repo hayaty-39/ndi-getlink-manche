@@ -30,6 +30,7 @@ import {
   findQuestion,
   lanternGlow,
   matchScoreEntries,
+  isDefaultTeamName,
   MAX_TEAM_NAME,
   pluralKey,
   quizOrder,
@@ -122,7 +123,11 @@ export function FamilyChallenge({ services, onExit }: FamilyChallengeProps) {
       cleanTeamName(names[0] ?? "", defaultName(0)),
       cleanTeamName(names[1] ?? "", defaultName(1)),
     ];
-    setNames(teamNames);
+    // Un nom resté par défaut reste « non saisi » : il suivra la langue (Équipe 1 / Team 1).
+    setNames([
+      isDefaultTeamName(teamNames[0], 0) ? null : teamNames[0],
+      isDefaultTeamName(teamNames[1], 1) ? null : teamNames[1],
+    ]);
     setMatch(createQuizMatch(teamNames, quizOrder()));
     setFeedback(null);
     setSaveError(false);
@@ -253,6 +258,9 @@ export function FamilyChallenge({ services, onExit }: FamilyChallengeProps) {
   }
 
   const total = match.questionIds.length;
+  /** Nom affiché : un nom par défaut est traduit dans la langue courante, un nom saisi est gardé tel quel. */
+  const teamName = (team: TeamIndex) =>
+    isDefaultTeamName(match.teamNames[team], team) ? defaultName(team) : match.teamNames[team];
   const scoreboard = (
     <section className="gm-scoreboard" aria-label={t("quiz.scoreboard")}>
       {TEAMS.map((team) => {
@@ -270,13 +278,13 @@ export function FamilyChallenge({ services, onExit }: FamilyChallengeProps) {
               <span className="gm-lantern__core" />
             </span>
             <span className="gm-scoreboard__name" aria-hidden="true">
-              {match.teamNames[team]}
+              {teamName(team)}
             </span>
             <span className="gm-scoreboard__score" aria-hidden="true">
               {match.scores[team]}
             </span>
             <span className="ui-visually-hidden">
-              {t(`quiz.teamScore.${pluralKey(lang, match.scores[team])}`, { team: match.teamNames[team], score: match.scores[team] })}
+              {t(`quiz.teamScore.${pluralKey(lang, match.scores[team])}`, { team: teamName(team), score: match.scores[team] })}
             </span>
           </div>
         );
@@ -312,13 +320,13 @@ export function FamilyChallenge({ services, onExit }: FamilyChallengeProps) {
             <h1 className="gm-results__title" ref={headingRef} tabIndex={-1}>
               {result === "tie" || result === null
                 ? t("quiz.tie")
-                : t("quiz.winner", { team: match.teamNames[result] })}
+                : t("quiz.winner", { team: teamName(result) })}
             </h1>
           </div>
           <ul className="gm-results__scores">
             {TEAMS.map((team) => (
               <li key={team} className="gm-results__team" data-team={team} data-lit={lit(team) ? "true" : undefined}>
-                <span className="gm-results__name">{match.teamNames[team]}</span>
+                <span className="gm-results__name">{teamName(team)}</span>
                 <span className="gm-results__value">
                   {match.scores[team]} <span className="gm-results__unit">{t(`quiz.points.${pluralKey(lang, match.scores[team])}`)}</span>
                 </span>
@@ -354,10 +362,10 @@ export function FamilyChallenge({ services, onExit }: FamilyChallengeProps) {
           <h1 className="gm-handoff__title" ref={headingRef} tabIndex={-1}>
             <span className="gm-handoff__turn">{t("quiz.turnOf")}</span>
             <span className="gm-handoff__team" data-team={team}>
-              {match.teamNames[team]}
+              {teamName(team)}
             </span>
           </h1>
-          <p className="gm-quiz__lead">{t("quiz.passDevice", { team: match.teamNames[team] })}</p>
+          <p className="gm-quiz__lead">{t("quiz.passDevice", { team: teamName(team) })}</p>
           <div>
             <Button onClick={ready} icon="arrow-right">
               {t("quiz.ready")}
@@ -419,7 +427,7 @@ export function FamilyChallenge({ services, onExit }: FamilyChallengeProps) {
           <FeedbackPanel
             feedback={feedback}
             lang={qLang}
-            teamName={match.teamNames[feedback.team]}
+            teamName={teamName(feedback.team)}
             last={isFinished(match)}
             t={t}
             onNext={next}
