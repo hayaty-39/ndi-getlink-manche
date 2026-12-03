@@ -133,6 +133,8 @@ export function createJourneyController(
       if (isRunning()) return;
       clearTimer();
       fired.clear();
+      // Un événement démo déclenché avant le départ (ex. TUNNEL_ENTRY) ne doit pas fausser la traversée.
+      effects.clear();
       startedAt = now();
       publish({ ...initial(), state: "preparing" });
       timer = setInterval(tick, tickMs);

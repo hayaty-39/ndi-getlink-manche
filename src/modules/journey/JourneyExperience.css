@@ -240,8 +240,10 @@
   line-height: 1.05;
   color: var(--ink-100);
 }
-.jr__title:focus { outline: none; }
-.jr__title:focus-visible { outline: 2px solid var(--gold-400); outline-offset: 4px; }
+/* Le focus est placé sur le titre par le code (tabIndex=-1, jamais atteint avec Tab) pour guider les
+   lecteurs d'écran : pas de cadre visible, il n'y a rien à activer. */
+.jr__title:focus,
+.jr__title:focus-visible { outline: none; }
 .jr__lead {
   margin: 0;
   font-size: 1.0625rem;
@@ -481,8 +483,8 @@
   stroke-linejoin: round;
 }
 .jr-break__title { font-size: clamp(1.6rem, 6vw, 2.2rem); color: var(--gold-200); }
-.jr-break__title:focus { outline: none; }
-.jr-break__title:focus-visible { outline: 2px solid var(--gold-400); outline-offset: 4px; }
+.jr-break__title:focus,
+.jr-break__title:focus-visible { outline: none; }
 .jr-break__text { margin: 0; color: var(--ink-100); }
 
 /* ---------- Panneau démo ---------- */

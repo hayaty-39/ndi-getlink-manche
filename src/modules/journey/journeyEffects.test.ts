@@ -93,3 +93,16 @@ describe("effets des 5 événements", () => {
     ]);
   });
 });
+
+describe("départ de la traversée", () => {
+  it("start() efface un thème sombre laissé par la démo avant le départ", () => {
+    const { controller, data } = setup();
+    controller.trigger("TUNNEL_ENTRY");
+    expect(data.theme).toBe("dark");
+    controller.start();
+    expect(data.theme).toBeUndefined();
+    // Le tunnel arrive ensuite normalement à 30 % de la traversée.
+    vi.advanceTimersByTime(30_000);
+    expect(data.theme).toBe("dark");
+  });
+});
