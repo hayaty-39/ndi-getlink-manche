@@ -25,7 +25,7 @@
 | T-11 | Quiz famille | Hors ligne : 18 questions, chrono 20 s, 2 équipes | Alternance des tours, scores, équipe gagnante, résultats FR et EN | Meymate | ✅ 03/12 Hayaty (hors ligne) |
 | T-12 | Living Museum | Hors ligne : 3 objets interactifs | Réagissent au clic/clavier, détails affichés | Khadije | ✅ 03/12 Hayaty (hors ligne) |
 | T-13 | Sauvegarde | Jouer, actualiser hors ligne | Progression, énigmes résolues, scores, dernière page conservés | Meymate | ✅ 03/12 Hayaty (hors ligne + F5) |
-| T-14 | Synchronisation | Hors ligne : jouer (file > 0) ; rétablir Internet ; puis refaire avec le serveur injoignable | Reconnexion → `POST /api/sync` → file vidée, pas de doublon ; serveur injoignable → file **conservée**, erreur visible, aucun faux succès | Meymate | ✗ 03/12 : `/api/sync` répond 500 sur Vercel |
+| T-14 | Synchronisation | Hors ligne : jouer (file > 0) ; rétablir Internet ; puis refaire avec le serveur injoignable | Reconnexion → `POST /api/sync` → file vidée, pas de doublon ; serveur injoignable → file **conservée**, erreur visible, aucun faux succès | Meymate | ✅ 03/12 (Meymate, Edge sans écran, site Vercel, coupure émulée) ; reste : téléphone en mode avion |
 | T-15 | Accessibilité et responsive | Clavier seul ; mobile 360 px ; `prefers-reduced-motion` ; contraste | Tout atteignable au clavier, focus visible, contraste ≥ 4,5:1, tremblement désactivé si réduit, pas de scroll horizontal | Khadije / Hayaty | ◐ 03/12 Khadije (KH-10, navigateur) : 360 et 1280 px, contraste, clavier sur 9 écrans, règles de mouvement réduit OK ; reste : vrai téléphone et mouvement réduit en vrai hors Traversée |
 
 Légende : ✅ fait et réussi · ◐ fait en partie (voir le journal) · ☐ pas encore fait.
@@ -78,7 +78,16 @@ Légende : ✅ fait et réussi · ◐ fait en partie (voir le journal) · ☐ pa
 |---|---|---|
 | T-14 | `GET /api/sync` → 405, `POST /api/sync` `{}` → 400 « invalid clientId », un vrai envoi depuis l'app → 200 | En partie : reste le cycle complet (hors ligne → jeu → retour en ligne → file vidée) |
 
-**Pas encore faits** : T-07 (traversée automatique de 5 min regardée en vrai, Khadije) ; dans T-11, le chrono qui arrive à 0 ; dans T-15, le vrai téléphone et le mouvement réduit en vrai hors Traversée (le clavier est fait, KH-10) ; dans T-14, le cycle complet de synchronisation.
+**03/12/2026 — Meymate** · Edge sans écran, site Vercel, coupure de réseau émulée :
+
+| Test | Ce qui a été vérifié | Résultat |
+|---|---|---|
+| T-14 | Hors ligne → quiz → 3 éléments en file, aucun envoi | OK |
+| T-14 | Retour du réseau → 1 `POST` 200, 3/3 confirmés, 0 doublon, file vide | OK |
+| T-14 | `/api/sync` bloqué → file conservée, « Pas de réponse du serveur », aucun faux succès ; déblocage → file vidée en 2 s | OK |
+| T-14 | Réponse du serveur `durable: false` (stockage en mémoire, décision D-1) | Conforme à D-1 |
+
+**Pas encore faits** : T-07 (traversée automatique de 5 min regardée en vrai, Khadije) ; dans T-11, le chrono qui arrive à 0 ; dans T-15, le vrai téléphone et le mouvement réduit en vrai hors Traversée (le clavier est fait, KH-10) ; dans T-14, le téléphone en mode avion.
 
 **Bon à savoir pour les tests en local** : `npm run preview` ne sert pas les fonctions `api/`. La balise de connexion affiche donc « Hors ligne » même avec Internet, et la file de sync reste en attente. C'est le comportement honnête attendu : la vraie synchronisation se teste sur l'URL Vercel.
 

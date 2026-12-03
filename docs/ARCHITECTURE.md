@@ -340,7 +340,11 @@ Seul `src/integration/` importe plusieurs modules ensemble.
 3. Réponse `200 { acknowledged: string[], duplicates: string[] }`.
 4. **Un élément est retiré de la file seulement si son id est dans `acknowledged` ou `duplicates`.** Toute autre issue (réseau coupé, 4xx, 5xx, timeout) : la file est conservée, `lastError` est renseigné, un nouvel essai a lieu plus tard (backoff).
 5. Idempotence : le serveur déduplique par `id` ; rejouer la même file ne crée aucun doublon.
-6. **Décision ouverte D-1 (Meymate, à trancher avant l'Intégration 1)** : où `api/sync.ts` stocke les éléments (stockage durable type Vercel KV/Upstash, ou stockage éphémère). Si le stockage n'est pas durable, l'UI doit afficher « reçu par le serveur » et **pas** « enregistré définitivement ». Aucune réponse « succès » codée en dur.
+6. **Décision D-1 (Meymate, 03/12/2026)** : `api/sync` choisit son stockage selon l'environnement (`api/_lib/syncStores.ts`).
+   - **Avec les variables Upstash** (`KV_REST_API_URL` + `KV_REST_API_TOKEN`, ou `UPSTASH_REDIS_REST_URL` + `UPSTASH_REDIS_REST_TOKEN`) : stockage durable Redis (`SET NX` par id, donc idempotent), réponse `durable: true`.
+   - **Sans ces variables** : mémoire de l'instance (éphémère), réponse `durable: false`.
+   - **Déploiement actuel** : `durable: false` (vérifié par T-14 le 03/12). L'interface dit donc « envoyé / confirmé par le serveur », jamais « enregistré définitivement ». Aucune réponse « succès » codée en dur.
+   - **Pour passer en durable** : ajouter une base Upstash depuis l'onglet Storage de Vercel, puis redéployer ; aucun code à changer.
 
 ## 7. Thème, i18n, accessibilité
 

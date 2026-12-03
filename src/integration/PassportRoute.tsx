@@ -4,6 +4,7 @@ import { museumObjects, museumRooms } from "../content/museum";
 import { treasureBadges, treasureRiddles, treasureSecret } from "../content/games";
 import { useConnection, useSyncStatus } from "../app/hooks";
 import { Icon } from "../shared/components";
+import { syncFailureVisible } from "../shared/utils/syncFailure";
 import "./PassportRoute.css";
 
 interface Stamp {
@@ -112,6 +113,11 @@ export function PassportRoute({ services }: { services: AppServices }) {
     };
   }, [storage]);
 
+  // File vidée (par ce bouton ou par l'envoi automatique) : l'ancien résultat n'a plus de sens.
+  useEffect(() => {
+    if (status.pending === 0 && !status.syncing) setLastResult((r) => (r?.ok === false ? null : r));
+  }, [status.pending, status.syncing]);
+
   if (!data) return <div className="pass" aria-busy="true" />;
 
   const stamps = stampsOf(data.progress, data.scores, lang, t);
@@ -187,7 +193,8 @@ export function PassportRoute({ services }: { services: AppServices }) {
         </button>
         {lastResult?.ok && <p className="pass__sync-result">{t("app.passport.syncOk", { n: lastResult.n })}</p>}
         {/* KH-9 : l'échec est dit clairement, sans alarme : rien n'est perdu, la file reste sur l'appareil. */}
-        {!status.syncing && (lastResult?.ok === false || status.lastError) && (
+        {/* Un échec ne se montre que s'il reste quelque chose à envoyer : une file vide n'a rien perdu. */}
+        {syncFailureVisible(status, lastResult?.ok ?? null) && (
           <div className="pass__sync-alert" role="alert">
             <Icon name="portal" className="pass__sync-alert-icon" />
             <p className="pass__sync-alert-text">
