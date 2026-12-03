@@ -296,7 +296,7 @@ Seul `src/integration/` importe plusieurs modules ensemble.
 |---|---|
 | `#/` | Accueil du musée + « Vivre la traversée » |
 | `#/rooms` · `#/room/:id` · `#/room/:id/:objectId` | Salles et fiches (la fiche ouverte fait partie de l'adresse : retrouvée après actualisation) |
-| `#/timeline` | Frise 2006–2046 |
+| `#/timeline` · `#/timeline?year=2015&cat=discovery` | Frise 2006–2046 (année choisie et filtre de catégorie dans l'adresse, retrouvés après actualisation) |
 | `#/journey` | Traversée (+ panneau démo) |
 | `#/living` | Living Museum |
 | `#/hunt` | Chasse au trésor |

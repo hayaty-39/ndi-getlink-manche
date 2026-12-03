@@ -1,0 +1,326 @@
+/* Module museum — frise 2006–2046 (HA-4). Uniquement les variables de src/shared/styles/tokens.css.
+   Mobile : fil vertical. Ordinateur : fil horizontal. Continu jusqu'en 2026, pointillé après. */
+
+.ms-timeline {
+  --ms-node: 44px;
+  --ms-line: 1.5px;
+  max-width: 1120px;
+  margin: 0 auto;
+  overflow-x: clip; /* le filigrane géant ne doit pas faire déborder la page */
+}
+
+/* Mobile : détail de l'année d'abord, puis précédent/suivant, puis le fil. */
+.ms-timeline__body { display: flex; flex-direction: column; }
+.ms-year { order: 1; }
+.ms-step { order: 2; }
+.ms-thread-wrap { order: 3; }
+
+.ms-timeline .ms-timeline__eyebrow {
+  margin: 0 0 var(--space-3);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+.ms-timeline .ms-timeline__title {
+  font-family: "Unbounded", sans-serif;
+  font-weight: 600;
+  font-size: clamp(2rem, 8vw, 3.5rem);
+  line-height: 1.05;
+  color: var(--ink-100);
+}
+.ms-timeline .ms-timeline__lead {
+  margin: var(--space-3) 0 var(--space-6);
+  max-width: 56ch;
+  color: var(--ink-300);
+}
+.ms-timeline .ms-timeline__empty { color: var(--ink-300); }
+
+/* ---------- Filtres ---------- */
+.ms-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-bottom: var(--space-8);
+}
+.ms-filter {
+  min-height: 44px;
+  padding: 0 var(--space-4);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ink-300);
+  cursor: pointer;
+  transition: border-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out);
+}
+.ms-filter:hover { color: var(--ink-100); }
+.ms-filter[aria-pressed="true"] {
+  border-color: var(--room-accent, var(--accent));
+  background: var(--surface-strong);
+  color: var(--ink-100);
+}
+.ms-filter:focus-visible { outline: 2px solid var(--gold-400); outline-offset: 2px; }
+
+/* ---------- Le fil (mobile : vertical) ---------- */
+.ms-thread-wrap { margin-bottom: var(--space-4); }
+.ms-thread {
+  position: relative;
+  height: max(360px, calc(var(--ms-count) * 46px));
+}
+/* Segment réel : continu, de la première année à la frontière. */
+.ms-thread__real,
+.ms-thread__future {
+  position: absolute;
+  left: calc(var(--ms-node) / 2 - var(--ms-line) / 2);
+  width: 0;
+}
+.ms-thread__real {
+  top: calc(var(--ms-node) / 2);
+  height: calc(var(--ms-frontier) * (100% - var(--ms-node)));
+  border-left: var(--ms-line) solid var(--gold-400);
+}
+/* Segment projection : pointillé, holographique. */
+.ms-thread__future {
+  top: calc(var(--ms-node) / 2 + var(--ms-frontier) * (100% - var(--ms-node)));
+  bottom: calc(var(--ms-node) / 2);
+  border-left: var(--ms-line) dashed var(--gold-200);
+  opacity: 0.7;
+}
+.ms-thread__frontier {
+  position: absolute;
+  top: calc(var(--ms-node) / 2 + var(--ms-frontier) * (100% - var(--ms-node)));
+  left: calc(var(--ms-node) + var(--space-16));
+  transform: translateY(-50%);
+  padding: 2px var(--space-2);
+  border: 1px dashed var(--gold-200);
+  border-radius: var(--radius-s);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-100);
+  background: var(--bg);
+  white-space: nowrap;
+}
+
+/* Nœuds */
+.ms-node {
+  position: absolute;
+  top: calc(var(--pos) * (100% - var(--ms-node)));
+  left: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-width: var(--ms-node);
+  height: var(--ms-node);
+  padding: 0 var(--space-2) 0 0;
+  border: 0;
+  border-radius: var(--radius-s);
+  background: transparent;
+  color: var(--ink-300);
+  cursor: pointer;
+}
+.ms-node:focus-visible { outline: 2px solid var(--gold-400); outline-offset: 2px; }
+.ms-node__dot {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: var(--ms-node);
+  height: var(--ms-node);
+}
+.ms-node__dot::before {
+  content: "";
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--bg);
+  border: var(--ms-line) solid var(--gold-400);
+  transition: transform var(--dur-base) var(--ease-out), background-color var(--dur-base) var(--ease-out);
+}
+.ms-node[data-projection="true"] .ms-node__dot::before { border-style: dashed; border-color: var(--gold-200); }
+.ms-node__year {
+  font-family: "Unbounded", sans-serif;
+  font-weight: 600;
+  font-size: 0.875rem;
+}
+.ms-node:hover { color: var(--ink-100); }
+/* Année choisie : le nœud s'allume (seul halo de l'écran). */
+.ms-node[aria-pressed="true"] { color: var(--gold-400); }
+.ms-node[aria-pressed="true"] .ms-node__dot::before {
+  transform: scale(1.6);
+  background: var(--gold-400);
+  box-shadow: 0 0 0 6px color-mix(in srgb, var(--gold-400) 22%, transparent);
+}
+
+/* ---------- Précédent / suivant ---------- */
+.ms-step {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-2);
+  margin-bottom: var(--space-6);
+}
+.ms-step__btn {
+  flex: 1 1 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1);
+  min-height: 44px;
+  padding: 0 var(--space-2);
+  white-space: nowrap;
+  font-size: 0.9375rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-s);
+  background: transparent;
+  color: var(--ink-100);
+  cursor: pointer;
+}
+.ms-step__btn:disabled { color: var(--ink-300); opacity: 0.5; cursor: default; }
+.ms-step__btn:focus-visible { outline: 2px solid var(--gold-400); outline-offset: 2px; }
+.ms-step__icon {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* ---------- Année choisie (point focal) ---------- */
+.ms-year {
+  position: relative;
+  min-height: 220px;
+  padding-top: var(--space-12);
+  margin-bottom: var(--space-4);
+  isolation: isolate;
+  scroll-margin-top: var(--space-4);
+}
+.ms-year__watermark {
+  position: absolute;
+  z-index: -1;
+  top: 0;
+  left: -0.04em;
+  font-family: "Unbounded", sans-serif;
+  font-weight: 600;
+  font-size: clamp(6rem, 30vw, 14rem);
+  line-height: 1;
+  letter-spacing: -0.04em;
+  color: var(--surface-strong);
+  user-select: none;
+  animation: ms-tl-in var(--dur-base) var(--ease-out) both;
+}
+.ms-year[data-projection="true"] .ms-year__watermark {
+  color: transparent;
+  -webkit-text-stroke: 1.5px var(--surface-strong);
+}
+.ms-year__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--space-4);
+}
+.ms-milestone {
+  padding: var(--space-4) var(--space-4) var(--space-4) var(--space-6);
+  border-left: 2px solid var(--room-accent);
+  background: color-mix(in srgb, var(--bg) 80%, transparent);
+}
+.ms-milestone[data-projection="true"] { border-left-style: dashed; }
+.ms-milestone__cat {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--room-accent);
+}
+.ms-timeline .ms-milestone__title {
+  margin-top: var(--space-1);
+  font-size: clamp(1.5rem, 5vw, 2rem);
+  line-height: 1.15;
+  color: var(--ink-100);
+}
+.ms-timeline .ms-milestone__source {
+  margin: var(--space-2) 0 0;
+  font-size: 0.875rem;
+  color: var(--ink-300);
+}
+.ms-milestone__link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: 44px;
+  margin-top: var(--space-1);
+  color: var(--ink-100);
+  text-underline-offset: 4px;
+}
+.ms-milestone__link:focus-visible { outline: 2px solid var(--gold-400); outline-offset: 2px; }
+
+@keyframes ms-tl-in {
+  from { transform: translateX(var(--space-6)); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
+
+/* ---------- Ordinateur : fil horizontal, à la vraie distance dans le temps ---------- */
+@media (min-width: 900px) {
+  .ms-timeline { --ms-node-w: 64px; }
+  .ms-thread-wrap { order: 1; }
+  .ms-step { order: 2; }
+  .ms-year { order: 3; }
+  .ms-thread {
+    height: 132px;
+    margin: 0 var(--space-2);
+  }
+  .ms-thread__real,
+  .ms-thread__future {
+    top: calc(var(--ms-node) / 2 - var(--ms-line) / 2);
+    height: 0;
+    border-left: 0;
+  }
+  .ms-thread__real {
+    left: calc(var(--ms-node-w) / 2);
+    width: calc(var(--ms-frontier) * (100% - var(--ms-node-w)));
+    border-top: var(--ms-line) solid var(--gold-400);
+  }
+  .ms-thread__future {
+    left: calc(var(--ms-node-w) / 2 + var(--ms-frontier) * (100% - var(--ms-node-w)));
+    right: calc(var(--ms-node-w) / 2);
+    bottom: auto;
+    width: auto;
+    border-top: var(--ms-line) dashed var(--gold-200);
+  }
+  .ms-thread__frontier {
+    top: auto;
+    bottom: 0;
+    left: calc(var(--ms-node-w) / 2 + var(--ms-frontier) * (100% - var(--ms-node-w)));
+    transform: translateX(-50%);
+  }
+  .ms-node {
+    top: 0;
+    left: calc(var(--pos) * (100% - var(--ms-node-w)));
+    width: var(--ms-node-w);
+    height: auto;
+    flex-direction: column;
+    gap: 0;
+    padding: 0 0 var(--space-1);
+  }
+  .ms-node__dot { width: var(--ms-node-w); }
+  .ms-step { justify-content: flex-start; }
+  .ms-step__btn { flex: none; padding: 0 var(--space-4); }
+  .ms-year { padding-top: var(--space-16); }
+  .ms-year__list { grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 900px; margin-left: auto; }
+}
+
+/* Mouvement réduit : fondu seulement. */
+@media (prefers-reduced-motion: reduce) {
+  .ms-year__watermark { animation-name: ms-fade-tl; }
+}
+@keyframes ms-fade-tl {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}

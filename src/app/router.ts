@@ -1,12 +1,16 @@
 import { useEffect, useState } from "react";
-import type { StorageService } from "../shared/contracts";
+import type { Category, StorageService } from "../shared/contracts";
 
-/** Routes d'ARCHITECTURE §5. `objectId` : fiche ouverte dans la salle (#/room/:id/:objectId). */
+/**
+ * Routes d'ARCHITECTURE §5.
+ * `objectId` : fiche ouverte dans la salle (#/room/:id/:objectId).
+ * `year` / `cat` : année et filtre de la frise (#/timeline?year=2015&cat=discovery).
+ */
 export type Route =
   | { name: "home" }
   | { name: "rooms" }
   | { name: "room"; id: string; objectId?: string }
-  | { name: "timeline" }
+  | { name: "timeline"; year?: number; cat?: Category }
   | { name: "journey" }
   | { name: "living" }
   | { name: "hunt" }
@@ -28,9 +32,26 @@ export function hashToPath(hash: string): string {
   return path.startsWith("/") ? path : "/" + path;
 }
 
+const CATEGORIES: readonly Category[] = ["invention", "discovery", "innovation"];
+const isCategory = (value: string | null): value is Category =>
+  value !== null && (CATEGORIES as readonly string[]).includes(value);
+
+/** Paramètres de la frise ; valeurs invalides ignorées. */
+function parseTimeline(query: string): Route {
+  const params = new URLSearchParams(query);
+  const route: { name: "timeline"; year?: number; cat?: Category } = { name: "timeline" };
+  const year = Number(params.get("year"));
+  if (params.has("year") && Number.isInteger(year)) route.year = year;
+  const cat = params.get("cat");
+  if (isCategory(cat)) route.cat = cat;
+  return route;
+}
+
 /** Route inconnue → accueil. */
 export function parseRoute(hash: string): Route {
-  const path = hashToPath(hash);
+  const [rawPath = "", query = ""] = hash.replace(/^#/, "").split("?");
+  const path = hashToPath(rawPath);
+  if (path === "/timeline") return parseTimeline(query);
   const known = STATIC[path];
   if (known) return known;
   const room = /^\/room\/([\w-]+)(?:\/([\w-]+))?$/.exec(path);
@@ -41,6 +62,13 @@ export function parseRoute(hash: string): Route {
 export function routeToHash(route: Route): string {
   if (route.name === "home") return "#/";
   if (route.name === "room") return route.objectId ? `#/room/${route.id}/${route.objectId}` : `#/room/${route.id}`;
+  if (route.name === "timeline") {
+    const params = new URLSearchParams();
+    if (route.year !== undefined) params.set("year", String(route.year));
+    if (route.cat) params.set("cat", route.cat);
+    const query = params.toString();
+    return query ? `#/timeline?${query}` : "#/timeline";
+  }
   return `#/${route.name}`;
 }
 

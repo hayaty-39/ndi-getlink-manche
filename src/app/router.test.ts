@@ -19,6 +19,20 @@ describe("router", () => {
     expect(parseRoute("#/quiz")).toEqual({ name: "quiz" });
   });
 
+  it("lit l'année et le filtre de la frise, et ignore les valeurs invalides", () => {
+    expect(parseRoute("#/timeline?year=2015&cat=discovery")).toEqual({
+      name: "timeline",
+      year: 2015,
+      cat: "discovery",
+    });
+    expect(parseRoute("#/timeline?year=abc&cat=nope")).toEqual({ name: "timeline" });
+    expect(routeToHash({ name: "timeline", year: 2042, cat: "innovation" })).toBe(
+      "#/timeline?year=2042&cat=innovation",
+    );
+    expect(routeToHash({ name: "timeline" })).toBe("#/timeline");
+    expect(parseRoute(routeToHash({ name: "timeline", year: 2007 }))).toEqual({ name: "timeline", year: 2007 });
+  });
+
   it("renvoie l'accueil pour une route inconnue", () => {
     expect(parseRoute("#/nope")).toEqual({ name: "home" });
     expect(parseRoute("#/room/")).toEqual({ name: "home" });

@@ -3,6 +3,7 @@ import type { AppServices } from "../shared/contracts";
 import { JourneyRoute } from "../integration/JourneyRoute";
 import { MuseumHomeRoute } from "../integration/MuseumHomeRoute";
 import { MuseumRoomsRoute } from "../integration/MuseumRoomsRoute";
+import { TimelineRoute } from "../integration/TimelineRoute";
 import { routeToHash, useHashRoute, type Route } from "./router";
 import "./App.css";
 
@@ -68,9 +69,11 @@ export function App({ services }: { services: AppServices }) {
           <MuseumRoomsRoute services={services} />
         ) : route.name === "room" ? (
           <MuseumRoomsRoute services={services} roomId={route.id} objectId={route.objectId} />
+        ) : route.name === "timeline" ? (
+          <TimelineRoute services={services} year={route.year} cat={route.cat} />
         ) : (
           <>
-            {/* Écrans vides : remplacés par les modules à l'intégration (HA-4, HA-7…). */}
+            {/* Écrans vides : remplacés par les modules à l'intégration (HA-7…). */}
             <h1>{title}</h1>
             <p>{t("app.placeholder")}</p>
           </>
