@@ -18,3 +18,136 @@
 .app__nav a[aria-current="page"] { color: var(--accent); }
 .app__main { flex: 1; padding: var(--space-8) var(--space-4); }
 .app__main--flush { padding: 0; }
+
+/* ---------- Mobile : « le tableau de bord du Shuttle » (design Khadije) ---------- */
+.app-tabbar { display: none; }
+
+@media (max-width: 899px) {
+  .app { padding-bottom: calc(68px + env(safe-area-inset-bottom, 0px)); }
+  .app__nav { display: none; }
+
+  /* En-tête sur une seule ligne. */
+  .app__header { flex-wrap: nowrap; gap: var(--space-2); padding: var(--space-3) var(--space-4); }
+  .app__brand { font-size: 0.9375rem; white-space: nowrap; }
+  .app__header .ui-beacon { white-space: nowrap; }
+
+  .app-tabbar {
+    display: block;
+    position: fixed;
+    z-index: 9;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+    border-top: 1px solid var(--border);
+    background: var(--abyss-950);
+  }
+  .app-tabbar__row {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    height: 68px;
+  }
+
+  .app-tab {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    min-width: 0;
+    min-height: 44px;
+    padding: var(--space-1);
+    border: 0;
+    background: transparent;
+    color: var(--ink-300);
+    font: inherit;
+    font-size: 0.75rem;
+    line-height: 1.1;
+    text-decoration: none;
+    cursor: pointer;
+  }
+  .app-tab__label {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .app-tab[aria-current="page"],
+  .app-tab[aria-expanded="true"] { color: var(--ink-100); }
+  .app-tab:focus-visible { outline: 2px solid var(--gold-400); outline-offset: -4px; border-radius: var(--radius-s); }
+
+  /* Point focal : la Traversée, un portail doré surélevé (seul élément doré de la barre). */
+  .app-tab--portal { color: var(--gold-200); }
+  .app-tab__portal {
+    display: grid;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    margin-top: -22px;
+    border: 1px solid var(--gold-400);
+    border-radius: 50%;
+    background: var(--abyss-950);
+    color: var(--gold-400);
+    box-shadow: 0 0 18px color-mix(in srgb, var(--gold-400) 35%, transparent);
+  }
+
+  /* Le fil doré glisse sous l'onglet actif (1/5 de la largeur par onglet). */
+  .app-tabbar__thread {
+    position: absolute;
+    top: -1px;
+    left: 0;
+    width: 20%;
+    height: 2px;
+    transform: translateX(calc(var(--app-tab-index, 0) * 100%));
+    transition: transform var(--dur-base) var(--ease-out);
+  }
+  .app-tabbar__thread::before {
+    content: "";
+    position: absolute;
+    inset: 0 30%;
+    border-radius: 2px;
+    background: var(--gold-400);
+  }
+
+  /* Panneau « Activités » : monte depuis la barre. */
+  .app-acts {
+    position: absolute;
+    right: var(--space-3);
+    bottom: calc(100% + var(--space-2));
+    min-width: 230px;
+    padding: var(--space-2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-m);
+    background: var(--abyss-950);
+    animation: app-acts-in var(--dur-fast) var(--ease-out) both;
+  }
+  .app-acts__list { margin: 0; padding: 0; list-style: none; }
+  .app-acts__link {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    min-height: 48px;
+    padding: 0 var(--space-3);
+    border-radius: var(--radius-s);
+    color: var(--ink-100);
+    text-decoration: none;
+  }
+  .app-acts__link:hover { background: var(--surface); }
+  .app-acts__link[aria-current="page"] { color: var(--gold-200); }
+  .app-acts__link:focus-visible { outline: 2px solid var(--gold-400); outline-offset: -2px; }
+  .app-acts__link .ui-icon { color: var(--gold-400); }
+}
+
+@keyframes app-acts-in {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app-tabbar__thread { transition: none; }
+  @keyframes app-acts-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+}
