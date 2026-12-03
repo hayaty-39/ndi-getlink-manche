@@ -5,6 +5,7 @@ import { Badge, ButtonLink, Icon, SectionTitle, StateScreen } from "../../shared
 import { ensureMuseumMessages } from "./museum.messages";
 import { Relic } from "./Relic";
 import { ROOM_ACCENT } from "./roomAccent";
+import { lightLevel, seenIn } from "./roomLight";
 import "./MuseumRooms.css";
 
 export interface MuseumRoomsProps {
@@ -20,27 +21,38 @@ type T = (key: string, vars?: Record<string, string | number>) => string;
 const accentStyle = (room: MuseumRoom) =>
   ({ "--room-accent": ROOM_ACCENT[room.id] }) as CSSProperties;
 
-/** Fiches déjà vues (ProgressData.completedExhibitions), lues et écrites via StorageService. */
-function useSeen(services: AppServices, objectId: string | undefined): Set<string> {
+/**
+ * Fiches déjà vues (ProgressData.completedExhibitions), lues et écrites via StorageService.
+ * `reveal` : la fiche ouverte est-elle vue pour la première fois ? (null tant qu'on ne le sait pas.)
+ * Décidé à la PREMIÈRE lecture du stockage, pour qu'un second rendu ne l'annule pas.
+ */
+function useSeen(services: AppServices, objectId: string | undefined): { seen: Set<string>; reveal: boolean | null } {
   const { storage } = services;
   const [seen, setSeen] = useState<Set<string>>(() => new Set());
+  const [loaded, setLoaded] = useState(false);
+  const firstVisit = useRef(new Map<string, boolean>());
 
   useEffect(() => {
     let cancelled = false;
     void storage.getProgress().then(async (progress) => {
       let list = progress.completedExhibitions;
+      if (objectId && !firstVisit.current.has(objectId)) firstVisit.current.set(objectId, !list.includes(objectId));
       if (objectId && !list.includes(objectId)) {
         list = (await storage.updateProgress({ completedExhibitions: [...list, objectId] }))
           .completedExhibitions;
       }
-      if (!cancelled) setSeen(new Set(list));
+      if (!cancelled) {
+        setSeen(new Set(list));
+        setLoaded(true);
+      }
     });
     return () => {
       cancelled = true;
     };
   }, [storage, objectId]);
 
-  return seen;
+  const reveal = objectId && loaded ? (firstVisit.current.get(objectId) ?? false) : null;
+  return { seen, reveal };
 }
 
 /** Met le focus sur le titre à chaque changement d'écran (clavier, lecteurs d'écran). */
@@ -68,7 +80,7 @@ export function MuseumRooms({ services, roomId, objectId }: MuseumRoomsProps) {
   const lang = language.getLang();
   const t: T = (key, vars) => language.t(key, vars);
 
-  const seen = useSeen(services, roomId ? objectId : undefined);
+  const { seen, reveal } = useSeen(services, roomId ? objectId : undefined);
   const headingRef = useFocusOnChange(`${roomId ?? ""}/${objectId ?? ""}`);
 
   if (!roomId) return <RoomsIndex lang={lang} t={t} seen={seen} headingRef={headingRef} />;
@@ -97,7 +109,9 @@ export function MuseumRooms({ services, roomId, objectId }: MuseumRoomsProps) {
         />
       );
     }
-    return <ObjectRecord room={room} object={object} lang={lang} t={t} headingRef={headingRef} />;
+    return (
+      <ObjectRecord room={room} object={object} lang={lang} t={t} headingRef={headingRef} key={object.id} reveal={reveal} />
+    );
   }
 
   return <RoomView room={room} objects={objects} lang={lang} t={t} seen={seen} headingRef={headingRef} />;
@@ -125,10 +139,15 @@ function RoomsIndex({ lang, t, seen, headingRef }: ScreenProps & { seen: Set<str
       <ol className="ms-doors">
         {museumRooms.map((room, i) => {
           const objects = objectsByRoom(room.id);
-          const seenCount = objects.filter((o) => seen.has(o.id)).length;
+          const seenCount = seenIn(
+            objects.map((o) => o.id),
+            seen,
+          );
+          const level = lightLevel(seenCount, objects.length);
           return (
-            <li key={room.id} className="ms-door" style={accentStyle(room)}>
+            <li key={room.id} className="ms-door" style={accentStyle(room)} data-light={level}>
               <a className="ms-door__link" href={`#/room/${room.id}`}>
+                <span className="ms-door__glow" aria-hidden="true" />
                 <span className="ms-door__index" aria-hidden="true">
                   0{i + 1}
                 </span>
@@ -141,6 +160,12 @@ function RoomsIndex({ lang, t, seen, headingRef }: ScreenProps & { seen: Set<str
                       <span aria-hidden="true"> · </span>
                       {t("museum.rooms.seen", { seen: seenCount, total: objects.length })}
                     </>
+                  )}
+                  {level === 3 && (
+                    <span className="ms-door__lit">
+                      <Icon name="check" size={14} />
+                      {t("museum.light.lit")}
+                    </span>
                   )}
                 </span>
               </a>
@@ -160,8 +185,14 @@ function RoomView({
   seen,
   headingRef,
 }: ScreenProps & { room: MuseumRoom; objects: MuseumObject[]; seen: Set<string> }) {
+  const seenCount = seenIn(
+    objects.map((o) => o.id),
+    seen,
+  );
+  const level = lightLevel(seenCount, objects.length);
   return (
-    <div className="ms-gallery" style={accentStyle(room)}>
+    <div className="ms-gallery ms-gallery--room" style={accentStyle(room)} data-light={level}>
+      <span className="ms-gallery__light" aria-hidden="true" />
       <a className="ms-back" href="#/rooms">
         <BackIcon />
         {t("museum.room.back")}
@@ -170,10 +201,23 @@ function RoomView({
         {room.title[lang]}
       </h1>
       <p className="ms-gallery__lead">{room.intro[lang]}</p>
+      <p className="ms-light" data-light={level}>
+        <span className="ms-light__bulbs" aria-hidden="true">
+          {objects.map((o) => (
+            <span key={o.id} className="ms-light__bulb" data-on={seen.has(o.id) ? "true" : "false"} />
+          ))}
+        </span>
+        {t(`museum.light.level${level}`, { seen: seenCount, total: objects.length })}
+      </p>
 
       <ol className="ms-corridor" aria-label={t("museum.room.label", { room: room.title[lang] })}>
         {objects.map((object) => (
-          <li key={object.id} className="ms-plinth" data-projection={object.isProjection ? "true" : "false"}>
+          <li
+            key={object.id}
+            className="ms-plinth"
+            data-projection={object.isProjection ? "true" : "false"}
+            data-seen={seen.has(object.id) ? "true" : "false"}
+          >
             <a className="ms-plinth__link" href={`#/room/${room.id}/${object.id}`}>
               <Relic src={object.imageSrc} label="" projection={object.isProjection} />
               <span className="ms-plinth__year">{object.year}</span>
@@ -202,12 +246,16 @@ function ObjectRecord({
   lang,
   t,
   headingRef,
-}: ScreenProps & { room: MuseumRoom; object: MuseumObject }) {
+  reveal,
+}: ScreenProps & { room: MuseumRoom; object: MuseumObject; reveal: boolean | null }) {
+  // HA-13 : première visite = la relique se révèle (rideau de lumière de bas en haut), une seule fois.
+  const state = reveal === null ? "pending" : reveal ? "reveal" : "shown";
   return (
     <article
       className="ms-record"
       style={accentStyle(room)}
       data-projection={object.isProjection ? "true" : "false"}
+      data-reveal={state}
     >
       <a className="ms-back" href={`#/room/${room.id}`}>
         <BackIcon />
@@ -220,11 +268,22 @@ function ObjectRecord({
         </span>
         <div className="ms-record__plinth">
           <div className="ms-record__halo" aria-hidden="true" />
-          <Relic src={object.imageSrc} label={object.title[lang]} projection={object.isProjection} size="l" />
+          <span className="ms-reveal">
+            <span className="ms-reveal__inner">
+              <Relic src={object.imageSrc} label={object.title[lang]} projection={object.isProjection} size="l" />
+            </span>
+            <span className="ms-reveal__edge" aria-hidden="true" />
+          </span>
         </div>
       </div>
 
       <div className="ms-record__text">
+        {state === "reveal" && (
+          <p className="ms-record__revealed" role="status">
+            <span className="ms-seen__dot" aria-hidden="true" />
+            {t("museum.light.revealed")}
+          </p>
+        )}
         <p className="ms-record__year">
           {object.year}
           {object.isProjection && <Badge variant="projection">{t("museum.object.projection")}</Badge>}
