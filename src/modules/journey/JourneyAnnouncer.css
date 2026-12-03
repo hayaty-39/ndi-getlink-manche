@@ -123,3 +123,20 @@
     to { opacity: 0; }
   }
 }
+
+/* FAMILY_BREAK : lien vers les jeux (#/play). Contour doré, pas plein : la carte « Pause en famille » garde le bouton doré. */
+.jr-ann__action {
+  flex: none;
+  min-height: 44px;
+  padding: 0 var(--space-3);
+  border: 1px solid var(--gold-400);
+  border-radius: var(--radius-s);
+  background: transparent;
+  color: var(--gold-200);
+  font: inherit;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.jr-ann__action:hover { background: var(--surface); }
+.jr-ann__action:focus-visible { outline: 2px solid var(--gold-400); outline-offset: 2px; }

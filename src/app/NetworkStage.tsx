@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { AppServices, ConnectionState } from "../shared/contracts";
 import { useConnection, useSyncStatus } from "./hooks";
-import { LightTunnel } from "./LightTunnel";
+import { LightTunnel } from "../shared/components";
 import "./NetworkStage.css";
 
 /** Les premières secondes, la sonde réseau s'installe : pas de spectacle pour l'état initial. */

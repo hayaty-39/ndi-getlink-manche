@@ -170,7 +170,7 @@ Répartition selon ce que chacune préfère :
 - **Meymate = les jeux** (et le hors ligne) : deux nouveaux jeux pour les familles, les sons, la simulation de réseau pour la démo.
 - **Hayaty = le musée et l'application** : contrats, frise « machine à remonter le temps », musée qui s'éclaire, mode jury, intégration et relecture.
 
-Signature visuelle (DESIGN §11) : le **tunnel de lumière** (`src/app/LightTunnel.tsx`) et le **Portail**. Déjà en place (HA-10, fusionné) : page d'entrée « le Wi-Fi devient tunnel », saut de lumière entre les pages, spectacle de coupure réseau, barre de traversée, 4 portes (ordinateur) + barre du bas de Khadije (téléphone), pages `#/play` (Jeux) et `#/passport` (Carnet).
+Signature visuelle (DESIGN §11) : le **tunnel de lumière** (`src/shared/components/LightTunnel.tsx`) et le **Portail**. Déjà en place (HA-10, fusionné) : page d'entrée « le Wi-Fi devient tunnel », saut de lumière entre les pages, spectacle de coupure réseau, barre de traversée, 4 portes (ordinateur) + barre du bas de Khadije (téléphone), pages `#/play` (Jeux) et `#/passport` (Carnet).
 
 ### 7.1 Ordre et dépendances
 
@@ -196,7 +196,7 @@ Seule attente : **HA-11** pour ME-6, ME-7 et ME-9 (nouveaux types). En attendant
 Prompt :
 ```
 Je suis Khadije, responsable du design (accès à tous les fichiers, CLAUDE.md §3). Lis CLAUDE.md, docs/CHALLENGE.md, docs/PRD.md §12, docs/TASKS.md §7 et docs/DESIGN.md en entier (surtout §11, « tunnel de lumière »).
-Commence KH-7 (les 5 événements deviennent des scènes), puis KH-6. Réutilise src/app/LightTunnel.tsx et les variables de tokens.css. Quand je modifie le fichier d'un autre membre, je garde son fonctionnement (contrats, StorageService, hors ligne, textes via language.t()) et je le dis dans ma PR. Uniquement transform et opacity, une seule animation continue par écran, prefers-reduced-motion respecté.
+Commence KH-7 (les 5 événements deviennent des scènes), puis KH-6. Réutilise src/shared/components/LightTunnel.tsx et les variables de tokens.css. Quand je modifie le fichier d'un autre membre, je garde son fonctionnement (contrats, StorageService, hors ligne, textes via language.t()) et je le dis dans ma PR. Uniquement transform et opacity, une seule animation continue par écran, prefers-reduced-motion respecté.
 Pour chaque écran, écris d'abord le brief en 3 phrases (DESIGN §10) et attends mon accord. Termine par le rapport de CLAUDE.md §11.
 ```
 

@@ -125,7 +125,7 @@ Lis docs/DESIGN.md en entier. Agis comme un ingénieur en design. Avant de coder
 
 ## 11. Version 2 « Tunnel de lumière » (03/12/2026, Hayaty)
 
-Inspiration : la photo d'un tunnel filmé en pose longue (arches de lumière cyan, traînées dorées). Le tunnel de lumière (`src/app/LightTunnel.tsx`) devient la signature de l'application, à côté du Portail. Critères du défi visés : originalité, clarté des messages, rapidité de compréhension.
+Inspiration : la photo d'un tunnel filmé en pose longue (arches de lumière cyan, traînées dorées). Le tunnel de lumière (`src/shared/components/LightTunnel.tsx`) devient la signature de l'application, à côté du Portail. Critères du défi visés : originalité, clarté des messages, rapidité de compréhension.
 
 | # | Écran | Concept | Point focal | Moment « wow » |
 |---|---|---|---|---|

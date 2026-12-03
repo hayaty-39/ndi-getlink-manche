@@ -25,9 +25,6 @@ function phaseOf(state: JourneyState): Phase {
   return "running";
 }
 
-/** Durée d'affichage du tampon UK_CONTROL. */
-const STAMP_MS = 2_600;
-
 /**
  * Écran de la traversée.
  * KH-2 : départ, portail animé, progression, temps écoulé, étape, connexion.
@@ -69,21 +66,14 @@ export function JourneyExperience({ services, onExit, onOpenActivity }: JourneyE
 
   // Effets propres à l'écran, déclenchés par les événements (auto ou manuels).
   // L'annonce visible et lue par les lecteurs d'écran est faite par JourneyAnnouncer (toutes les pages).
-  const [stampKey, setStampKey] = useState<number | null>(null);
   const [breakOpen, setBreakOpen] = useState(false);
   useEffect(
     () =>
       journey.onEvent((event) => {
-        if (event.type === "UK_CONTROL") setStampKey(event.at);
         if (event.type === "FAMILY_BREAK") setBreakOpen(true);
       }),
     [journey],
   );
-  useEffect(() => {
-    if (stampKey === null) return;
-    const timer = setTimeout(() => setStampKey(null), STAMP_MS);
-    return () => clearTimeout(timer);
-  }, [stampKey]);
 
   const closeBreak = () => {
     setBreakOpen(false);
@@ -117,13 +107,6 @@ export function JourneyExperience({ services, onExit, onOpenActivity }: JourneyE
               <span key={i} className={`jr-trails__streak jr-trails__streak--${i + 1}`} />
             ))}
           </div>
-        </div>
-      )}
-
-      {stampKey !== null && (
-        <div key={stampKey} className="jr-stamp" aria-hidden="true">
-          <span className="jr-stamp__title">{t("journey.stamp.title")}</span>
-          <span className="jr-stamp__sub">{t("journey.stamp.sub")}</span>
         </div>
       )}
 

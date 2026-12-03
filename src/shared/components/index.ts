@@ -7,3 +7,4 @@ export { Icon, type IconName, type IconProps } from "./Icon";
 export { LangSwitch } from "./LangSwitch";
 export { PortalRings, type PortalRingsProps } from "./PortalRings";
 export { SectionTitle, type SectionTitleProps } from "./SectionTitle";
+export { LightTunnel, type LightTunnelProps } from "./LightTunnel";
