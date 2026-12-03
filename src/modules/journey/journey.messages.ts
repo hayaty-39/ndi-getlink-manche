@@ -51,6 +51,8 @@ export const journeyMessages = {
     "break.treasure": "Chasse au trésor",
     "break.quiz": "Quiz en famille",
     "break.later": "Plus tard",
+    "lang.switch": "EN",
+    "lang.label": "Passer en anglais",
   },
   en: {
     "eyebrow": "Mission under the Channel",
@@ -101,6 +103,8 @@ export const journeyMessages = {
     "break.treasure": "Treasure hunt",
     "break.quiz": "Family quiz",
     "break.later": "Later",
+    "lang.switch": "FR",
+    "lang.label": "Switch to French",
   },
 } satisfies { fr: Record<string, string>; en: Record<string, string> };
 

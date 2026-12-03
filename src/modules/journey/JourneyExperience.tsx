@@ -137,13 +137,25 @@ export function JourneyExperience({ services, onExit, onOpenActivity }: JourneyE
           <svg className="jr-btn__icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
             <path d="M15 5l-7 7 7 7" />
           </svg>
-          {t("journey.exit")}
+          {/* Sur petit écran, seule la flèche reste visible ; le texte reste le nom accessible. */}
+          <span className="jr-btn__label">{t("journey.exit")}</span>
         </button>
-        <ConnectionSignal
-          state={connection}
-          label={t("journey.net.label")}
-          text={t(`journey.net.${connection}`)}
-        />
+        <div className="jr__top-end">
+          <ConnectionSignal
+            state={connection}
+            label={t("journey.net.label")}
+            text={t(`journey.net.${connection}`)}
+          />
+          {/* L'en-tête de l'app est masqué pendant la traversée : la bascule FR/EN manuelle reste disponible ici. */}
+          <button
+            type="button"
+            className="jr-btn jr-btn--ghost jr-lang"
+            aria-label={t("journey.lang.label")}
+            onClick={() => void language.setLang(language.getLang() === "fr" ? "en" : "fr", "user")}
+          >
+            {t("journey.lang.switch")}
+          </button>
+        </div>
       </header>
 
       <div className="jr__stage">
