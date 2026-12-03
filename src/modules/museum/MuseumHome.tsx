@@ -1,8 +1,9 @@
 import type { CSSProperties } from "react";
 import type { AppServices } from "../../shared/contracts";
-import { museumRooms, TIMELINE_END, type RoomId } from "../../content/museum";
+import { museumRooms, TIMELINE_END } from "../../content/museum";
 import { JourneyLauncher } from "./JourneyLauncher";
 import { ensureMuseumMessages } from "./museum.messages";
+import { ROOM_ACCENT } from "./roomAccent";
 import "./MuseumHome.css";
 
 export interface MuseumHomeProps {
@@ -10,13 +11,6 @@ export interface MuseumHomeProps {
   /** Lancement de la traversée (l'intégration navigue vers #/journey). */
   onStartJourney(): void;
 }
-
-/** Accent de chaque salle (DESIGN §3). */
-const ROOM_ACCENT: Record<RoomId, string> = {
-  inventions: "var(--gold-400)",
-  discoveries: "var(--cyan-300)",
-  innovations: "var(--ice-200)",
-};
 
 /**
  * Accueil du musée (HA-2) : « l'entrée du musée au bord de l'abysse ».

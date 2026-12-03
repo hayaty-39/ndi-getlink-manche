@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import type { AppServices } from "../shared/contracts";
 import { JourneyRoute } from "../integration/JourneyRoute";
 import { MuseumHomeRoute } from "../integration/MuseumHomeRoute";
+import { MuseumRoomsRoute } from "../integration/MuseumRoomsRoute";
 import { routeToHash, useHashRoute, type Route } from "./router";
 import "./App.css";
 
@@ -52,7 +53,9 @@ export function App({ services }: { services: AppServices }) {
           <a
             key={r.name}
             href={routeToHash(r)}
-            aria-current={r.name === route.name ? "page" : undefined}
+            aria-current={
+              r.name === route.name || (r.name === "rooms" && route.name === "room") ? "page" : undefined
+            }
           >
             {t(`app.nav.${r.name}`)}
           </a>
@@ -61,9 +64,13 @@ export function App({ services }: { services: AppServices }) {
       <main className="app__main">
         {route.name === "home" ? (
           <MuseumHomeRoute services={services} />
+        ) : route.name === "rooms" ? (
+          <MuseumRoomsRoute services={services} />
+        ) : route.name === "room" ? (
+          <MuseumRoomsRoute services={services} roomId={route.id} objectId={route.objectId} />
         ) : (
           <>
-            {/* Écrans vides : remplacés par les modules à l'intégration (HA-3, HA-4, HA-7…). */}
+            {/* Écrans vides : remplacés par les modules à l'intégration (HA-4, HA-7…). */}
             <h1>{title}</h1>
             <p>{t("app.placeholder")}</p>
           </>

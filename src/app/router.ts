@@ -1,11 +1,11 @@
 import { useEffect, useState } from "react";
 import type { StorageService } from "../shared/contracts";
 
-/** Routes d'ARCHITECTURE §5. */
+/** Routes d'ARCHITECTURE §5. `objectId` : fiche ouverte dans la salle (#/room/:id/:objectId). */
 export type Route =
   | { name: "home" }
   | { name: "rooms" }
-  | { name: "room"; id: string }
+  | { name: "room"; id: string; objectId?: string }
   | { name: "timeline" }
   | { name: "journey" }
   | { name: "living" }
@@ -33,14 +33,14 @@ export function parseRoute(hash: string): Route {
   const path = hashToPath(hash);
   const known = STATIC[path];
   if (known) return known;
-  const room = /^\/room\/([\w-]+)$/.exec(path);
-  if (room?.[1]) return { name: "room", id: room[1] };
+  const room = /^\/room\/([\w-]+)(?:\/([\w-]+))?$/.exec(path);
+  if (room?.[1]) return room[2] ? { name: "room", id: room[1], objectId: room[2] } : { name: "room", id: room[1] };
   return { name: "home" };
 }
 
 export function routeToHash(route: Route): string {
   if (route.name === "home") return "#/";
-  if (route.name === "room") return `#/room/${route.id}`;
+  if (route.name === "room") return route.objectId ? `#/room/${route.id}/${route.objectId}` : `#/room/${route.id}`;
   return `#/${route.name}`;
 }
 
