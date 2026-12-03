@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
 import type { AppServices } from "../shared/contracts";
 import { useConnection, usePageHidden, useReducedMotion } from "./hooks";
-import { LightTunnel } from "./LightTunnel";
+import { LightTunnel } from "../shared/components";
 import "./PortalIntro.css";
 
 /** Temps d'appui pour « couper le réseau ». */

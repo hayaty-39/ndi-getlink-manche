@@ -1,0 +1,201 @@
+/* KH-7 — les 5 scènes de la traversée (préfixe jr-sc). Uniquement transform et opacity ; variables de tokens.css.
+   Durée : 1,6 s (SCENE_MS). Décor : ne bloque aucun clic. */
+
+.jr-sc {
+  position: fixed;
+  z-index: 11;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+/* ---------- Remous : l'eau monte par le bas, puis redescend ---------- */
+.jr-sc__water {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 42vh;
+}
+.jr-sc__wave {
+  position: absolute;
+  right: -10%;
+  bottom: 0;
+  left: -10%;
+  width: 120%;
+  height: 100%;
+  animation: jr-sc-tide 1.6s var(--ease-out) both;
+}
+.jr-sc__wave--back { fill: color-mix(in srgb, var(--blue-400) 60%, transparent); }
+.jr-sc__wave--front {
+  fill: color-mix(in srgb, var(--cyan-300) 50%, transparent);
+  animation-name: jr-sc-tide-front;
+}
+@keyframes jr-sc-tide {
+  0% { transform: translate3d(0, 100%, 0); }
+  40%, 60% { transform: translate3d(-4%, 18%, 0); }
+  100% { transform: translate3d(0, 100%, 0); }
+}
+@keyframes jr-sc-tide-front {
+  0% { transform: translate3d(0, 100%, 0); }
+  45%, 62% { transform: translate3d(4%, 34%, 0); }
+  100% { transform: translate3d(0, 100%, 0); }
+}
+
+/* ---------- Tunnel : plongée dans le tunnel de lumière ---------- */
+.jr-sc__tunnel {
+  position: absolute;
+  inset: 0;
+  background: var(--abyss-950);
+  animation: jr-sc-dive 1.6s var(--ease-out) both;
+}
+@keyframes jr-sc-dive {
+  0% { opacity: 0; transform: scale(1.15); }
+  18% { opacity: 1; transform: scale(1); }
+  75% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+/* ---------- Contrôle britannique et retour : centre de la scène ---------- */
+.jr-sc__center {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-6);
+  padding: var(--space-4);
+  text-align: center;
+}
+.jr-sc[data-event="UK_CONTROL"] .jr-sc__center {
+  background: color-mix(in srgb, var(--abyss-950) 88%, transparent);
+  animation: jr-sc-veil 1.6s var(--ease-out) both;
+}
+.jr-sc__center--high { justify-content: flex-start; padding-top: 22vh; }
+@keyframes jr-sc-veil {
+  0% { opacity: 0; }
+  12%, 80% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+/* Le tampon s'abat. */
+.jr-sc__stamp {
+  padding: var(--space-3) var(--space-6);
+  border: 1.5px solid var(--gold-200);
+  outline: 1.5px solid var(--gold-200);
+  outline-offset: 4px;
+  border-radius: var(--radius-s);
+  color: var(--gold-200);
+  font-family: "Unbounded", sans-serif;
+  font-weight: 600;
+  font-size: clamp(0.95rem, 4.6vw, 2rem);
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+  transform: rotate(-6deg);
+  animation: jr-sc-stamp 0.5s var(--ease-out) both;
+}
+@keyframes jr-sc-stamp {
+  0% { opacity: 0; transform: rotate(-6deg) scale(1.9); }
+  70% { opacity: 1; transform: rotate(-6deg) scale(0.94); }
+  100% { opacity: 1; transform: rotate(-6deg) scale(1); }
+}
+
+/* Tableau d'affichage de gare : chaque lettre est une palette qui bascule. */
+.jr-sc__board {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-2) var(--space-3);
+  margin: 0;
+  max-width: 34rem;
+  perspective: 600px;
+}
+.jr-sc__word { display: inline-flex; gap: 3px; white-space: nowrap; }
+.jr-sc__flap {
+  display: inline-grid;
+  place-items: center;
+  min-width: 1.05em;
+  padding: 0.18em 0.08em;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: var(--abyss-900);
+  color: var(--ink-100);
+  font-family: "Unbounded", sans-serif;
+  font-weight: 600;
+  font-size: clamp(0.85rem, 4.2vw, 1.5rem);
+  line-height: 1;
+  transform-origin: 50% 50%;
+}
+.jr-sc__flap[data-flip="true"] { animation: jr-sc-flap 0.32s var(--ease-out) both; }
+@keyframes jr-sc-flap {
+  0% { transform: rotateX(-90deg); opacity: 0.2; }
+  100% { transform: rotateX(0deg); opacity: 1; }
+}
+
+/* ---------- Retour côté français : lever de soleil ---------- */
+.jr-sc__sky {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse 80% 60% at 50% 100%, color-mix(in srgb, var(--gold-400) 40%, transparent), transparent 70%);
+  animation: jr-sc-veil 1.6s var(--ease-out) both;
+}
+.jr-sc__sun {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: min(60vmin, 360px);
+  aspect-ratio: 1;
+  margin-left: calc(min(60vmin, 360px) / -2);
+  border-radius: 50%;
+  background: var(--gold-200);
+  box-shadow: 0 0 60px color-mix(in srgb, var(--gold-400) 60%, transparent);
+  animation: jr-sc-sunrise 1.6s var(--ease-out) both;
+}
+@keyframes jr-sc-sunrise {
+  0% { opacity: 0; transform: translateY(100%); }
+  45%, 75% { opacity: 1; transform: translateY(55%); }
+  100% { opacity: 0; transform: translateY(55%); }
+}
+.jr-sc[data-event="FRANCE_RETURN"] .jr-sc__center { animation: jr-sc-veil 1.6s var(--ease-out) both; }
+
+/* ---------- Pause en famille : la lanterne s'allume ---------- */
+.jr-sc__lantern {
+  display: grid;
+  place-items: center;
+  width: 160px;
+  height: 160px;
+  border-radius: 50%;
+  background: radial-gradient(circle, color-mix(in srgb, var(--gold-400) 45%, transparent), transparent 70%);
+  animation: jr-sc-lantern 1.6s var(--ease-out) both;
+}
+.jr-sc__lantern-icon {
+  width: 72px;
+  height: 72px;
+  fill: none;
+  stroke: var(--gold-200);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+@keyframes jr-sc-lantern {
+  0% { opacity: 0; transform: scale(0.6); }
+  30%, 75% { opacity: 1; transform: scale(1); }
+  100% { opacity: 0; transform: scale(1.1); }
+}
+
+/* ---------- Mouvement réduit : un fondu simple, rien ne bouge ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .jr-sc { animation: jr-sc-fade 1.6s linear both; }
+  .jr-sc *,
+  .jr-sc *::before,
+  .jr-sc *::after { animation: none !important; }
+  .jr-sc__wave--back { transform: translateY(18%); }
+  .jr-sc__wave--front { transform: translateY(34%); }
+  .jr-sc__sun { transform: translateY(55%); }
+  @keyframes jr-sc-fade {
+    0% { opacity: 0; }
+    20%, 75% { opacity: 1; }
+    100% { opacity: 0; }
+  }
+}

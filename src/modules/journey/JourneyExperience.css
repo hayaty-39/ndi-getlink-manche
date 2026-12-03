@@ -422,43 +422,6 @@
   100% { transform: translateY(-420%); opacity: 0; }
 }
 
-/* ---------- UK_CONTROL : tampon qui s'abat ---------- */
-.jr-stamp {
-  position: absolute;
-  z-index: 3;
-  top: 22%;
-  left: 50%;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--space-1);
-  padding: var(--space-3) var(--space-6);
-  border: 1.5px solid var(--gold-200);
-  outline: 1.5px solid var(--gold-200);
-  outline-offset: 4px;
-  border-radius: var(--radius-s);
-  background: color-mix(in srgb, var(--bg-deep) 82%, transparent);
-  color: var(--gold-200);
-  transform: translateX(-50%) rotate(-8deg);
-  animation: jr-stamp 2.6s var(--ease-out) both;
-  pointer-events: none;
-}
-.jr-stamp__title {
-  font-family: "Unbounded", sans-serif;
-  font-weight: 600;
-  font-size: clamp(1.1rem, 5.5vw, 1.75rem);
-  letter-spacing: 0.06em;
-  white-space: nowrap;
-}
-.jr-stamp__sub { font-size: 0.875rem; letter-spacing: 0.08em; text-transform: uppercase; }
-@keyframes jr-stamp {
-  0% { opacity: 0; transform: translateX(-50%) rotate(-8deg) scale(1.8); }
-  12% { opacity: 1; transform: translateX(-50%) rotate(-8deg) scale(0.95); }
-  18% { transform: translateX(-50%) rotate(-8deg) scale(1); }
-  85% { opacity: 1; }
-  100% { opacity: 0; transform: translateX(-50%) rotate(-8deg) scale(1); }
-}
-
 /* ---------- FAMILY_BREAK : carte chaude « lanterne » ---------- */
 .jr-break {
   display: flex;
@@ -555,7 +518,6 @@
   :root[data-journey-fx="rough-sea"] .jr-portal__halo { animation: none; }
   .jr-trails { display: none; }
   /* Tampon : affiché sans chute (il disparaît quand l'écran le retire). */
-  .jr-stamp { animation: none; }
 }
 
 /* =====================================================================
