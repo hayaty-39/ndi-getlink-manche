@@ -1,0 +1,336 @@
+/* Module journey — écran de la traversée (KH-2).
+   Uniquement les variables de src/shared/styles/tokens.css. Préfixe jr- pour ne rien écraser ailleurs. */
+
+.jr {
+  --jr-gold-soft: color-mix(in srgb, var(--gold-400) 35%, transparent);
+  --jr-gold-faint: color-mix(in srgb, var(--gold-400) 14%, transparent);
+  position: relative;
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  padding: var(--space-4);
+  background: var(--bg);
+  color: var(--ink-100);
+  overflow: hidden;
+  transition: background-color var(--dur-slow) var(--ease-out);
+}
+
+.jr-visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ---------- Barre du haut ---------- */
+.jr__top {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+/* ---------- Boutons (en attendant les composants partagés de Hayaty) ---------- */
+.jr-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: 44px;
+  padding: var(--space-2) var(--space-6);
+  border-radius: var(--radius-s);
+  border: 1px solid transparent;
+  font-weight: 600;
+  font-size: 1rem;
+  cursor: pointer;
+  transition: transform var(--dur-fast) var(--ease-out), opacity var(--dur-fast) var(--ease-out);
+}
+.jr-btn:active { transform: scale(0.97); }
+.jr-btn:focus-visible { outline: 2px solid var(--gold-400); outline-offset: 3px; }
+.jr-btn--primary {
+  background: var(--accent);
+  color: var(--abyss-950);
+}
+.jr-btn--ghost {
+  background: transparent;
+  border-color: var(--border);
+  color: var(--ink-100);
+}
+.jr__top .jr-btn--ghost {
+  flex: none;
+  white-space: nowrap;
+  padding-inline: var(--space-2);
+  border-color: transparent;
+}
+.jr-btn__icon {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* ---------- Balise de connexion ---------- */
+.jr-signal {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-1) var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  min-width: 0;
+  font-size: 0.875rem;
+  line-height: 1.3;
+  color: var(--ink-100);
+}
+.jr-signal__dot {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--jr-signal-color);
+  box-shadow: 0 0 0 0 var(--jr-signal-color);
+  animation: jr-pulse 1.6s var(--ease-out) 3;
+}
+.jr-signal[data-state="online"] { --jr-signal-color: var(--signal-online); }
+.jr-signal[data-state="offline"] { --jr-signal-color: var(--signal-offline); }
+.jr-signal[data-state="degraded"] { --jr-signal-color: var(--signal-degraded); }
+
+@keyframes jr-pulse {
+  0% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.6); opacity: 0.4; }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+/* ---------- Scène : portail + panneau ---------- */
+.jr__stage {
+  position: relative;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+
+.jr__portal-zone {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 32vh;
+}
+
+/* Temps écoulé en filigrane, très grand, derrière le portail. */
+.jr__watermark {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-family: "Unbounded", sans-serif;
+  font-weight: 600;
+  font-size: clamp(4.5rem, 26vw, 16rem);
+  letter-spacing: -0.04em;
+  color: var(--ink-100);
+  opacity: 0.06;
+  user-select: none;
+  pointer-events: none;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Le Portail ---------- */
+/* Les anneaux sont inclinés (rotateX) : la boîte est donc plus basse que large. */
+.jr-portal {
+  position: relative;
+  width: min(86vw, 420px);
+  aspect-ratio: 1 / 0.62;
+  perspective: 900px;
+}
+.jr-portal__svg {
+  position: absolute;
+  left: 0;
+  top: 50%;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+  overflow: visible;
+  transform: translateY(-50%) rotateX(58deg);
+  transform-origin: 50% 50%;
+}
+/* Halo : le seul flou de l'écran (point focal). */
+.jr-portal__halo {
+  position: absolute;
+  inset: 22% 32%;
+  border-radius: 50%;
+  background: var(--jr-gold-faint);
+  filter: blur(28px);
+  transition: transform var(--dur-slow) var(--ease-out), opacity var(--dur-slow) var(--ease-out);
+}
+.jr-portal__spread {
+  transform-origin: 200px 200px;
+  transition: transform var(--dur-slow) var(--ease-out), opacity var(--dur-slow) var(--ease-out);
+}
+.jr-portal__ring {
+  fill: none;
+  stroke: var(--gold-400);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  transform-origin: 200px 200px;
+  animation: jr-spin linear infinite;
+}
+.jr-portal__ring--1 { animation-duration: 18s; }
+.jr-portal__ring--2 { animation-duration: 32s; animation-direction: reverse; stroke: var(--gold-200); }
+.jr-portal__ring--3 { animation-duration: 46s; }
+.jr-portal__ring--4 { animation-duration: 70s; animation-direction: reverse; opacity: 0.7; }
+.jr-portal__core { fill: var(--gold-200); }
+.jr-portal[data-paused="true"] .jr-portal__ring { animation-play-state: paused; }
+
+/* Fermé : anneaux resserrés. Ouvert : ils s'écartent. */
+.jr-portal[data-open="false"] .jr-portal__spread--1 { transform: scale(0.55); }
+.jr-portal[data-open="false"] .jr-portal__spread--2 { transform: scale(0.6); }
+.jr-portal[data-open="false"] .jr-portal__spread--3 { transform: scale(0.66); }
+.jr-portal[data-open="false"] .jr-portal__spread--4 { transform: scale(0.72); opacity: 0.5; }
+.jr-portal[data-open="true"] .jr-portal__spread--1 { transform: scale(0.8); }
+.jr-portal[data-open="true"] .jr-portal__spread--2 { transform: scale(1); }
+.jr-portal[data-open="true"] .jr-portal__spread--3 { transform: scale(1.12); }
+.jr-portal[data-open="true"] .jr-portal__spread--4 { transform: scale(1.22); }
+.jr-portal[data-open="true"] .jr-portal__halo { transform: scale(1.5); }
+
+@keyframes jr-spin {
+  to { transform: rotate(360deg); }
+}
+
+/* ---------- Panneau ---------- */
+.jr__panel {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-4);
+  max-width: 34rem;
+}
+/* Moment « wow » : à chaque changement de phase, le contenu « tombe » dans le portail. */
+.jr[data-phase="running"] .jr__panel,
+.jr[data-phase="completed"] .jr__panel {
+  animation: jr-fall var(--dur-slow) var(--ease-out) both;
+}
+@keyframes jr-fall {
+  from { opacity: 0; transform: scale(1.08) translateY(-12px); }
+  to { opacity: 1; transform: none; }
+}
+
+.jr__eyebrow {
+  margin: 0;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+.jr__title {
+  font-size: clamp(2.25rem, 9vw, 4rem);
+  line-height: 1.05;
+  color: var(--ink-100);
+}
+.jr__title:focus { outline: none; }
+.jr__title:focus-visible { outline: 2px solid var(--gold-400); outline-offset: 4px; }
+.jr__lead {
+  margin: 0;
+  font-size: 1.0625rem;
+  color: var(--ink-300);
+  max-width: 30rem;
+}
+.jr__offline {
+  margin: 0;
+  padding-left: var(--space-3);
+  border-left: 1px solid var(--border);
+  font-size: 0.9375rem;
+  color: var(--ink-300);
+}
+.jr__offline[data-state="ready"] { border-left-color: var(--gold-400); color: var(--ink-100); }
+
+.jr__clock {
+  margin: 0;
+  font-family: "Unbounded", sans-serif;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.jr__clock-now { font-size: 2rem; color: var(--gold-400); }
+.jr__clock-total { font-size: 1rem; color: var(--ink-300); }
+
+.jr__event { margin: 0; font-size: 0.9375rem; color: var(--ink-300); }
+
+.jr__actions { display: flex; flex-wrap: wrap; gap: var(--space-3); }
+
+/* ---------- Fil du temps (progression + 5 nœuds) ---------- */
+.jr-thread {
+  position: relative;
+  width: 100%;
+  height: 24px;
+  margin: var(--space-2) 0;
+}
+.jr-thread__line,
+.jr-thread__fill {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 1.5px;
+  margin-top: -0.75px;
+}
+.jr-thread__line { background: var(--border); }
+.jr-thread__fill {
+  background: var(--gold-400);
+  transform-origin: left center;
+  transition: transform var(--dur-base) linear;
+}
+.jr-thread__node {
+  position: absolute;
+  top: 50%;
+  width: 12px;
+  height: 12px;
+  margin: -6px 0 0 -6px;
+  border-radius: 50%;
+  border: 1.5px solid var(--border);
+  background: var(--bg);
+  transition: background-color var(--dur-base) var(--ease-out), border-color var(--dur-base) var(--ease-out),
+    transform var(--dur-base) var(--ease-out);
+}
+.jr-thread__node[data-passed="true"] {
+  background: var(--gold-400);
+  border-color: var(--gold-400);
+  transform: scale(1.15);
+}
+
+/* ---------- Ordinateur : composition asymétrique ---------- */
+@media (min-width: 900px) {
+  .jr { padding: var(--space-6) var(--space-12); }
+  .jr__stage {
+    flex-direction: row;
+    align-items: center;
+    gap: var(--space-8);
+  }
+  .jr__portal-zone { flex: 0 0 58%; min-height: 70vh; }
+  .jr-portal { width: min(46vw, 620px); }
+  .jr__panel { flex: 1; }
+}
+
+/* ---------- Mouvement réduit : pas de rotation, pas de chute, simple fondu ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .jr-portal__ring { animation: none; }
+  .jr-signal__dot { animation: none; }
+  .jr[data-phase="running"] .jr__panel,
+  .jr[data-phase="completed"] .jr__panel { animation-name: jr-fade; }
+}
+@keyframes jr-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
