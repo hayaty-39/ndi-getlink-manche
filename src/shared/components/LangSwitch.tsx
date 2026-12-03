@@ -30,7 +30,8 @@ export function LangSwitch({ language }: { language: LanguageService }) {
       onClick={() => void language.setLang(lang === "fr" ? "en" : "fr", "user")}
     >
       <Icon name="globe" />
-      {language.t("ui.lang.switch")}
+      {/* Sur très petit écran, seul le globe reste visible ; aria-label garde le nom complet. */}
+      <span className="ui-lang__text">{language.t("ui.lang.switch")}</span>
     </button>
   );
 }

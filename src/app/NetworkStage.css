@@ -1,0 +1,114 @@
+/* Spectacle de la coupure réseau (brief v2-3). Ne capte jamais les clics. */
+.nstage { pointer-events: none; }
+
+/* ---------- Grand moment : l'écran s'éteint, le portail s'allume ---------- */
+.nstage--blackout {
+  position: fixed;
+  inset: 0;
+  z-index: 95;
+  display: grid;
+  place-items: center;
+  background: var(--abyss-950);
+  animation: nstage-blackout 3400ms var(--ease-out) forwards;
+}
+@keyframes nstage-blackout {
+  0% { opacity: 0; }
+  12% { opacity: 0.96; }
+  80% { opacity: 0.96; }
+  100% { opacity: 0; }
+}
+.nstage__tunnel { opacity: 0; animation: nstage-light 3400ms var(--ease-out) forwards; }
+@keyframes nstage-light {
+  0%, 30% { opacity: 0; }
+  50%, 100% { opacity: 1; }
+}
+.nstage__text {
+  position: relative;
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-6);
+  text-align: center;
+}
+.nstage__line { margin: 0; opacity: 0; animation: nstage-line 600ms var(--ease-out) forwards; }
+.nstage__line--1 {
+  font-family: "Instrument Serif", serif;
+  font-size: clamp(2rem, 8vw, 3.5rem);
+  line-height: 1.05;
+  color: var(--ink-300);
+  animation-delay: 250ms;
+}
+.nstage__line--2 {
+  font-family: "Instrument Serif", serif;
+  font-style: italic;
+  font-size: clamp(2.25rem, 9vw, 4rem);
+  line-height: 1.05;
+  color: var(--gold-400);
+  text-shadow: 0 0 28px color-mix(in srgb, var(--gold-400) 50%, transparent);
+  animation-delay: 1000ms;
+}
+.nstage__line--3 { color: var(--ink-100); animation-delay: 1500ms; }
+@keyframes nstage-line {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: none; }
+}
+
+/* ---------- Bandeau : connexion faible, retour du réseau ---------- */
+.nstage--toast {
+  position: fixed;
+  z-index: 95;
+  left: 50%;
+  top: var(--space-4);
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  max-width: min(92vw, 34rem);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-m);
+  background: var(--abyss-900);
+  color: var(--ink-100);
+  font-size: 0.9375rem;
+  overflow: hidden;
+  transform: translateX(-50%);
+  animation: nstage-toast 5000ms var(--ease-out) forwards;
+}
+@keyframes nstage-toast {
+  0% { opacity: 0; transform: translate(-50%, -16px); }
+  8%, 88% { opacity: 1; transform: translate(-50%, 0); }
+  100% { opacity: 0; transform: translate(-50%, -8px); }
+}
+.nstage--return { border-color: var(--cyan-300); }
+.nstage__dot {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--signal-degraded);
+}
+.nstage--return .nstage__dot { background: var(--cyan-300); }
+.nstage__dot[data-done="true"] { background: var(--gold-400); }
+
+/* Vague de lumière au retour du réseau. */
+.nstage--return::after {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 40%;
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--cyan-300) 18%, transparent), transparent);
+  transform: translateX(-100%);
+  animation: nstage-wave 1100ms var(--ease-out) forwards;
+}
+@keyframes nstage-wave {
+  to { transform: translateX(400%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nstage--blackout,
+  .nstage__tunnel,
+  .nstage__line { animation-duration: 0.01ms; }
+  .nstage--blackout { animation: none; opacity: 0.96; }
+  .nstage__tunnel,
+  .nstage__line { animation: none; opacity: 1; }
+  .nstage--toast { animation: none; }
+  .nstage--return::after { display: none; }
+}

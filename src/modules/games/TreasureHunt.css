@@ -5,7 +5,7 @@
   position: relative;
   display: grid;
   gap: var(--space-6);
-  max-width: 760px;
+  max-width: 880px;
   margin: 0 auto;
   isolation: isolate;
 }
@@ -343,4 +343,11 @@
   .gm-hints__item,
   .gm-solved { animation: none; }
   .gm-hunt .gm-final__secret { animation: gm-fade var(--dur-fast) linear both; }
+}
+
+/* Design (Khadije) — mobile, « le jeu d'abord » : la barre du bas remplace le bouton retour,
+   la question, les réponses et le chrono tiennent sans défiler. */
+@media (max-width: 899px) {
+  .gm-hunt { gap: var(--space-4); }
+  .gm-hunt .gm-hunt__header { display: none; }
 }

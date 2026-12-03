@@ -33,7 +33,8 @@ export function FamilyBreakCard({
         <button type="button" className="jr-btn jr-btn--primary" onClick={() => onChoose("treasure")}>
           {t("journey.break.treasure")}
         </button>
-        <button type="button" className="jr-btn jr-btn--primary" onClick={() => onChoose("quiz")}>
+        {/* Un seul bouton doré par écran (DESIGN §8) : le quiz est en contour. */}
+        <button type="button" className="jr-btn jr-btn--ghost" onClick={() => onChoose("quiz")}>
           {t("journey.break.quiz")}
         </button>
         <button type="button" className="jr-btn jr-btn--ghost" onClick={onClose}>

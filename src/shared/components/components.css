@@ -206,6 +206,10 @@
 
 /* ---------- LangSwitch ---------- */
 .ui-lang { padding-inline: var(--space-4); }
+@media (max-width: 479px) {
+  .ui-lang { min-width: 44px; padding-inline: var(--space-3); }
+  .ui-lang__text { display: none; }
+}
 
 @media (prefers-reduced-motion: reduce) {
   .ui-portal__ring,

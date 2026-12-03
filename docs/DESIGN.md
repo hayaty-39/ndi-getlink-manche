@@ -122,3 +122,19 @@ Prompt type pour une tâche d'interface :
 ```
 Lis docs/DESIGN.md en entier. Agis comme un ingénieur en design. Avant de coder l'écran [NOM], écris le brief en 3 phrases (concept, point focal, moment wow) et attends mon accord. Puis implémente avec les variables de tokens.css, vérifie les interdits du §8, et termine par le rapport de CLAUDE.md §11.
 ```
+
+## 11. Version 2 « Tunnel de lumière » (03/12/2026, Hayaty)
+
+Inspiration : la photo d'un tunnel filmé en pose longue (arches de lumière cyan, traînées dorées). Le tunnel de lumière (`src/app/LightTunnel.tsx`) devient la signature de l'application, à côté du Portail. Critères du défi visés : originalité, clarté des messages, rapidité de compréhension.
+
+| # | Écran | Concept | Point focal | Moment « wow » |
+|---|---|---|---|---|
+| v2-1 | Page d'entrée (`PortalIntro`) | « Le Wi-Fi devient tunnel » : la coupure de réseau se transforme en voyage. | Un grand symbole Wi-Fi qui émet. | On maintient le bouton : les barres meurent une à une, l'écran grésille, « Plus de réseau. » ; puis les ondes se rallument en or, des piliers tombent jusqu'au sol et elles deviennent les arches du tunnel, dans lequel on plonge (l'année file jusqu'à 2046). |
+| v2-2 | Changement de page (`RouteWarp`) | Chaque clic est un petit saut dans le temps. | La page qui arrive, qui monte de la profondeur. | Des traînées de lumière traversent l'écran en 0,45 s. |
+| v2-3 | Coupure réseau (`NetworkStage`) | La coupure n'est pas une erreur, c'est le moment où le portail s'allume. | La phrase « Le portail s'allume. » | L'écran s'éteint puis le tunnel s'allume en or ; au retour, une vague cyan et l'état réel de la synchronisation. |
+| v2-4 | Barre de traversée (`CrossingBar`) | On sait toujours où on est pendant la traversée. | La navette sur la ligne Folkestone → Calais. | La ligne devient cyan sous la Manche. |
+| v2-5 | Navigation (`AppNav`) | 4 portes au lieu de 7 liens : Musée, Traversée, Jeux, Carnet. | La porte ouverte, éclairée en or. | Sur téléphone, la barre est en bas, sous le pouce. |
+| v2-6 | Jeux (`#/play`) | Deux portes en arche du tunnel, une par jeu. | La grande arche de la chasse au trésor. | La porte s'éclaire de l'intérieur au survol. |
+| v2-7 | Carnet (`#/passport`) | Un tampon par salle, énigme et quiz ; la synchronisation visible. | Le grand compteur de tampons. | Les tampons gagnés « s'abattent » un par un. |
+
+Auto-critique (§8, §9) : seules `transform` et `opacity` sont animées ; une animation continue par écran (le tunnel ; sur la page d'entrée, une seule animation continue à la fois (le Wi-Fi qui émet, puis le tunnel)) ; tout est figé avec `prefers-reduced-motion` ; aucune couleur en dur ; le texte de la page d'entrée a un voile sombre derrière lui pour garder le contraste au-dessus des traînées.
