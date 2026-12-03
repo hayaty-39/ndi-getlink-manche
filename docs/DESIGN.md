@@ -2,7 +2,7 @@
 
 > Lu par tous les Claude Code avant toute interface. **Le design est commun** (mêmes règles, mêmes variables) mais **chaque membre dessine les écrans de son module**. Hayaty garde le système (`src/shared/styles/`, `src/shared/components/`) et valide le rendu à chaque PR.
 
-> **Responsable du design : Khadije** (décision d'équipe du 03/12/2026, voir `CLAUDE.md` §3). Elle peut faire évoluer ce fichier, `src/shared/styles/`, `src/shared/components/` et le CSS de tous les modules.
+> **Responsable du design : Khadije** (décision d'équipe du 03/12/2026, voir `CLAUDE.md` §3). Elle a accès à tous les fichiers du dépôt pour faire évoluer le design.
 
 ## 1. Pourquoi ce fichier
 
