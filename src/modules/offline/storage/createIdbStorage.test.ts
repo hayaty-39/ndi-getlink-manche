@@ -116,6 +116,18 @@ describe("createIdbStorage", () => {
     expect(items.map((i) => i.kind)).toEqual(["score", "score", "score"]);
   });
 
+  it("garde les scores des jeux v2 (duel, torch) et les relit après coup", async () => {
+    const { sync } = recordingSync();
+    const backend = createMemoryBackend();
+    const storage = createIdbStorage({ sync, backend });
+    await storage.addScore(score({ id: "d", game: "duel", createdAt: 1 }));
+    await storage.addScore(score({ id: "t", game: "torch", createdAt: 2 }));
+
+    const reread = createIdbStorage({ sync, backend });
+    expect((await reread.getScores()).map((s) => s.game)).toEqual(["duel", "torch"]);
+    expect((await reread.getScores("duel")).map((s) => s.id)).toEqual(["d"]);
+  });
+
   it("rejette un score invalide sans rien écrire ni mettre en file", async () => {
     const { sync, items } = recordingSync();
     const storage = createIdbStorage({ sync, backend: createMemoryBackend() });
