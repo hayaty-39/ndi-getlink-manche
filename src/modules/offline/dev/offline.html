@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Aperçu offline (dev)</title>
+  </head>
+  <body>
+    <!-- Page de développement du module offline : /src/modules/offline/dev/offline.html.
+         Non incluse dans le build normal. OfflineService ne peut passer "ready" qu'avec un
+         Service Worker actif, donc seulement dans un build servi par `vite preview` (pas en dev). -->
+    <main id="root"></main>
+    <script type="module" src="./offline.ts"></script>
+  </body>
+</html>

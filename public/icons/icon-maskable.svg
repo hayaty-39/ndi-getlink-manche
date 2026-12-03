@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <!-- Variante "maskable" : fond plein bord à bord, portail réduit à 76 % pour rester
+       dans la zone sûre (cercle de rayon 40 %) quel que soit le masque du système. -->
+  <rect width="512" height="512" fill="#0B1B4D"/>
+  <g transform="translate(256 256) scale(.76) translate(-256 -246)">
+    <ellipse cx="256" cy="256" rx="196" ry="104" fill="#070F26"/>
+    <ellipse cx="256" cy="226" rx="122" ry="64" fill="#040916"/>
+    <g fill="none" stroke="#F2C14E">
+      <ellipse cx="256" cy="256" rx="196" ry="104" stroke-width="18"/>
+      <ellipse cx="256" cy="232" rx="146" ry="76" stroke-width="13" stroke-opacity=".82"/>
+      <ellipse cx="256" cy="212" rx="100" ry="52" stroke-width="10" stroke-opacity=".64"/>
+      <ellipse cx="256" cy="196" rx="58" ry="30" stroke="#FFE3A0" stroke-width="7" stroke-opacity=".55"/>
+    </g>
+    <ellipse cx="256" cy="188" rx="22" ry="12" fill="#FFE3A0"/>
+  </g>
+</svg>
