@@ -1,6 +1,9 @@
 // API publique du module offline (ARCHITECTURE §4).
-// ME-1 : StorageService · ME-2 : NetworkService · ME-3 : OfflineService.
-// createOfflineServices(language) arrive en ME-4 ; d'ici là, src/integration utilise les mocks.
+// Pour l'intégration (HA-5), seul createOfflineServices est nécessaire.
+export { createOfflineServices } from "./createOfflineServices";
+export { offlineMessages } from "./offline.messages";
+
+// Services individuels (tests, pages dev, ME-5).
 export { createIdbStorage, type IdbStorageOptions } from "./storage/createIdbStorage";
 export {
   createNetworkService,
@@ -8,3 +11,4 @@ export {
   type RealNetworkService,
 } from "./network/createNetworkService";
 export { createOfflineService, type OfflineServiceOptions } from "./offline/createOfflineService";
+export { createLocalSyncService, type LocalSyncService } from "./sync/createLocalSyncService";

@@ -25,6 +25,21 @@ export interface TimePortalDB extends DBSchema {
 
 export type TimePortalDatabase = IDBPDatabase<TimePortalDB>;
 
+/**
+ * Ouverture paresseuse et partagée : storage et file de sync utilisent la même connexion.
+ * Un échec d'ouverture (navigation privée, IndexedDB bloqué) est retenté au prochain appel.
+ */
+export function createDbOpener(name: string = DB_NAME): () => Promise<TimePortalDatabase> {
+  let pending: Promise<TimePortalDatabase> | null = null;
+  return () => {
+    pending ??= openTimePortalDB(name).catch((err: unknown) => {
+      pending = null;
+      throw err;
+    });
+    return pending;
+  };
+}
+
 export function openTimePortalDB(name: string = DB_NAME): Promise<TimePortalDatabase> {
   if (typeof indexedDB === "undefined") {
     return Promise.reject(new Error("IndexedDB unavailable in this environment"));
