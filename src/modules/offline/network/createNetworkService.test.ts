@@ -221,3 +221,85 @@ describe("createNetworkService", () => {
     expect(t.service.getState()).toBe("online");
   });
 });
+
+describe("createNetworkService : simulation de démo (ME-9)", () => {
+  it("simulate impose l'état à tous les abonnés, sans requête ; null rend l'état réel et re-sonde", async () => {
+    const t = setup({});
+    current = t.service;
+    await t.service.probe();
+    expect(t.service.getState()).toBe("online");
+    expect(t.service.isSimulated()).toBe(false);
+
+    t.service.simulate("offline");
+    expect(t.service.isSimulated()).toBe(true);
+    expect(t.service.getState()).toBe("offline");
+    expect(t.seen.at(-1)).toBe("offline");
+    const callsBefore = t.calls.length;
+    await expect(t.service.probe()).resolves.toBe("offline");
+    expect(t.calls).toHaveLength(callsBefore); // aucune requête pendant la simulation
+
+    t.service.simulate("degraded");
+    expect(t.seen.at(-1)).toBe("degraded");
+
+    t.service.simulate(null);
+    expect(t.service.isSimulated()).toBe(false);
+    expect(t.seen.at(-1)).toBe("online");
+    await vi.waitFor(() => expect(t.calls).toHaveLength(callsBefore + 1)); // vraie sonde au retour
+  });
+
+  it("pendant la simulation, l'état réel est suivi en silence et rendu au retour", async () => {
+    const t = setup({});
+    current = t.service;
+    await t.service.probe();
+    t.service.simulate("degraded");
+    const seenBefore = t.seen.length;
+
+    t.setOnline(false);
+    t.connectionEvents.dispatchEvent(new Event("offline"));
+    expect(t.service.getState()).toBe("degraded"); // toujours simulé
+    expect(t.seen).toHaveLength(seenBefore); // personne n'est prévenu du réel
+
+    t.service.simulate(null);
+    expect(t.service.getState()).toBe("offline");
+    expect(t.seen.at(-1)).toBe("offline");
+  });
+
+  it("simuler deux fois le même état ne prévient pas deux fois", () => {
+    const t = setup({});
+    current = t.service;
+    t.service.simulate("offline");
+    t.service.simulate("offline");
+    expect(t.seen.filter((s) => s === "offline")).toHaveLength(1);
+  });
+
+  it("dégradé (réel ou simulé) : sondes espacées", async () => {
+    vi.useFakeTimers();
+    let calls = 0;
+    const service = createNetworkService({
+      probeOnStart: false,
+      intervalMs: 1_000,
+      degradedIntervalMs: 5_000,
+      env: {
+        isOnline: () => true,
+        isHidden: () => false,
+        connectionEvents: null,
+        visibilityEvents: null,
+        now: () => 0,
+        fetch: async () => {
+          calls += 1;
+          return okBody();
+        },
+      },
+    });
+    current = service;
+    await vi.advanceTimersByTimeAsync(3_000);
+    expect(calls).toBe(3); // une sonde par seconde
+
+    service.simulate("degraded");
+    calls = 0;
+    await vi.advanceTimersByTimeAsync(4_900);
+    expect(calls).toBe(0); // sonde suivante seulement après 5 s
+    await vi.advanceTimersByTimeAsync(200);
+    expect(calls).toBe(1);
+  });
+});
