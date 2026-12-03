@@ -19,6 +19,10 @@ export const appMessages = {
     "screen.hunt": "Chasse au trésor",
     "screen.quiz": "Quiz famille",
     placeholder: "Écran en construction.",
+    "net.label": "État de la connexion",
+    "net.online": "En ligne",
+    "net.degraded": "Connexion faible : tout reste disponible",
+    "net.offline": "Hors ligne : tout reste disponible",
   },
   en: {
     title: "Time Portal 2046",
@@ -39,5 +43,9 @@ export const appMessages = {
     "screen.hunt": "Treasure hunt",
     "screen.quiz": "Family quiz",
     placeholder: "Screen under construction.",
+    "net.label": "Connection status",
+    "net.online": "Online",
+    "net.degraded": "Weak connection: everything stays available",
+    "net.offline": "Offline: everything stays available",
   },
 };

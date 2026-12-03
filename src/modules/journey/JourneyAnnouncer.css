@@ -1,0 +1,125 @@
+/* « L'annonce du train » (préfixe jr-ann) : bande sombre bordée d'or, en haut de toutes les pages. */
+
+.jr-ann-region {
+  position: fixed;
+  z-index: 10;
+  top: var(--space-3);
+  left: 50%;
+  width: min(calc(100% - 2 * var(--space-4)), 560px);
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+.jr-ann {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  overflow: hidden;
+  padding: var(--space-3) var(--space-2) var(--space-3) var(--space-3);
+  border: 1px solid color-mix(in srgb, var(--gold-400) 55%, transparent);
+  border-radius: var(--radius-m);
+  background: var(--abyss-950);
+  color: var(--ink-100);
+  pointer-events: auto;
+  animation: jr-ann-in var(--dur-base) var(--ease-out) both;
+}
+.jr-ann[data-leaving="true"] {
+  animation: jr-ann-out var(--dur-base) var(--ease-out) both;
+}
+
+.jr-ann__icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: 1px solid color-mix(in srgb, var(--gold-400) 40%, transparent);
+  border-radius: 50%;
+  color: var(--gold-400);
+}
+.jr-ann__icon svg,
+.jr-ann__close svg {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.jr-ann__body {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  line-height: 1.35;
+}
+.jr-ann__title {
+  font-family: "Instrument Serif", serif;
+  font-size: 1.25rem;
+  color: var(--gold-200);
+}
+.jr-ann__text {
+  font-size: 0.9375rem;
+  color: var(--ink-300);
+}
+
+.jr-ann__close {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-s);
+  background: transparent;
+  color: var(--ink-300);
+  cursor: pointer;
+}
+.jr-ann__close:hover { color: var(--ink-100); background: var(--surface); }
+.jr-ann__close:focus-visible { outline: 2px solid var(--gold-400); outline-offset: 2px; }
+
+/* La ligne dorée se vide : c'est le temps restant. Pause au survol ou au focus (WCAG 2.2.1). */
+.jr-ann__timer {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 2px;
+  background: var(--gold-400);
+  transform-origin: left center;
+  animation: jr-ann-timer 5s linear both;
+}
+.jr-ann:hover .jr-ann__timer,
+.jr-ann:focus-within .jr-ann__timer { animation-play-state: paused; }
+.jr-ann[data-leaving="true"] .jr-ann__timer { animation-play-state: paused; }
+
+@keyframes jr-ann-in {
+  from { opacity: 0; transform: translateY(-120%); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes jr-ann-out {
+  from { opacity: 1; transform: translateY(0); }
+  to { opacity: 0; transform: translateY(-120%); }
+}
+@keyframes jr-ann-timer {
+  from { transform: scaleX(1); }
+  to { transform: scaleX(0); }
+}
+
+/* Mouvement réduit : l'annonce apparaît et disparaît en fondu. La ligne (lente, linéaire) reste : c'est le minuteur. */
+@media (prefers-reduced-motion: reduce) {
+  @keyframes jr-ann-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+  @keyframes jr-ann-out {
+    from { opacity: 1; }
+    to { opacity: 0; }
+  }
+}

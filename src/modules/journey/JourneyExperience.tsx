@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import type { AppServices, JourneyEvent, JourneyState } from "../../shared/contracts";
+import type { AppServices, JourneyState } from "../../shared/contracts";
 import { ConnectionSignal } from "./ConnectionSignal";
 import { DemoPanel } from "./DemoPanel";
 import { FamilyBreakCard } from "./FamilyBreakCard";
@@ -68,13 +68,12 @@ export function JourneyExperience({ services, onExit, onOpenActivity }: JourneyE
   const phase = phaseOf(snapshot.state);
 
   // Effets propres à l'écran, déclenchés par les événements (auto ou manuels).
-  const [announced, setAnnounced] = useState<JourneyEvent | null>(null);
+  // L'annonce visible et lue par les lecteurs d'écran est faite par JourneyAnnouncer (toutes les pages).
   const [stampKey, setStampKey] = useState<number | null>(null);
   const [breakOpen, setBreakOpen] = useState(false);
   useEffect(
     () =>
       journey.onEvent((event) => {
-        setAnnounced(event);
         if (event.type === "UK_CONTROL") setStampKey(event.at);
         if (event.type === "FAMILY_BREAK") setBreakOpen(true);
       }),
@@ -127,10 +126,6 @@ export function JourneyExperience({ services, onExit, onOpenActivity }: JourneyE
           <span className="jr-stamp__sub">{t("journey.stamp.sub")}</span>
         </div>
       )}
-
-      <p className="jr-visually-hidden" role="status">
-        {announced ? t("journey.announce", { event: t(`journey.event.${announced.type}`) }) : ""}
-      </p>
 
       <header className="jr__top">
         <button type="button" className="jr-btn jr-btn--ghost" onClick={onExit}>
