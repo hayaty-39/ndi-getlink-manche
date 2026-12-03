@@ -28,7 +28,7 @@ npm run test
 
 | Membre | Dossiers |
 |---|---|
-| Khadije | `src/modules/journey/`, `src/modules/living/` + design (`docs/DESIGN.md`, `src/shared/styles/`, `src/shared/components/`, CSS des modules) |
+| Khadije | `src/modules/journey/`, `src/modules/living/` + design de toute l'application (accès à tous les fichiers) |
 | Meymate | `src/modules/offline/`, `api/`, `public/icons/`, `src/modules/games/` (repris d'Oumar) |
 | Hayaty | `src/modules/museum/`, `src/app/`, `src/shared/`, `src/integration/` |
 
