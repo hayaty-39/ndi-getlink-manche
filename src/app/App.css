@@ -25,6 +25,7 @@
 @media (max-width: 899px) {
   .app { padding-bottom: calc(68px + env(safe-area-inset-bottom, 0px)); }
   .app__nav { display: none; }
+  .app__main:not(.app__main--flush) { padding-top: var(--space-4); }
 
   /* En-tête sur une seule ligne. */
   .app__header { flex-wrap: nowrap; gap: var(--space-2); padding: var(--space-3) var(--space-4); }

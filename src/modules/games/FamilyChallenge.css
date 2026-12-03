@@ -6,7 +6,7 @@
   --gm-team-1: var(--cyan-300);
   display: grid;
   gap: var(--space-6);
-  max-width: 760px;
+  max-width: 880px;
   margin: 0 auto;
 }
 .gm-quiz [data-team="0"] { --gm-team: var(--gm-team-0); }
@@ -326,4 +326,11 @@
   .gm-scoreboard__team { transition: none; }
   .gm-results__lanterns .gm-lantern[data-lit="true"] { animation: gm-quiz-fade var(--dur-fast) linear both; }
   .gm-verdict { animation: none; }
+}
+
+/* Design (Khadije) — mobile, « le jeu d'abord » : la barre du bas remplace le bouton retour,
+   la question, les réponses et le chrono tiennent sans défiler. */
+@media (max-width: 899px) {
+  .gm-quiz { gap: var(--space-4); }
+  .gm-quiz .gm-quiz__header { display: none; }
 }
