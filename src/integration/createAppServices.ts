@@ -1,26 +1,36 @@
-import type { AppServices } from "../shared/contracts";
+import type { AppServices, StorageService } from "../shared/contracts";
 import { appMessages, createLanguageService } from "../shared/i18n";
 import { createJourneyController } from "../modules/journey";
-import {
-  createMockNetwork,
-  createMockOffline,
-  createMockStorage,
-  createMockSync,
-} from "../shared/mocks";
+import { createOfflineServices } from "../modules/offline";
 
 /**
- * Assemble les services de l'application.
- * Réels : LanguageService, JourneyController (Khadije, HA-6).
- * En MOCK : storage/network/sync/offline, remplacés par createOfflineServices (Meymate) en HA-5.
+ * Assemble les services de l'application (HA-5) — tous réels :
+ * - storage / network / sync / offline : module offline de Meymate (IndexedDB, sonde /api/health,
+ *   file de sync vers /api/sync, vérification SW + Cache Storage) ;
+ * - language : LanguageService (src/shared/i18n), langue sauvegardée via StorageService ;
+ * - journey : contrôleur de traversée de Khadije (HA-6).
+ * Les mocks de src/shared/mocks restent pour les tests et les pages dev des modules.
  */
 export function createAppServices(): AppServices {
-  const sync = createMockSync();
-  const storage = createMockStorage(sync);
-  const network = createMockNetwork();
-  const offline = createMockOffline();
-  const language = createLanguageService({ storage });
+  // createOfflineServices a besoin de `language`, et `language` a besoin de `storage` pour
+  // sauvegarder la langue : on lui donne un relais vers le vrai storage, créé juste après.
+  let storageRef: StorageService | null = null;
+  const requireStorage = (): StorageService => {
+    if (!storageRef) throw new Error("StorageService pas encore créé");
+    return storageRef;
+  };
+  const language = createLanguageService({
+    storage: {
+      getPreferences: () => requireStorage().getPreferences(),
+      setPreferences: (patch) => requireStorage().setPreferences(patch),
+    },
+  });
   language.registerMessages("app", appMessages);
-  void language.restore();
+
+  const { storage, network, sync, offline } = createOfflineServices(language);
+  storageRef = storage;
+  void language.restore(); // relit la langue sauvegardée dans IndexedDB
+
   const journey = createJourneyController({ language, network });
 
   return { storage, network, sync, offline, language, journey };
