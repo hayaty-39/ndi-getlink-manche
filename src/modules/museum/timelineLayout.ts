@@ -64,3 +64,27 @@ export function frontierPosition(
   if (a === undefined || b === undefined) return null;
   return (a + b) / 2;
 }
+
+/* ---------- Machine à remonter le temps (HA-12) ---------- */
+
+/** L'année de la liste la plus proche d'une position continue (cadran qu'on fait tourner). */
+export function nearestYear(years: readonly number[], pos: number): number | null {
+  return pickYear(years, pos);
+}
+
+/** Année voisine dans la liste : dir = -1 (avant) ou +1 (après) ; reste sur place aux bouts. */
+export function stepYear(years: readonly number[], current: number, dir: -1 | 1): number {
+  const i = years.indexOf(current);
+  if (i === -1) return pickYear(years, current) ?? current;
+  return years[Math.min(years.length - 1, Math.max(0, i + dir))] ?? current;
+}
+
+/** Position continue du cadran après un glissement de `dx` pixels, bornée à [start, end]. */
+export function dragPosition(origin: number, dx: number, pxPerYear: number, start: number, end: number): number {
+  return Math.min(end, Math.max(start, origin - dx / pxPerYear));
+}
+
+/** Chiffres d'une année pour le compteur (« 2015 » → [2, 0, 1, 5]). */
+export function digitsOf(year: number): number[] {
+  return String(Math.round(year)).padStart(4, "0").split("").map(Number);
+}

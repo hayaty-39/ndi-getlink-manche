@@ -1,20 +1,11 @@
-/* Module museum — frise 2006–2046 (HA-4). Uniquement les variables de src/shared/styles/tokens.css.
-   Mobile : fil vertical. Ordinateur : fil horizontal. Continu jusqu'en 2026, pointillé après. */
+/* Module museum — frise « machine à remonter le temps » (HA-12). Uniquement les variables de tokens.css.
+   Seules transform et opacity sont animées. Une seule animation continue : le scintillement de l'hologramme. */
 
 .ms-timeline {
-  --ms-node: 44px;
-  --ms-line: 1.5px;
   max-width: 1120px;
   margin: 0 auto;
-  overflow-x: clip; /* le filigrane géant ne doit pas faire déborder la page */
+  overflow-x: clip;
 }
-
-/* Mobile : détail de l'année d'abord, puis précédent/suivant, puis le fil. */
-.ms-timeline__body { display: flex; flex-direction: column; }
-.ms-year { order: 1; }
-.ms-step { order: 2; }
-.ms-thread-wrap { order: 3; }
-
 .ms-timeline .ms-timeline__eyebrow {
   margin: 0 0 var(--space-3);
   font-size: 0.8125rem;
@@ -23,11 +14,9 @@
   text-transform: uppercase;
   color: var(--accent);
 }
-.ms-timeline .ms-timeline__title {
-  font-family: "Unbounded", sans-serif;
-  font-weight: 600;
-  font-size: clamp(2rem, 8vw, 3.5rem);
-  line-height: 1.05;
+.tm__title {
+  font-size: clamp(2.25rem, 9vw, 4rem);
+  line-height: 1.02;
   color: var(--ink-100);
 }
 .ms-timeline .ms-timeline__lead {
@@ -38,12 +27,7 @@
 .ms-timeline .ms-timeline__empty { color: var(--ink-300); }
 
 /* ---------- Filtres ---------- */
-.ms-filters {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2);
-  margin-bottom: var(--space-8);
-}
+.ms-filters { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-bottom: var(--space-6); }
 .ms-filter {
   min-height: 44px;
   padding: 0 var(--space-4);
@@ -62,104 +46,225 @@
 }
 .ms-filter:focus-visible { outline: 2px solid var(--gold-400); outline-offset: 2px; }
 
-/* ---------- Le fil (mobile : vertical) ---------- */
-.ms-thread-wrap { margin-bottom: var(--space-4); }
-.ms-thread {
+/* ---------- Vitrine ---------- */
+.tm-stage {
+  --tm-glow: var(--room-accent);
   position: relative;
-  height: max(360px, calc(var(--ms-count) * 46px));
+  display: grid;
+  justify-items: center;
+  gap: var(--space-2);
+  padding: var(--space-6) var(--space-4) var(--space-4);
+  overflow: hidden;
+  isolation: isolate;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-l) var(--radius-l) var(--radius-m) var(--radius-m);
+  background: radial-gradient(ellipse at 50% 38%, color-mix(in srgb, var(--tm-glow) 16%, transparent), transparent 62%);
+  text-align: center;
 }
-/* Segment réel : continu, de la première année à la frontière. */
-.ms-thread__real,
-.ms-thread__future {
-  position: absolute;
-  left: calc(var(--ms-node) / 2 - var(--ms-line) / 2);
-  width: 0;
-}
-.ms-thread__real {
-  top: calc(var(--ms-node) / 2);
-  height: calc(var(--ms-frontier) * (100% - var(--ms-node)));
-  border-left: var(--ms-line) solid var(--gold-400);
-}
-/* Segment projection : pointillé, holographique. */
-.ms-thread__future {
-  top: calc(var(--ms-node) / 2 + var(--ms-frontier) * (100% - var(--ms-node)));
-  bottom: calc(var(--ms-node) / 2);
-  border-left: var(--ms-line) dashed var(--gold-200);
-  opacity: 0.7;
-}
-.ms-thread__frontier {
-  position: absolute;
-  top: calc(var(--ms-node) / 2 + var(--ms-frontier) * (100% - var(--ms-node)));
-  left: calc(var(--ms-node) + var(--space-16));
-  transform: translateY(-50%);
-  padding: 2px var(--space-2);
-  border: 1px dashed var(--gold-200);
-  border-radius: var(--radius-s);
-  font-size: 0.75rem;
-  font-weight: 600;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--ink-100);
-  background: var(--bg);
-  white-space: nowrap;
+.tm-stage[data-projection="true"] {
+  --tm-glow: var(--cyan-300);
+  border-style: dashed;
+  border-color: color-mix(in srgb, var(--cyan-300) 55%, transparent);
 }
 
-/* Nœuds */
-.ms-node {
-  position: absolute;
-  top: calc(var(--pos) * (100% - var(--ms-node)));
-  left: 0;
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-  min-width: var(--ms-node);
-  height: var(--ms-node);
-  padding: 0 var(--space-2) 0 0;
-  border: 0;
-  border-radius: var(--radius-s);
-  background: transparent;
-  color: var(--ink-300);
-  cursor: pointer;
-}
-.ms-node:focus-visible { outline: 2px solid var(--gold-400); outline-offset: 2px; }
-.ms-node__dot {
-  flex: none;
+.tm-vitrine {
+  position: relative;
   display: grid;
-  place-items: center;
-  width: var(--ms-node);
-  height: var(--ms-node);
+  justify-items: center;
+  width: min(42vw, 180px);
+  animation: tm-rise 600ms var(--ease-out);
 }
-.ms-node__dot::before {
-  content: "";
-  width: 10px;
-  height: 10px;
+@keyframes tm-rise {
+  from { opacity: 0; transform: translateY(24px) scale(0.92); }
+}
+.tm-stage[data-dragging="true"] .tm-vitrine { opacity: 0.35; transform: scale(0.94); transition: opacity var(--dur-fast), transform var(--dur-fast); }
+
+/* La relique : le dessin SVG local sert de masque, teinté par la couleur de sa salle. */
+.tm-relic {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  background: var(--room-accent);
+  -webkit-mask: var(--tm-src) center / contain no-repeat;
+  mask: var(--tm-src) center / contain no-repeat;
+  filter: drop-shadow(0 0 18px color-mix(in srgb, var(--room-accent) 55%, transparent));
+}
+/* Repère sans dessin : un anneau lumineux. */
+.tm-relic--mark {
+  width: 60%;
+  margin: 20%;
+  border: 2px solid var(--room-accent);
   border-radius: 50%;
-  background: var(--bg);
-  border: var(--ms-line) solid var(--gold-400);
-  transition: transform var(--dur-base) var(--ease-out), background-color var(--dur-base) var(--ease-out);
+  background: none;
+  -webkit-mask: none;
+  mask: none;
 }
-.ms-node[data-projection="true"] .ms-node__dot::before { border-style: dashed; border-color: var(--gold-200); }
-.ms-node__year {
+.tm-plinth {
+  width: 78%;
+  height: 14px;
+  margin-top: var(--space-2);
+  border: 1.5px solid var(--room-accent);
+  border-radius: 50%;
+  transform: scaleY(0.8);
+}
+
+/* Hologramme (après 2026) : la relique devient des lignes cyan qui scintillent, projetées par le socle. */
+.tm-stage[data-projection="true"] .tm-vitrine { animation: tm-materialize 700ms steps(6, end); }
+@keyframes tm-materialize {
+  0% { opacity: 0; transform: scaleY(0.05); }
+  30% { opacity: 0.8; transform: scaleY(1.06); }
+  45% { opacity: 0.2; }
+  60% { opacity: 1; transform: none; }
+  75% { opacity: 0.5; }
+  100% { opacity: 1; }
+}
+.tm-stage[data-projection="true"] .tm-relic {
+  background: repeating-linear-gradient(0deg, var(--cyan-300) 0 2px, transparent 2px 5px);
+  filter: drop-shadow(0 0 14px color-mix(in srgb, var(--cyan-300) 60%, transparent));
+  animation: tm-holo 2.8s steps(1, end) infinite;
+}
+.tm-stage[data-projection="true"] .tm-relic--mark { border-color: var(--cyan-300); border-style: dashed; background: none; }
+@keyframes tm-holo {
+  0%, 100% { opacity: 0.9; transform: none; }
+  47% { opacity: 0.9; }
+  48% { opacity: 0.45; transform: translateX(2px); }
+  50% { opacity: 0.9; transform: none; }
+  82% { opacity: 0.7; }
+}
+.tm-stage[data-projection="true"] .tm-plinth { border-color: var(--cyan-300); border-style: dashed; }
+/* Faisceau du projecteur sous l'hologramme. */
+.tm-stage[data-projection="true"] .tm-vitrine::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  left: 12%;
+  right: 12%;
+  top: 8%;
+  bottom: 6px;
+  background: linear-gradient(to top, color-mix(in srgb, var(--cyan-300) 22%, transparent), transparent);
+  clip-path: polygon(50% 100%, 0 0, 100% 0);
+}
+
+/* Franchir 2026 : un balayage de lumière traverse la vitrine. */
+.tm-sweep {
+  position: absolute;
+  z-index: 2;
+  inset: 0 auto 0 0;
+  width: 30%;
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--cyan-300) 35%, transparent), transparent);
+  pointer-events: none;
+  transform: translateX(-100%);
+  animation: tm-sweep 900ms var(--ease-out) forwards;
+}
+@keyframes tm-sweep {
+  to { transform: translateX(440%); }
+}
+
+/* ---------- Compteur à rouleaux ---------- */
+.tm-odo {
+  display: inline-flex;
   font-family: "Unbounded", sans-serif;
   font-weight: 600;
-  font-size: 0.875rem;
+  font-size: clamp(4rem, 20vw, 8.5rem);
+  line-height: 1;
+  letter-spacing: -0.04em;
+  color: var(--gold-400);
+  /* Halo posé sur tout le compteur (un text-shadow serait coupé par chaque rouleau). */
+  filter: drop-shadow(0 0 22px color-mix(in srgb, var(--gold-400) 45%, transparent));
 }
-.ms-node:hover { color: var(--ink-100); }
-/* Année choisie : le nœud s'allume (seul halo de l'écran). */
-.ms-node[aria-pressed="true"] { color: var(--gold-400); }
-.ms-node[aria-pressed="true"] .ms-node__dot::before {
-  transform: scale(1.6);
-  background: var(--gold-400);
-  box-shadow: 0 0 0 6px color-mix(in srgb, var(--gold-400) 22%, transparent);
+.tm-stage[data-projection="true"] .tm-odo {
+  color: var(--cyan-300);
+  filter: drop-shadow(0 0 22px color-mix(in srgb, var(--cyan-300) 50%, transparent));
+}
+.tm-odo__digit { display: inline-block; height: 1em; overflow: hidden; }
+.tm-odo__strip {
+  display: flex;
+  flex-direction: column;
+  transform: translateY(calc(var(--d) * -1em));
+  transition: transform 450ms var(--ease-out);
+}
+.tm-odo__strip > span { display: block; height: 1em; text-align: center; }
+.tm-stage[data-dragging="true"] .tm-odo__strip { transition-duration: 120ms; }
+/* Défilement rapide : traînée de lumière verticale. */
+.tm-odo[data-fast="true"] .tm-odo__strip { text-shadow: 0 -0.12em 0 color-mix(in srgb, currentColor 35%, transparent), 0 -0.24em 0 color-mix(in srgb, currentColor 15%, transparent); }
+
+/* ---------- Le repère ---------- */
+.tm-info { display: grid; justify-items: center; gap: var(--space-1); max-width: 40rem; animation: tm-rise 500ms var(--ease-out) 80ms backwards; }
+.tm-info__cat {
+  display: inline-flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--room-accent);
+}
+.tm-info__title { font-size: clamp(1.5rem, 6vw, 2.25rem); line-height: 1.1; color: var(--ink-100); }
+.tm-info__source { margin: 0; font-size: 0.8125rem; color: var(--ink-300); }
+.tm-info__others { margin: var(--space-2) 0 0; padding: 0; list-style: none; color: var(--ink-300); font-size: 0.9375rem; }
+.ms-milestone__link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: 44px;
+  color: var(--ink-100);
+  text-underline-offset: 4px;
+}
+.ms-milestone__link:focus-visible { outline: 2px solid var(--gold-400); outline-offset: 2px; }
+
+/* ---------- Cadran ---------- */
+.tm-dial {
+  position: relative;
+  justify-self: stretch;
+  margin: var(--space-2) calc(var(--space-4) * -1) var(--space-2);
+  border-radius: var(--radius-m);
+  cursor: grab;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.tm-dial[data-dragging="true"] { cursor: grabbing; }
+.tm-dial:focus-visible { outline: 2px solid var(--gold-400); outline-offset: 4px; }
+.tm-dial__svg { display: block; width: 100%; height: auto; overflow: visible; }
+.tm-dial__wheel {
+  transform-box: view-box;
+  transform-origin: 300px 700px;
+  transition: transform 550ms var(--ease-out);
+}
+.tm-dial[data-dragging="true"] .tm-dial__wheel { transition: none; }
+.tm-dial__rim { fill: color-mix(in srgb, var(--bg-deep) 70%, transparent); stroke: var(--border); stroke-width: 1.5; }
+.tm-tick line { stroke: var(--ink-300); stroke-width: 1.5; stroke-linecap: round; opacity: 0.5; }
+.tm-tick[data-has="true"] line { stroke: var(--gold-400); stroke-width: 2.5; opacity: 1; }
+.tm-tick[data-future="true"] line { stroke: var(--cyan-300); stroke-dasharray: 3 4; }
+.tm-tick text {
+  fill: var(--ink-300);
+  font-family: "Unbounded", sans-serif;
+  font-weight: 600;
+  font-size: 15px;
+  text-anchor: middle;
+}
+.tm-tick[data-future="true"] text { fill: var(--cyan-300); }
+.tm-tick[data-on="true"] text { fill: var(--ink-100); }
+.tm-tick__hit { fill: transparent; cursor: pointer; }
+.tm-frontier { stroke: var(--cyan-300); stroke-width: 1; stroke-dasharray: 2 5; }
+.tm-dial__needle { fill: var(--gold-400); }
+.tm-dial__hint {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  font-size: 0.8125rem;
+  letter-spacing: 0.06em;
+  color: var(--ink-300);
 }
 
 /* ---------- Précédent / suivant ---------- */
-.ms-step {
-  display: flex;
-  justify-content: space-between;
-  gap: var(--space-2);
-  margin-bottom: var(--space-6);
-}
+.ms-step { display: flex; justify-content: space-between; gap: var(--space-2); margin-bottom: var(--space-6); }
 .ms-step__btn {
   flex: 1 1 0;
   display: inline-flex;
@@ -179,139 +284,30 @@
 .ms-step__btn:disabled { color: var(--ink-300); opacity: 0.5; cursor: default; }
 .ms-step__btn:focus-visible { outline: 2px solid var(--gold-400); outline-offset: 2px; }
 
-/* ---------- Année choisie (point focal) ---------- */
-.ms-year {
-  position: relative;
-  min-height: 220px;
-  padding-top: var(--space-12);
-  margin-bottom: var(--space-4);
-  isolation: isolate;
-  scroll-margin-top: var(--space-4);
-}
-.ms-year__watermark {
-  position: absolute;
-  z-index: -1;
-  top: 0;
-  left: -0.04em;
-  font-family: "Unbounded", sans-serif;
-  font-weight: 600;
-  font-size: clamp(6rem, 30vw, 14rem);
-  line-height: 1;
-  letter-spacing: -0.04em;
-  color: var(--surface-strong);
-  user-select: none;
-  animation: ms-tl-in var(--dur-base) var(--ease-out) both;
-}
-.ms-year[data-projection="true"] .ms-year__watermark {
-  color: transparent;
-  -webkit-text-stroke: 1.5px var(--surface-strong);
-}
-.ms-year__list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: grid;
-  gap: var(--space-4);
-}
-.ms-milestone {
-  padding: var(--space-4) var(--space-4) var(--space-4) var(--space-6);
-  border-left: 2px solid var(--room-accent);
-  background: color-mix(in srgb, var(--bg) 80%, transparent);
-}
-.ms-milestone[data-projection="true"] { border-left-style: dashed; }
-.ms-milestone__cat {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-2);
-  font-size: 0.8125rem;
-  font-weight: 600;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--room-accent);
-}
-.ms-timeline .ms-milestone__title {
-  margin-top: var(--space-1);
-  font-size: clamp(1.5rem, 5vw, 2rem);
-  line-height: 1.15;
-  color: var(--ink-100);
-}
-.ms-timeline .ms-milestone__source {
-  margin: var(--space-2) 0 0;
-  font-size: 0.875rem;
-  color: var(--ink-300);
-}
-.ms-milestone__link {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-1);
-  min-height: 44px;
-  margin-top: var(--space-1);
-  color: var(--ink-100);
-  text-underline-offset: 4px;
-}
-.ms-milestone__link:focus-visible { outline: 2px solid var(--gold-400); outline-offset: 2px; }
-
-@keyframes ms-tl-in {
-  from { transform: translateX(var(--space-6)); opacity: 0; }
-  to { transform: none; opacity: 1; }
-}
-
-/* ---------- Ordinateur : fil horizontal, à la vraie distance dans le temps ---------- */
+/* ---------- Ordinateur : la vitrine à gauche, le repère à droite ---------- */
 @media (min-width: 900px) {
-  .ms-timeline { --ms-node-w: 64px; }
-  .ms-thread-wrap { order: 1; }
-  .ms-step { order: 2; }
-  .ms-year { order: 3; }
-  .ms-thread {
-    height: 132px;
-    margin: 0 var(--space-2);
+  .tm-stage {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+    grid-template-areas: "vitrine odo" "vitrine info" "dial dial";
+    align-items: center;
+    column-gap: var(--space-12);
+    padding: var(--space-8) var(--space-12);
+    text-align: left;
   }
-  .ms-thread__real,
-  .ms-thread__future {
-    top: calc(var(--ms-node) / 2 - var(--ms-line) / 2);
-    height: 0;
-    border-left: 0;
-  }
-  .ms-thread__real {
-    left: calc(var(--ms-node-w) / 2);
-    width: calc(var(--ms-frontier) * (100% - var(--ms-node-w)));
-    border-top: var(--ms-line) solid var(--gold-400);
-  }
-  .ms-thread__future {
-    left: calc(var(--ms-node-w) / 2 + var(--ms-frontier) * (100% - var(--ms-node-w)));
-    right: calc(var(--ms-node-w) / 2);
-    bottom: auto;
-    width: auto;
-    border-top: var(--ms-line) dashed var(--gold-200);
-  }
-  .ms-thread__frontier {
-    top: auto;
-    bottom: 0;
-    left: calc(var(--ms-node-w) / 2 + var(--ms-frontier) * (100% - var(--ms-node-w)));
-    transform: translateX(-50%);
-  }
-  .ms-node {
-    top: 0;
-    left: calc(var(--pos) * (100% - var(--ms-node-w)));
-    width: var(--ms-node-w);
-    height: auto;
-    flex-direction: column;
-    gap: 0;
-    padding: 0 0 var(--space-1);
-  }
-  .ms-node__dot { width: var(--ms-node-w); }
-  .ms-step { justify-content: flex-start; }
-  .ms-step__btn { flex: none; padding: 0 var(--space-4); }
-  .ms-year { padding-top: var(--space-16); }
-  .ms-year__list { grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 900px; margin-left: auto; }
+  .tm-vitrine { grid-area: vitrine; width: min(28vw, 300px); }
+  .tm-odo { grid-area: odo; justify-self: start; align-self: end; }
+  .tm-info { grid-area: info; justify-items: start; align-self: start; }
+  .tm-dial { grid-area: dial; margin: var(--space-6) calc(var(--space-12) * -1) 0; }
+  .tm-info__cat { justify-content: flex-start; }
+  .ms-step { max-width: 420px; margin-inline: auto; }
 }
 
-/* Mouvement réduit : fondu seulement. */
 @media (prefers-reduced-motion: reduce) {
-  .ms-year__watermark { animation-name: ms-fade-tl; }
-}
-@keyframes ms-fade-tl {
-  from { opacity: 0; }
-  to { opacity: 1; }
+  .tm-vitrine,
+  .tm-info,
+  .tm-stage[data-projection="true"] .tm-vitrine,
+  .tm-stage[data-projection="true"] .tm-relic { animation: none; }
+  .tm-sweep { display: none; }
+  .tm-odo__strip,
+  .tm-dial__wheel { transition: none; }
 }
