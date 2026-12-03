@@ -1,0 +1,326 @@
+/* Module museum — salles et fiches (HA-3). Uniquement les variables de src/shared/styles/tokens.css.
+   Sélecteurs préfixés (.ms-gallery, .ms-record) pour primer sur les règles génériques d'App.css. */
+
+/* ---------- Relique (masque SVG teinté par --room-accent) ---------- */
+.ms-relic {
+  display: block;
+  flex: none;
+  aspect-ratio: 1;
+  background: var(--room-accent, var(--gold-400));
+  -webkit-mask: var(--ms-relic-src) center / contain no-repeat;
+  mask: var(--ms-relic-src) center / contain no-repeat;
+}
+.ms-relic--s { width: 56px; }
+.ms-relic--l { width: min(56vw, 260px); }
+/* Projection : hologramme, légère transparence (le pointillé est porté par le socle). */
+.ms-relic[data-projection="true"] { opacity: 0.7; }
+
+/* ---------- Étiquettes ---------- */
+.ms-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px var(--space-2);
+  border: 1px dashed var(--room-accent, var(--gold-400));
+  border-radius: var(--radius-s);
+  font-family: "Instrument Sans", sans-serif;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-100);
+}
+.ms-seen {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  font-size: 0.8125rem;
+  color: var(--ink-300);
+}
+.ms-seen__dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--gold-400);
+}
+
+/* ---------- Lien retour ---------- */
+.ms-back {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: 44px;
+  margin-bottom: var(--space-4);
+  color: var(--ink-300);
+  text-decoration: none;
+}
+.ms-back:hover { color: var(--ink-100); }
+.ms-back:focus-visible { outline: 2px solid var(--gold-400); outline-offset: 2px; }
+.ms-back__icon {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* ---------- Galerie (liste des salles, salle) ---------- */
+.ms-gallery {
+  max-width: 1120px;
+  margin: 0 auto;
+}
+.ms-gallery .ms-gallery__eyebrow {
+  margin: 0 0 var(--space-3);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+.ms-gallery .ms-gallery__title {
+  font-size: clamp(2.25rem, 8vw, 4rem);
+  line-height: 1.05;
+  color: var(--ink-100);
+}
+.ms-gallery .ms-gallery__title--room { color: var(--room-accent); }
+.ms-gallery__title:focus { outline: none; }
+.ms-gallery__title:focus-visible { outline: 2px solid var(--gold-400); outline-offset: 4px; }
+.ms-gallery .ms-gallery__lead {
+  margin: var(--space-3) 0 var(--space-8);
+  max-width: 52ch;
+  color: var(--ink-300);
+}
+
+/* Portes : une liste éditoriale, chaque porte bordée de sa couleur (pas 3 cartes identiques). */
+.ms-doors {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--space-4);
+}
+.ms-door__link {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  column-gap: var(--space-4);
+  row-gap: var(--space-1);
+  padding: var(--space-6) var(--space-4);
+  border-left: 2px solid var(--room-accent);
+  background: var(--surface);
+  border-radius: 0 var(--radius-m) var(--radius-m) 0;
+  color: var(--ink-100);
+  text-decoration: none;
+  transition: transform var(--dur-fast) var(--ease-out);
+}
+.ms-door__link:hover { transform: translateX(var(--space-1)); }
+.ms-door__link:focus-visible { outline: 2px solid var(--gold-400); outline-offset: 2px; }
+.ms-door__index {
+  grid-row: span 3;
+  font-family: "Unbounded", sans-serif;
+  font-weight: 600;
+  font-size: clamp(1.75rem, 6vw, 2.75rem);
+  line-height: 1;
+  color: var(--room-accent);
+}
+.ms-door__name {
+  font-family: "Instrument Serif", serif;
+  font-size: clamp(1.75rem, 5vw, 2.25rem);
+  line-height: 1.1;
+}
+.ms-door__intro { color: var(--ink-300); }
+.ms-door__meta { font-size: 0.875rem; color: var(--ink-300); }
+
+/* Couloir : 4 socles décalés en escalier. */
+.ms-corridor {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--space-4);
+}
+.ms-plinth__link {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  grid-template-areas:
+    "relic year"
+    "relic title"
+    "summary summary"
+    "tags tags";
+  column-gap: var(--space-4);
+  row-gap: var(--space-1);
+  align-items: end;
+  padding: var(--space-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-m);
+  color: var(--ink-100);
+  text-decoration: none;
+  transition: transform var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out);
+}
+.ms-plinth[data-projection="true"] .ms-plinth__link { border-style: dashed; border-color: var(--room-accent); }
+.ms-plinth__link:hover { transform: translateY(calc(-1 * var(--space-1))); border-color: var(--room-accent); }
+.ms-plinth__link:focus-visible { outline: 2px solid var(--gold-400); outline-offset: 2px; }
+.ms-plinth__link .ms-relic { grid-area: relic; }
+.ms-plinth__year {
+  grid-area: year;
+  font-family: "Unbounded", sans-serif;
+  font-weight: 600;
+  font-size: clamp(1.75rem, 7vw, 2.5rem);
+  line-height: 1;
+  color: var(--room-accent);
+}
+.ms-plinth__title {
+  grid-area: title;
+  font-family: "Instrument Serif", serif;
+  font-size: 1.375rem;
+  line-height: 1.15;
+}
+.ms-plinth__summary {
+  grid-area: summary;
+  margin-top: var(--space-2);
+  font-size: 0.9375rem;
+  color: var(--ink-300);
+}
+.ms-plinth__tags {
+  grid-area: tags;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+.ms-plinth__tags:empty { display: none; }
+
+/* ---------- Fiche (point focal) ---------- */
+.ms-record {
+  max-width: 1120px;
+  margin: 0 auto;
+}
+.ms-record__stage {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 280px;
+  isolation: isolate;
+}
+.ms-record__watermark {
+  position: absolute;
+  z-index: -1;
+  font-family: "Unbounded", sans-serif;
+  font-weight: 600;
+  font-size: clamp(6rem, 30vw, 16rem);
+  line-height: 1;
+  letter-spacing: -0.04em;
+  color: var(--surface);
+  user-select: none;
+  animation: ms-fade var(--dur-slow) var(--ease-out) both;
+}
+.ms-record__plinth {
+  position: relative;
+  display: grid;
+  place-items: center;
+  padding: var(--space-8) var(--space-6) var(--space-6);
+  border-bottom: 1.5px solid var(--room-accent);
+  animation: ms-rise var(--dur-base) var(--ease-out) both;
+}
+.ms-record[data-projection="true"] .ms-record__plinth { border-bottom-style: dashed; }
+.ms-record__halo {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: radial-gradient(circle, color-mix(in srgb, var(--room-accent) 22%, transparent), transparent 68%);
+  animation: ms-fade var(--dur-slow) var(--ease-out) both;
+}
+.ms-record__plinth .ms-relic { position: relative; }
+/* Projection : scintillement d'hologramme (seule animation continue de l'écran). */
+.ms-record[data-projection="true"] .ms-relic { animation: ms-flicker 3.2s steps(1) infinite; }
+
+.ms-record__text { margin-top: var(--space-6); max-width: 60ch; }
+.ms-record .ms-record__year {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  margin: 0 0 var(--space-2);
+  font-family: "Unbounded", sans-serif;
+  font-weight: 600;
+  font-size: 1.25rem;
+  color: var(--room-accent);
+}
+.ms-record .ms-record__title {
+  font-size: clamp(2rem, 7vw, 3.25rem);
+  line-height: 1.05;
+  color: var(--ink-100);
+}
+.ms-record__title:focus { outline: none; }
+.ms-record__title:focus-visible { outline: 2px solid var(--gold-400); outline-offset: 4px; }
+.ms-record .ms-record__summary {
+  margin: var(--space-4) 0 0;
+  font-family: "Instrument Serif", serif;
+  font-style: italic;
+  font-size: 1.375rem;
+  line-height: 1.3;
+  color: var(--ink-100);
+}
+.ms-record .ms-record__details { margin: var(--space-4) 0 0; color: var(--ink-100); }
+.ms-record .ms-record__source,
+.ms-record .ms-record__note {
+  margin: var(--space-6) 0 0;
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--border);
+  font-size: 0.875rem;
+  color: var(--ink-300);
+}
+.ms-record__source-label {
+  display: block;
+  margin-bottom: var(--space-1);
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink-100);
+}
+
+@keyframes ms-rise {
+  from { transform: translateY(var(--space-6)); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
+@keyframes ms-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes ms-flicker {
+  0%, 100% { opacity: 0.7; }
+  92% { opacity: 0.45; }
+  94% { opacity: 0.75; }
+}
+
+/* ---------- Ordinateur ---------- */
+@media (min-width: 900px) {
+  .ms-doors { gap: var(--space-6); }
+  .ms-door:nth-child(2) { margin-left: var(--space-16); }
+  .ms-door:nth-child(3) { margin-left: calc(var(--space-16) * 2); }
+
+  .ms-corridor { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-6); }
+  .ms-plinth:nth-child(even) { margin-top: var(--space-12); }
+  .ms-relic--s { width: 72px; }
+
+  .ms-record {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+    grid-template-areas:
+      "back back"
+      "stage text";
+    column-gap: var(--space-12);
+    align-items: center;
+  }
+  .ms-record > .ms-back { grid-area: back; justify-self: start; }
+  .ms-record__stage { grid-area: stage; min-height: 420px; }
+  .ms-record__text { grid-area: text; margin-top: 0; }
+  .ms-relic--l { width: min(26vw, 300px); }
+}
+
+/* Mouvement réduit : fondu seulement, pas de scintillement. */
+@media (prefers-reduced-motion: reduce) {
+  .ms-record__plinth { animation-name: ms-fade; }
+  .ms-record[data-projection="true"] .ms-relic { animation: none; }
+  .ms-door__link:hover,
+  .ms-plinth__link:hover { transform: none; }
+}

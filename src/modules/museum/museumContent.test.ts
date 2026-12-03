@@ -76,4 +76,12 @@ describe("contenu du musée (HA-1)", () => {
       expect(timeline.some((e) => e.objectId === o.id), o.id).toBe(true),
     );
   });
+
+  it("a une image locale pour chaque objet (public/images/museum)", () => {
+    const files = Object.keys(import.meta.glob("/public/images/museum/*.svg"));
+    museumObjects.forEach((o) => {
+      expect(o.imageSrc.startsWith("/images/museum/"), o.id).toBe(true);
+      expect(files, o.imageSrc).toContain(`/public${o.imageSrc}`);
+    });
+  });
 });

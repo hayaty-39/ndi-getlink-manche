@@ -1,0 +1,254 @@
+import { useEffect, useRef, useState, type CSSProperties, type RefObject } from "react";
+import type { AppServices, Lang, MuseumObject } from "../../shared/contracts";
+import { museumRooms, objectsByRoom, type MuseumRoom } from "../../content/museum";
+import { ensureMuseumMessages } from "./museum.messages";
+import { Relic } from "./Relic";
+import { ROOM_ACCENT } from "./roomAccent";
+import "./MuseumRooms.css";
+
+export interface MuseumRoomsProps {
+  services: AppServices;
+  /** Absent : liste des 3 salles (#/rooms). Présent : la salle (#/room/:id). */
+  roomId?: string;
+  /** Fiche ouverte dans la salle (#/room/:id/:objectId). */
+  objectId?: string;
+}
+
+type T = (key: string, vars?: Record<string, string | number>) => string;
+
+const accentStyle = (room: MuseumRoom) =>
+  ({ "--room-accent": ROOM_ACCENT[room.id] }) as CSSProperties;
+
+/** Fiches déjà vues (ProgressData.completedExhibitions), lues et écrites via StorageService. */
+function useSeen(services: AppServices, objectId: string | undefined): Set<string> {
+  const { storage } = services;
+  const [seen, setSeen] = useState<Set<string>>(() => new Set());
+
+  useEffect(() => {
+    let cancelled = false;
+    void storage.getProgress().then(async (progress) => {
+      let list = progress.completedExhibitions;
+      if (objectId && !list.includes(objectId)) {
+        list = (await storage.updateProgress({ completedExhibitions: [...list, objectId] }))
+          .completedExhibitions;
+      }
+      if (!cancelled) setSeen(new Set(list));
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [storage, objectId]);
+
+  return seen;
+}
+
+/** Met le focus sur le titre à chaque changement d'écran (clavier, lecteurs d'écran). */
+function useFocusOnChange(key: string) {
+  const ref = useRef<HTMLHeadingElement>(null);
+  const first = useRef(true);
+  useEffect(() => {
+    if (first.current) {
+      first.current = false;
+      return;
+    }
+    ref.current?.focus();
+    window.scrollTo({ top: 0 });
+  }, [key]);
+  return ref;
+}
+
+/**
+ * Salles et fiches du musée (HA-3) : « une galerie dans l'abysse ».
+ * #/rooms : 3 portes · #/room/:id : couloir de 4 reliques · #/room/:id/:objectId : la fiche (point focal).
+ */
+export function MuseumRooms({ services, roomId, objectId }: MuseumRoomsProps) {
+  const { language } = services;
+  ensureMuseumMessages(language);
+  const lang = language.getLang();
+  const t: T = (key, vars) => language.t(key, vars);
+
+  const seen = useSeen(services, roomId ? objectId : undefined);
+  const headingRef = useFocusOnChange(`${roomId ?? ""}/${objectId ?? ""}`);
+
+  if (!roomId) return <RoomsIndex lang={lang} t={t} seen={seen} headingRef={headingRef} />;
+
+  const room = museumRooms.find((r) => r.id === roomId);
+  if (!room) return <NotFound text={t("museum.room.notFound")} back={t("museum.room.back")} href="#/rooms" />;
+
+  const objects = objectsByRoom(room.id);
+  if (objectId) {
+    const object = objects.find((o) => o.id === objectId);
+    if (!object) {
+      return (
+        <NotFound
+          text={t("museum.object.notFound")}
+          back={t("museum.object.back", { room: room.title[lang] })}
+          href={`#/room/${room.id}`}
+        />
+      );
+    }
+    return <ObjectRecord room={room} object={object} lang={lang} t={t} headingRef={headingRef} />;
+  }
+
+  return <RoomView room={room} objects={objects} lang={lang} t={t} seen={seen} headingRef={headingRef} />;
+}
+
+interface ScreenProps {
+  lang: Lang;
+  t: T;
+  headingRef: RefObject<HTMLHeadingElement>;
+}
+
+function RoomsIndex({ lang, t, seen, headingRef }: ScreenProps & { seen: Set<string> }) {
+  return (
+    <div className="ms-gallery">
+      <p className="ms-gallery__eyebrow">{t("museum.rooms.eyebrow")}</p>
+      <h1 className="ms-gallery__title" ref={headingRef} tabIndex={-1}>
+        {t("museum.rooms.title")}
+      </h1>
+      <p className="ms-gallery__lead">{t("museum.rooms.lead")}</p>
+
+      <ol className="ms-doors">
+        {museumRooms.map((room, i) => {
+          const objects = objectsByRoom(room.id);
+          const seenCount = objects.filter((o) => seen.has(o.id)).length;
+          return (
+            <li key={room.id} className="ms-door" style={accentStyle(room)}>
+              <a className="ms-door__link" href={`#/room/${room.id}`}>
+                <span className="ms-door__index" aria-hidden="true">
+                  0{i + 1}
+                </span>
+                <span className="ms-door__name">{room.title[lang]}</span>
+                <span className="ms-door__intro">{room.intro[lang]}</span>
+                <span className="ms-door__meta">
+                  {t("museum.rooms.count", { count: objects.length })}
+                  {seenCount > 0 && (
+                    <>
+                      <span aria-hidden="true"> · </span>
+                      {t("museum.rooms.seen", { seen: seenCount, total: objects.length })}
+                    </>
+                  )}
+                </span>
+              </a>
+            </li>
+          );
+        })}
+      </ol>
+    </div>
+  );
+}
+
+function RoomView({
+  room,
+  objects,
+  lang,
+  t,
+  seen,
+  headingRef,
+}: ScreenProps & { room: MuseumRoom; objects: MuseumObject[]; seen: Set<string> }) {
+  return (
+    <div className="ms-gallery" style={accentStyle(room)}>
+      <a className="ms-back" href="#/rooms">
+        <BackIcon />
+        {t("museum.room.back")}
+      </a>
+      <h1 className="ms-gallery__title ms-gallery__title--room" ref={headingRef} tabIndex={-1}>
+        {room.title[lang]}
+      </h1>
+      <p className="ms-gallery__lead">{room.intro[lang]}</p>
+
+      <ol className="ms-corridor" aria-label={t("museum.room.label", { room: room.title[lang] })}>
+        {objects.map((object) => (
+          <li key={object.id} className="ms-plinth" data-projection={object.isProjection ? "true" : "false"}>
+            <a className="ms-plinth__link" href={`#/room/${room.id}/${object.id}`}>
+              <Relic src={object.imageSrc} label="" projection={object.isProjection} />
+              <span className="ms-plinth__year">{object.year}</span>
+              <span className="ms-plinth__title">{object.title[lang]}</span>
+              <span className="ms-plinth__summary">{object.summary[lang]}</span>
+              <span className="ms-plinth__tags">
+                {object.isProjection && <span className="ms-badge">{t("museum.object.projection")}</span>}
+                {seen.has(object.id) && (
+                  <span className="ms-seen">
+                    <span className="ms-seen__dot" aria-hidden="true" />
+                    {t("museum.object.seen")}
+                  </span>
+                )}
+              </span>
+            </a>
+          </li>
+        ))}
+      </ol>
+    </div>
+  );
+}
+
+function ObjectRecord({
+  room,
+  object,
+  lang,
+  t,
+  headingRef,
+}: ScreenProps & { room: MuseumRoom; object: MuseumObject }) {
+  return (
+    <article
+      className="ms-record"
+      style={accentStyle(room)}
+      data-projection={object.isProjection ? "true" : "false"}
+    >
+      <a className="ms-back" href={`#/room/${room.id}`}>
+        <BackIcon />
+        {t("museum.object.back", { room: room.title[lang] })}
+      </a>
+
+      <div className="ms-record__stage">
+        <span className="ms-record__watermark" aria-hidden="true">
+          {object.year}
+        </span>
+        <div className="ms-record__plinth">
+          <div className="ms-record__halo" aria-hidden="true" />
+          <Relic src={object.imageSrc} label={object.title[lang]} projection={object.isProjection} size="l" />
+        </div>
+      </div>
+
+      <div className="ms-record__text">
+        <p className="ms-record__year">
+          {object.year}
+          {object.isProjection && <span className="ms-badge">{t("museum.object.projection")}</span>}
+        </p>
+        <h1 className="ms-record__title" ref={headingRef} tabIndex={-1}>
+          {object.title[lang]}
+        </h1>
+        <p className="ms-record__summary">{object.summary[lang]}</p>
+        <p className="ms-record__details">{object.details[lang]}</p>
+        {object.isProjection ? (
+          <p className="ms-record__note">{t("museum.object.projectionNote")}</p>
+        ) : (
+          <p className="ms-record__source">
+            <span className="ms-record__source-label">{t("museum.object.source")}</span>
+            {object.source}
+          </p>
+        )}
+      </div>
+    </article>
+  );
+}
+
+function NotFound({ text, back, href }: { text: string; back: string; href: string }) {
+  return (
+    <div className="ms-gallery">
+      <h1 className="ms-gallery__title">{text}</h1>
+      <a className="ms-back" href={href}>
+        <BackIcon />
+        {back}
+      </a>
+    </div>
+  );
+}
+
+function BackIcon() {
+  return (
+    <svg className="ms-back__icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+      <path d="M15 5l-7 7 7 7" />
+    </svg>
+  );
+}
