@@ -136,5 +136,6 @@ Inspiration : la photo d'un tunnel filmé en pose longue (arches de lumière cya
 | v2-5 | Navigation (`AppNav`) | 4 portes au lieu de 7 liens : Musée, Traversée, Jeux, Carnet. | La porte ouverte, éclairée en or. | Sur téléphone, la barre est en bas, sous le pouce. |
 | v2-6 | Jeux (`#/play`) | Deux portes en arche du tunnel, une par jeu. | La grande arche de la chasse au trésor. | La porte s'éclaire de l'intérieur au survol. |
 | v2-7 | Carnet (`#/passport`) | Un tampon par salle, énigme et quiz ; la synchronisation visible. | Le grand compteur de tampons. | Les tampons gagnés « s'abattent » un par un. |
+| v2-8 | Frise (`#/timeline`, HA-12) | Une machine à remonter le temps : on tourne un cadran et les années défilent. | L'année en très grand (compteur à rouleaux) et la relique dans sa vitrine. | Après 2026, la relique devient un hologramme cyan pointillé, étiqueté « Projection fictive ». |
 
 Auto-critique (§8, §9) : seules `transform` et `opacity` sont animées ; une animation continue par écran (le tunnel ; sur la page d'entrée, une seule animation continue à la fois (le Wi-Fi qui émet, puis le tunnel)) ; tout est figé avec `prefers-reduced-motion` ; aucune couleur en dur ; le texte de la page d'entrée a un voile sombre derrière lui pour garder le contraste au-dessus des traînées.

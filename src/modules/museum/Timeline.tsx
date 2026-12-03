@@ -1,5 +1,13 @@
-import { useEffect, useMemo, useRef, type CSSProperties, type KeyboardEvent } from "react";
-import type { AppServices, Category } from "../../shared/contracts";
+import {
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type CSSProperties,
+  type KeyboardEvent,
+  type PointerEvent,
+} from "react";
+import type { AppServices, Category, TimelineEntry } from "../../shared/contracts";
 import {
   findObject,
   museumRooms,
@@ -11,7 +19,7 @@ import {
 import { Badge, Icon } from "../../shared/components";
 import { ensureMuseumMessages } from "./museum.messages";
 import { ROOM_ACCENT } from "./roomAccent";
-import { filterEntries, frontierPosition, layoutPositions, pickYear, yearsOf } from "./timelineLayout";
+import { digitsOf, dragPosition, filterEntries, nearestYear, pickYear, stepYear, yearsOf } from "./timelineLayout";
 import "./Timeline.css";
 
 export interface TimelineProps {
@@ -25,8 +33,19 @@ export interface TimelineProps {
 }
 
 const FILTERS: (Category | undefined)[] = [undefined, "invention", "discovery", "innovation"];
-/** Écart minimal entre deux nœuds (fraction du fil) pour garder des cibles de 44 px séparées. */
-const MIN_GAP = 0.07;
+
+/* Géométrie du cadran (unités du viewBox SVG). Le centre est loin sous l'écran : on n'en voit que le haut. */
+const VB_W = 600;
+const VB_H = 170;
+const CX = 300;
+const CY = 700;
+const R = 640;
+const DEG_PER_YEAR = 3.2;
+/** Longueur d'arc d'une année, en unités du viewBox (pour que le cadran suive le doigt exactement). */
+const ARC_PER_YEAR = (R * DEG_PER_YEAR * Math.PI) / 180;
+const ALL_YEARS = Array.from({ length: TIMELINE_END - TIMELINE_START + 1 }, (_, i) => TIMELINE_START + i);
+/** Sous ce déplacement (px), un appui est un clic (choisir une année), pas un glissement. */
+const CLICK_SLOP = 6;
 
 const roomOf = (category: Category) => museumRooms.find((r) => r.category === category);
 const accentOf = (category: Category) => {
@@ -34,10 +53,31 @@ const accentOf = (category: Category) => {
   return room ? ROOM_ACCENT[room.id] : "var(--gold-400)";
 };
 
+/** Le repère mis en vitrine : celui qui a un objet (donc un dessin), sinon le premier. */
+const focalOf = (entries: TimelineEntry[]) => entries.find((e) => e.objectId) ?? entries[0];
+
+/** Compteur à rouleaux : chaque chiffre est une bande 0–9 qui glisse. */
+function Odometer({ value, fast }: { value: number; fast: boolean }) {
+  return (
+    <span className="tm-odo" data-fast={fast ? "true" : "false"} aria-hidden="true">
+      {digitsOf(value).map((d, i) => (
+        <span key={i} className="tm-odo__digit">
+          <span className="tm-odo__strip" style={{ "--d": d } as CSSProperties}>
+            {Array.from({ length: 10 }, (_, n) => (
+              <span key={n}>{n}</span>
+            ))}
+          </span>
+        </span>
+      ))}
+    </span>
+  );
+}
+
 /**
- * Frise 2006–2046 (HA-4) : « le Fil du Temps ».
- * Fil continu jusqu'en 2026, pointillé et holographique après (projections étiquetées).
- * Point focal : l'année sélectionnée et ses repères.
+ * Frise « machine à remonter le temps » (HA-12, brief validé le 03/12/2026).
+ * En bas, un grand cadran qu'on fait tourner (doigt, souris, molette, flèches) ; l'année s'affiche en
+ * très grand sur un compteur à rouleaux ; la relique de l'année apparaît sur son socle.
+ * Après 2026, la relique devient un hologramme cyan rayé, toujours étiquetée « Projection fictive ».
  */
 export function Timeline({ services, year, cat, onChange }: TimelineProps) {
   const { language } = services;
@@ -47,58 +87,137 @@ export function Timeline({ services, year, cat, onChange }: TimelineProps) {
 
   const entries = useMemo(() => filterEntries(timeline, cat), [cat]);
   const years = useMemo(() => yearsOf(entries), [entries]);
-  const positions = useMemo(
-    () => layoutPositions(years, TIMELINE_START, TIMELINE_END, MIN_GAP),
-    [years],
-  );
-  const frontier = frontierPosition(years, positions, PROJECTION_AFTER);
   const selected = pickYear(years, year);
-  const selectedIndex = selected === null ? -1 : years.indexOf(selected);
-  const selectedEntries = entries.filter((e) => e.year === selected);
 
-  // Après un choix : au clavier, le focus suit l'année (flèches) ; au clic sur mobile,
-  // on remonte vers le détail de l'année, placé au-dessus du fil.
-  const trackRef = useRef<HTMLDivElement>(null);
-  const yearRef = useRef<HTMLElement>(null);
-  const afterChange = useRef<"focus" | "reveal" | null>(null);
+  // Glissement en cours : position continue du cadran (null = au repos, calé sur `selected`).
+  const [dragPos, setDragPos] = useState<number | null>(null);
+  const drag = useRef<{ x: number; origin: number; moved: boolean; pxPerYear: number } | null>(null);
+  const pos = dragPos ?? selected ?? TIMELINE_START;
+  const shownYear = dragPos !== null ? nearestYear(years, dragPos) : selected;
+  // Deux années voisines (2019 et 2020) se chevaucheraient : on n'écrit qu'une étiquette sur deux,
+  // et l'année affichée gagne toujours sa place.
+  const labeled = new Set<number>();
+  for (const y of [...years].sort((a, b) => a - b)) {
+    if (y === shownYear) labeled.add(y);
+    else if ((shownYear === null || Math.abs(y - shownYear) > 1) && !labeled.has(y - 1)) labeled.add(y);
+  }
+  const shownEntries = entries.filter((e) => e.year === shownYear);
+  const focal = shownEntries.length > 0 ? focalOf(shownEntries) : undefined;
+  const object = focal?.objectId ? findObject(focal.objectId) : undefined;
+  const projection = shownYear !== null && shownYear > PROJECTION_AFTER;
+
+  // Défilement rapide : les chiffres laissent une traînée.
+  const displayed = Math.round(pos);
+  const [fast, setFast] = useState(false);
+  const lastChange = useRef(0);
   useEffect(() => {
-    const action = afterChange.current;
-    afterChange.current = null;
-    if (action === "focus") {
-      trackRef.current?.querySelector<HTMLButtonElement>(`[data-year="${selected}"]`)?.focus();
-    } else if (action === "reveal" && window.matchMedia("(max-width: 899px)").matches) {
-      const top = yearRef.current?.getBoundingClientRect().top ?? 0;
-      if (top < 0 || top > window.innerHeight / 2) {
-        const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-        yearRef.current?.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
-      }
-    }
-  }, [selected]);
+    const now = performance.now();
+    const quick = now - lastChange.current < 180;
+    lastChange.current = now;
+    if (!quick) return;
+    setFast(true);
+    const id = window.setTimeout(() => setFast(false), 260);
+    return () => window.clearTimeout(id);
+  }, [displayed]);
 
-  const select = (next: number | undefined, then: "focus" | "reveal" | null = null) => {
-    if (next === undefined) return;
-    afterChange.current = then;
+  // Franchir 2026 : un balayage de lumière traverse la vitrine.
+  const [crossKey, setCrossKey] = useState(0);
+  const wasProjection = useRef(projection);
+  useEffect(() => {
+    if (wasProjection.current !== projection) setCrossKey((k) => k + 1);
+    wasProjection.current = projection;
+  }, [projection]);
+
+  const select = (next: number | null | undefined) => {
+    if (next === null || next === undefined || next === selected) return;
     onChange({ year: next, cat });
   };
+  const step = (dir: -1 | 1) => {
+    if (selected !== null) select(stepYear(years, selected, dir));
+  };
 
-  const onTrackKey = (event: KeyboardEvent<HTMLDivElement>) => {
+  /* ---------- Cadran : glisser ---------- */
+  const onPointerDown = (e: PointerEvent<HTMLDivElement>) => {
+    if (selected === null) return;
+    const width = e.currentTarget.getBoundingClientRect().width || VB_W;
+    drag.current = { x: e.clientX, origin: pos, moved: false, pxPerYear: ARC_PER_YEAR * (width / VB_W) };
+    e.currentTarget.setPointerCapture(e.pointerId);
+  };
+  const onPointerMove = (e: PointerEvent<HTMLDivElement>) => {
+    const d = drag.current;
+    if (!d) return;
+    const dx = e.clientX - d.x;
+    if (!d.moved && Math.abs(dx) < CLICK_SLOP) return;
+    d.moved = true;
+    setDragPos(dragPosition(d.origin, dx, d.pxPerYear, TIMELINE_START, TIMELINE_END));
+  };
+  const onPointerUp = (e: PointerEvent<HTMLDivElement>) => {
+    const d = drag.current;
+    drag.current = null;
+    if (!d) return;
+    if (!d.moved) {
+      // Simple appui sur une année du cadran : on la choisit.
+      const target = (e.target as Element).closest<SVGElement>("[data-year]");
+      const y = target ? Number(target.dataset.year) : NaN;
+      if (Number.isFinite(y)) select(y);
+      return;
+    }
+    const final = dragPos;
+    setDragPos(null);
+    if (final !== null) select(nearestYear(years, final));
+  };
+
+  /* ---------- Cadran : molette (écouteur non passif pour ne pas faire défiler la page) ---------- */
+  const dialRef = useRef<HTMLDivElement>(null);
+  const stepRef = useRef(step);
+  stepRef.current = step;
+  useEffect(() => {
+    const el = dialRef.current;
+    if (!el) return;
+    let last = 0;
+    const onWheel = (e: WheelEvent) => {
+      const delta = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
+      if (delta === 0) return;
+      e.preventDefault();
+      const now = performance.now();
+      if (now - last < 140) return;
+      last = now;
+      stepRef.current(delta > 0 ? 1 : -1);
+    };
+    el.addEventListener("wheel", onWheel, { passive: false });
+    return () => el.removeEventListener("wheel", onWheel);
+  }, []);
+
+  /* ---------- Cadran : clavier (role="slider") ---------- */
+  const onDialKey = (e: KeyboardEvent<HTMLDivElement>) => {
+    if (selected === null) return;
+    const jump = (dir: -1 | 1, n: number) => {
+      let y = selected;
+      for (let i = 0; i < n; i++) y = stepYear(years, y, dir);
+      return y;
+    };
     const moves: Record<string, number | undefined> = {
-      ArrowLeft: years[selectedIndex - 1],
-      ArrowUp: years[selectedIndex - 1],
-      ArrowRight: years[selectedIndex + 1],
-      ArrowDown: years[selectedIndex + 1],
+      ArrowLeft: jump(-1, 1),
+      ArrowDown: jump(-1, 1),
+      ArrowRight: jump(1, 1),
+      ArrowUp: jump(1, 1),
+      PageDown: jump(-1, 3),
+      PageUp: jump(1, 3),
       Home: years[0],
       End: years[years.length - 1],
     };
-    if (!(event.key in moves)) return;
-    event.preventDefault();
-    select(moves[event.key], "focus");
+    if (!(e.key in moves)) return;
+    e.preventDefault();
+    select(moves[e.key]);
   };
 
+  const room = focal ? roomOf(focal.category) : undefined;
+  const others = shownEntries.filter((e) => e !== focal);
+
   return (
-    <div className="ms-timeline">
+    <div className="ms-timeline tm">
       <p className="ms-timeline__eyebrow">{t("museum.timeline.eyebrow")}</p>
-      <h1 className="ms-timeline__title">{t("museum.timeline.title")}</h1>
+      <h1 className="tm__title">{t("museum.timeline.machine")}</h1>
       <p className="ms-timeline__lead">{t("museum.timeline.lead")}</p>
 
       <div className="ms-filters" role="group" aria-label={t("museum.timeline.filterLabel")}>
@@ -119,108 +238,146 @@ export function Timeline({ services, year, cat, onChange }: TimelineProps) {
       {selected === null ? (
         <p className="ms-timeline__empty">{t("museum.timeline.empty")}</p>
       ) : (
-        <div className="ms-timeline__body">
-          <div className="ms-thread-wrap">
-            <div
-              className="ms-thread"
-              ref={trackRef}
-              role="group"
-              aria-label={t("museum.timeline.yearsLabel")}
-              onKeyDown={onTrackKey}
-              style={{ "--ms-frontier": frontier ?? 1, "--ms-count": years.length } as CSSProperties}
-            >
-              <div className="ms-thread__real" aria-hidden="true" />
-              {frontier !== null && (
-                <>
-                  <div className="ms-thread__future" aria-hidden="true" />
-                  <span className="ms-thread__frontier">{t("museum.timeline.frontier")}</span>
-                </>
+        <>
+          {/* ---------- Vitrine : la relique, l'année, le repère ---------- */}
+          <section
+            className="tm-stage"
+            data-projection={projection ? "true" : "false"}
+            data-dragging={dragPos !== null ? "true" : "false"}
+            style={{ "--room-accent": focal ? accentOf(focal.category) : "var(--gold-400)" } as CSSProperties}
+            aria-label={t("museum.timeline.selected", { year: shownYear ?? selected, count: shownEntries.length })}
+          >
+            {crossKey > 0 && <span key={crossKey} className="tm-sweep" aria-hidden="true" />}
+
+            <div className="tm-vitrine" key={shownYear ?? 0}>
+              {object ? (
+                <span
+                  className="tm-relic"
+                  role="img"
+                  aria-label={object.title[lang]}
+                  style={{ "--tm-src": `url("${object.imageSrc}")` } as CSSProperties}
+                />
+              ) : (
+                <span className="tm-relic tm-relic--mark" aria-hidden="true" />
               )}
-              {years.map((y) => {
-                const isSelected = y === selected;
-                const projection = y > PROJECTION_AFTER;
-                return (
-                  <button
-                    key={y}
-                    type="button"
-                    className="ms-node"
-                    data-year={y}
-                    data-projection={projection ? "true" : "false"}
-                    aria-pressed={isSelected}
-                    tabIndex={isSelected ? 0 : -1}
-                    style={{ "--pos": positions.get(y) ?? 0 } as CSSProperties}
-                    onClick={() => select(y, "reveal")}
-                  >
-                    <span className="ms-node__dot" aria-hidden="true" />
-                    <span className="ms-node__year">{y}</span>
-                  </button>
-                );
-              })}
+              <span className="tm-plinth" aria-hidden="true" />
             </div>
-          </div>
+
+            <Odometer value={displayed} fast={fast} />
+
+            {/* ---------- Le cadran ---------- */}
+            <div
+              ref={dialRef}
+              className="tm-dial"
+              role="slider"
+              tabIndex={0}
+              aria-label={t("museum.timeline.dial")}
+              aria-valuemin={years[0]}
+              aria-valuemax={years[years.length - 1]}
+              aria-valuenow={selected}
+              aria-valuetext={
+                selected > PROJECTION_AFTER ? `${selected}, ${t("museum.object.projection")}` : String(selected)
+              }
+              data-dragging={dragPos !== null ? "true" : "false"}
+              onPointerDown={onPointerDown}
+              onPointerMove={onPointerMove}
+              onPointerUp={onPointerUp}
+              onPointerCancel={onPointerUp}
+              onKeyDown={onDialKey}
+            >
+              <svg className="tm-dial__svg" viewBox={`0 0 ${VB_W} ${VB_H}`} focusable="false" aria-hidden="true">
+                <g
+                  className="tm-dial__wheel"
+                  style={{ transform: `rotate(${-(pos - TIMELINE_START) * DEG_PER_YEAR}deg)` }}
+                >
+                  <circle className="tm-dial__rim" cx={CX} cy={CY} r={R} />
+                  {ALL_YEARS.map((y) => {
+                    const label = labeled.has(y);
+                    const angle = (y - TIMELINE_START) * DEG_PER_YEAR;
+                    const has = years.includes(y);
+                    const future = y > PROJECTION_AFTER;
+                    return (
+                      <g
+                        key={y}
+                        transform={`rotate(${angle} ${CX} ${CY})`}
+                        className="tm-tick"
+                        data-has={has ? "true" : "false"}
+                        data-future={future ? "true" : "false"}
+                        data-on={y === shownYear ? "true" : "false"}
+                        {...(has ? { "data-year": y } : {})}
+                      >
+                        <line x1={CX} y1={CY - R} x2={CX} y2={CY - R + (has ? 26 : y % 5 === 0 ? 16 : 9)} />
+                        {has && (
+                          <>
+                            <circle className="tm-tick__hit" cx={CX} cy={CY - R + 40} r="22" />
+                            {label && (
+                              <text x={CX} y={CY - R + 52}>
+                                {y}
+                              </text>
+                            )}
+                          </>
+                        )}
+                      </g>
+                    );
+                  })}
+                  <g transform={`rotate(${(PROJECTION_AFTER + 0.5 - TIMELINE_START) * DEG_PER_YEAR} ${CX} ${CY})`}>
+                    <line className="tm-frontier" x1={CX} y1={CY - R - 14} x2={CX} y2={CY - R + 70} />
+                  </g>
+                </g>
+                {/* Repère fixe : l'aiguille en haut au centre. */}
+                <path className="tm-dial__needle" d={`M${CX - 9} 2 L${CX + 9} 2 L${CX} 20 Z`} />
+              </svg>
+              <p className="tm-dial__hint" aria-hidden="true">
+                <Icon name="chevron-left" size={16} />
+                {t("museum.timeline.dialHint")}
+                <Icon name="chevron-right" size={16} />
+              </p>
+            </div>
+
+            {focal && (
+              <div className="tm-info" key={`i${shownYear ?? 0}`} aria-live="polite">
+                <p className="tm-info__cat">
+                  {room?.title[lang]}
+                  {focal.isProjection && <Badge variant="projection">{t("museum.object.projection")}</Badge>}
+                </p>
+                <h2 className="tm-info__title">{focal.title[lang]}</h2>
+                {focal.source && <p className="tm-info__source">{t("museum.timeline.source", { source: focal.source })}</p>}
+                {object && (
+                  <a className="ms-milestone__link" href={`#/room/${object.roomId}/${object.id}`}>
+                    {t("museum.timeline.open")}
+                    <Icon name="arrow-right" />
+                  </a>
+                )}
+                {others.length > 0 && (
+                  <ul className="tm-info__others" aria-label={t("museum.timeline.also", { year: shownYear ?? selected })}>
+                    {others.map((e) => (
+                      <li key={e.title.fr}>
+                        {e.title[lang]}
+                        {e.isProjection && <> · {t("museum.object.projection")}</>}
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+            )}
+          </section>
 
           <div className="ms-step">
-            <button
-              type="button"
-              className="ms-step__btn"
-              onClick={() => select(years[selectedIndex - 1])}
-              disabled={selectedIndex <= 0}
-            >
+            <button type="button" className="ms-step__btn" onClick={() => step(-1)} disabled={selected === years[0]}>
               <Icon name="chevron-left" />
               {t("museum.timeline.prev")}
             </button>
             <button
               type="button"
               className="ms-step__btn"
-              onClick={() => select(years[selectedIndex + 1])}
-              disabled={selectedIndex >= years.length - 1}
+              onClick={() => step(1)}
+              disabled={selected === years[years.length - 1]}
             >
               {t("museum.timeline.next")}
               <Icon name="chevron-right" />
             </button>
           </div>
-
-          <section
-            ref={yearRef}
-            className="ms-year"
-            data-projection={selected > PROJECTION_AFTER ? "true" : "false"}
-            aria-live="polite"
-            aria-label={t("museum.timeline.selected", { year: selected, count: selectedEntries.length })}
-          >
-            <span className="ms-year__watermark" key={selected} aria-hidden="true">
-              {selected}
-            </span>
-            <ul className="ms-year__list">
-              {selectedEntries.map((entry) => {
-                const room = roomOf(entry.category);
-                const object = entry.objectId ? findObject(entry.objectId) : undefined;
-                return (
-                  <li
-                    key={`${entry.year}-${entry.title.fr}`}
-                    className="ms-milestone"
-                    data-projection={entry.isProjection ? "true" : "false"}
-                    style={{ "--room-accent": accentOf(entry.category) } as CSSProperties}
-                  >
-                    <span className="ms-milestone__cat">
-                      {room?.title[lang]}
-                      {entry.isProjection && <Badge variant="projection">{t("museum.object.projection")}</Badge>}
-                    </span>
-                    <h2 className="ms-milestone__title">{entry.title[lang]}</h2>
-                    {entry.source && (
-                      <p className="ms-milestone__source">{t("museum.timeline.source", { source: entry.source })}</p>
-                    )}
-                    {object && (
-                      <a className="ms-milestone__link" href={`#/room/${object.roomId}/${object.id}`}>
-                        {t("museum.timeline.open")}
-                        <Icon name="arrow-right" />
-                      </a>
-                    )}
-                  </li>
-                );
-              })}
-            </ul>
-          </section>
-        </div>
+        </>
       )}
     </div>
   );
