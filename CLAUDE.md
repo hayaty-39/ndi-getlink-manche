@@ -9,6 +9,8 @@ Défi : « Mission sous la Manche » (Nuit de l'Info). Équipe : Khadije, Meymat
 
 **Règle d'or : une version petite mais 100 % fonctionnelle hors ligne vaut mieux qu'une version complète à moitié cassée.**
 
+**Version 2 en cours (depuis le 03/12/2026)** : la répartition et les tâches sont dans `docs/TASKS.md` §7 (Khadije = design, Meymate = jeux et hors ligne, Hayaty = musée, application et intégration), le périmètre dans `docs/PRD.md` §12.
+
 ## 2. À lire avant de coder (dans cet ordre)
 
 1. `docs/CHALLENGE.md` : exigences officielles

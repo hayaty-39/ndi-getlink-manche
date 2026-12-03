@@ -97,3 +97,24 @@ Multijoueur en ligne · comptes utilisateurs · 3D · Tailwind · Framer Motion 
 ## 11. Honnêteté
 
 Ne jamais prétendre qu'une fonctionnalité hors ligne marche sans test réel. Ne jamais simuler une synchronisation réussie. Ne jamais inventer de fait historique ou scientifique : chaque fiche a une `source`, tout futur est une **projection étiquetée**.
+
+## 12. Version 2 « extraordinaire » (03/12/2026)
+
+La version 1 (P0 et P1) est terminée et testée hors ligne : la version 2 est autorisée (CLAUDE.md §8.4). Elle vise directement les 6 critères du défi (`docs/CHALLENGE.md`). Tâches détaillées et répartition : `docs/TASKS.md` §7.
+
+**Idée centrale : la coupure de réseau n'est pas un problème, c'est le moment magique.** Le visiteur le comprend en 3 secondes et le ressent à chaque clic.
+
+| Fonctionnalité | Qui | Critères visés |
+|---|---|---|
+| ✅ Page d'entrée « le Wi-Fi devient tunnel » (on maintient : les barres meurent, les ondes deviennent les arches du tunnel) | Hayaty | Originalité, rapidité de compréhension |
+| ✅ Spectacle de coupure réseau (« Le réseau s'éteint. Le portail s'allume. ») et retour du réseau qui suit la vraie file de sync | Hayaty | Hors ligne, clarté |
+| ✅ Barre de traversée Folkestone → Calais sur toutes les pages ; navigation simplifiée ; pages Jeux et Carnet de voyage (tampons + sync visible) | Hayaty, Khadije (barre mobile) | Clarté, familles |
+| Les 5 événements deviennent des scènes (eau qui monte, plongée dans le tunnel, tampon + tableau de gare FR→EN, lever de soleil, lanterne) | Khadije | Originalité, clarté, réaction aux événements |
+| Design « tunnel de lumière » unifié + micro-interaction sur chaque bouton | Khadije | Originalité |
+| Living Museum manipulable | Khadije | Intégration, familles |
+| **Duel face à face** : deux joueurs, un téléphone posé à plat, premier qui tape la bonne réponse ; questions en anglais pendant le contrôle britannique (défi bilingue) | Meymate | Familles, originalité, bilingue |
+| **Lampe torche** : le doigt éclaire une scène sombre pour trouver une relique du musée en 30 s | Meymate | Familles, intégration |
+| Sons générés (coupés par défaut) ; simulation de réseau honnête pour la démo ; mode dégradé qui reporte l'envoi | Meymate | Hors ligne / dégradé |
+| Frise « machine à remonter le temps » ; musée qui s'éclaire ; mode jury de 3 minutes | Hayaty | Intégration, rapidité |
+
+**Toujours valable** : zéro ressource externe, pas de 3D ni de bibliothèque d'animation (CSS/SVG uniquement), `prefers-reduced-motion`, contraste ≥ 4,5:1, FR/EN complets, projections après 2026 étiquetées, jamais de faux succès de sync. Une simulation de réseau est **toujours affichée comme simulation**.

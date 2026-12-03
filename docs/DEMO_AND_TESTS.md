@@ -85,7 +85,7 @@ Légende : ✅ fait et réussi · ◐ fait en partie (voir le journal) · ☐ pa
 
 **Avant chaque PR** : T-01 · T-02 · module testé avec les mocks · périmètre respecté · aucun appel réseau externe.
 **Après chaque intégration (H5, puis toutes les 2 h)** : `npm run build && npm run preview` · T-05 · T-13 · parcours complet hors ligne.
-**Avant la démo (gel + tests finaux)** : T-01 à T-15 tous cochés, sur ordinateur **et** téléphone.
+**Avant la démo (gel + tests finaux)** : T-01 à T-20 tous cochés, sur ordinateur **et** téléphone.
 
 ## 4. Script de démo (≈ 5 minutes)
 
@@ -109,3 +109,26 @@ Déroulé :
 **État au 03/12** : l'étape 7 (jeux) est jouable depuis HA-7. L'étape 9 n'est possible que sur l'URL Vercel (pas avec `npm run preview`).
 
 Si la sync ne répond pas : l'app doit afficher l'erreur et garder la file. **On le dit honnêtement au jury** plutôt que de le cacher.
+
+## 5. Version 2 : nouveaux tests et démo
+
+| ID | Test | Étapes | Attendu | Responsable | Résultat |
+|---|---|---|---|---|---|
+| T-16 | Duel face à face | Hors ligne, téléphone à plat, deux joueurs : 7 manches ; une mauvaise réponse ; passer en anglais | Chaque moitié est à l'endroit pour son joueur ; blocage 1 s après une erreur ; vainqueur annoncé ; questions en anglais en EN ; score enregistré | Meymate | ☐ |
+| T-17 | Lampe torche | Hors ligne : 5 niveaux au doigt, puis à la souris, puis au clavier | La lampe suit le doigt ; 30 s par niveau ; étoiles ; indice ; jouable au clavier ; mouvement réduit = lampe large et fixe | Meymate | ☐ |
+| T-18 | Simulation de réseau | Mode jury ou panneau démo : simuler « hors ligne » puis « dégradé » puis revenir | Toujours affiché « Simulation » ; spectacle de coupure ; la file de sync attend ; retour au réel propre | Meymate / Hayaty | ☐ |
+| T-19 | Page d'entrée et coupure réelle | Ouvrir l'app ; maintenir le bouton ; puis, sur Vercel, couper le Wi-Fi puis le rallumer | Le Wi-Fi meurt et devient le tunnel ; « Le réseau s'éteint. Le portail s'allume. » ; au retour, le bandeau suit la vraie file de sync | Hayaty | ◐ page d'entrée vérifiée en dev ; coupure à tester sur Vercel |
+| T-20 | Les 5 scènes d'événements | Déclencher chaque événement (auto et manuel), mouvement normal puis réduit | Une icône + une phrase par événement ; tableau de gare FR→EN ; mouvement réduit = fondu | Khadije | ☐ |
+
+### Script de démo v2 (≈ 5 minutes)
+
+1. **Entrée (0:30)** : la page Wi-Fi. « Pendant la traversée, le réseau disparaît. Chez nous, c'est là que tout commence. » Maintenir le bouton : le Wi-Fi devient le tunnel.
+2. **Musée (0:40)** : une salle qui s'éclaire, une fiche qui se révèle, la frise « machine à remonter le temps » jusqu'à une projection 2046 étiquetée.
+3. **Coupure réelle (0:30)** : couper le Wi-Fi devant le jury : « Le réseau s'éteint. Le portail s'allume. » Actualiser : tout marche.
+4. **Traversée (1:00)** : les 5 scènes (eau, tunnel, tampon et tableau de gare en anglais, lever de soleil, lanterne).
+5. **Pause en famille (1:00)** : un Duel face à face avec un membre du jury, puis 20 s de Lampe torche.
+6. **Carnet (0:20)** : les tampons gagnés, « 3 éléments en attente d'envoi ».
+7. **Retour du réseau (0:30)** : rallumer le Wi-Fi : la vague de lumière, « Tout est synchronisé ».
+8. **Conclusion (0:10)** : « La traversée ne coupe pas l'expérience, elle devient l'expérience. »
+
+Plan B : le **mode jury** (`#/demo`) rejoue tout en 3 minutes avec une coupure **simulée** (affichée comme telle).
