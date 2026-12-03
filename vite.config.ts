@@ -32,8 +32,13 @@ export default defineConfig({
         display: "standalone",
         background_color: "#0B1B4D",
         theme_color: "#0B1B4D",
-        // Icônes 192/512/maskable à fournir par Meymate dans public/icons/ (requis pour l'installation).
-        icons: [],
+        // Icônes de Meymate (ME-3), dans public/icons/ : requises pour l'installation (T-03).
+        icons: [
+          { src: "/icons/icon-192.png", sizes: "192x192", type: "image/png", purpose: "any" },
+          { src: "/icons/icon-512.png", sizes: "512x512", type: "image/png", purpose: "any" },
+          { src: "/icons/icon-maskable-512.png", sizes: "512x512", type: "image/png", purpose: "maskable" },
+          { src: "/icons/icon.svg", sizes: "any", type: "image/svg+xml", purpose: "any" },
+        ],
       },
     }),
   ],
