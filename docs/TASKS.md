@@ -1,6 +1,8 @@
 # TASKS — Planning, dépendances et prompts
 
 > Lis d'abord `CLAUDE.md`, `docs/PRD.md`, `docs/ARCHITECTURE.md` et `docs/DESIGN.md`. H0 = début de la Nuit de l'Info.
+>
+> **Version 1 (§1 à §6) : terminée et fusionnée. La version 2 « extraordinaire » est au §7 : c'est là qu'on travaille maintenant.**
 
 ## 1. Vue d'ensemble
 
@@ -157,3 +159,82 @@ Pourquoi : …
 Impact si refusé : …
 ```
 Ne jamais modifier le fichier d'un autre « en attendant ». Cas courants et exception : voir `CLAUDE.md` §12.
+
+## 7. Version 2 « extraordinaire » (à partir du 03/12/2026)
+
+Objectif : que le jury s'étonne à chaque écran et à chaque clic, en restant **compréhensible en 3 secondes**. Chaque tâche vise un critère officiel du défi (`docs/CHALLENGE.md`) :
+**[O]** originalité et aspect ludique · **[H]** qualité du hors ligne / dégradé · **[F]** intérêt pour les familles · **[C]** clarté des messages · **[R]** rapidité de compréhension · **[I]** intégration au projet principal.
+
+Répartition selon ce que chacune préfère :
+- **Khadije = le design** (accès à tous les fichiers, CLAUDE.md §3) : l'identité « tunnel de lumière » partout, les 5 événements spectaculaires, le Living Museum.
+- **Meymate = les jeux** (et le hors ligne) : deux nouveaux jeux pour les familles, les sons, la simulation de réseau pour la démo.
+- **Hayaty = le musée et l'application** : contrats, frise « machine à remonter le temps », musée qui s'éclaire, mode jury, intégration et relecture.
+
+Signature visuelle (DESIGN §11) : le **tunnel de lumière** (`src/app/LightTunnel.tsx`) et le **Portail**. Déjà en place (HA-10, fusionné) : page d'entrée « le Wi-Fi devient tunnel », saut de lumière entre les pages, spectacle de coupure réseau, barre de traversée, 4 portes (ordinateur) + barre du bas de Khadije (téléphone), pages `#/play` (Jeux) et `#/passport` (Carnet).
+
+### 7.1 Ordre et dépendances
+
+| Étape | Quoi | Qui |
+|---|---|---|
+| 1 | **HA-11** : contrats et routes v2 (petite PR, à fusionner en premier) | Hayaty |
+| 2 | Tout le reste en parallèle, avec les mocks | Tous |
+| 3 | Intégration toutes les 2 h (`build && preview`, coupure réelle) | Hayaty + l'auteur de la PR |
+| fin − 3 h | **Gel** : corrections, polish, répétition de la démo v2 (DEMO_AND_TESTS §5) | Tous |
+
+Seule attente : **HA-11** pour ME-6, ME-7 et ME-9 (nouveaux types). En attendant, Meymate peut commencer l'écran avec ses propres types locaux, puis passer aux contrats.
+
+### 7.2 Khadije — design (tous les fichiers) + `journey/`, `living/`
+
+| ID | P | Tâche | Critères | Prêt quand |
+|---|---|---|---|---|
+| KH-6 | P1 | **Unifier le design v2** : la signature « tunnel de lumière » sur tous les écrans (musée, salles, fiche, frise, jeux, carnet). Une micro-interaction sur chaque bouton (au survol/appui : une traînée de lumière le traverse, il « s'enfonce » légèrement). Un seul point focal par écran (DESIGN §8). | O, R | Revue d'équipe de 10 min sur téléphone ; T-15 |
+| KH-7 | P1 | **Les 5 événements deviennent des scènes** de 1 à 2 s, chacune avec **une icône + une phrase** (critère clarté) : 🌊 Remous : l'eau monte sur les bords de l'écran + tremblement ; 🌑 Tunnel : l'écran plonge dans le tunnel de lumière, les traînées défilent ; 🇬🇧 Contrôle : un tampon « UK BORDER » s'abat et les textes basculent en anglais comme un **tableau d'affichage de gare** (lettres qui tournent) ; 🇫🇷 Retour : lever de soleil, les lettres rebasculent en français ; 🎲 Pause : la carte lanterne s'ouvre et mène à `#/play`. | O, C, R | Les 5 en auto et en manuel ; mouvement réduit = fondu simple ; T-07, T-08 |
+| KH-8 | P1 | **Living Museum v2** : les 3 reliques se manipulent (glisser pour tourner, maintenir pour « activer » : la relique s'illumine et raconte sa découverte en une phrase sourcée). | O, F, I | Jouable au doigt et au clavier ; T-12 |
+| KH-9 | P2 | **Écrans d'état soignés** : chargement (le Portail), page vide, erreur de sync (toujours un message positif et clair). | C | Aucun écran blanc, aucun message technique |
+| KH-10 | — | Recette design : captures 375 px et 1280 px de chaque écran, passage complet au clavier, contraste ≥ 4,5:1, `prefers-reduced-motion`. | C | T-15 coché en entier |
+
+Prompt :
+```
+Je suis Khadije, responsable du design (accès à tous les fichiers, CLAUDE.md §3). Lis CLAUDE.md, docs/CHALLENGE.md, docs/PRD.md §12, docs/TASKS.md §7 et docs/DESIGN.md en entier (surtout §11, « tunnel de lumière »).
+Commence KH-7 (les 5 événements deviennent des scènes), puis KH-6. Réutilise src/app/LightTunnel.tsx et les variables de tokens.css. Quand je modifie le fichier d'un autre membre, je garde son fonctionnement (contrats, StorageService, hors ligne, textes via language.t()) et je le dis dans ma PR. Uniquement transform et opacity, une seule animation continue par écran, prefers-reduced-motion respecté.
+Pour chaque écran, écris d'abord le brief en 3 phrases (DESIGN §10) et attends mon accord. Termine par le rapport de CLAUDE.md §11.
+```
+
+### 7.3 Meymate — jeux (`games/`, `content/games.ts`) + `offline/`, `api/`
+
+| ID | P | Tâche | Critères | Prêt quand |
+|---|---|---|---|---|
+| ME-6 | P1 | **Duel face à face** (`#/duel`, composant `FaceOffDuel`) : le téléphone posé à plat entre deux joueurs, l'écran coupé en deux moitiés **à l'endroit pour chacun** (une moitié tournée de 180°). Une question au centre (« Laquelle est la plus ancienne ? », « Vrai ou faux ? ») tirée du contenu du musée et du quiz ; **le premier qui tape la bonne réponse gagne la manche**, une mauvaise réponse bloque 1 s. 7 manches, score animé, revanche. Pendant le contrôle britannique (langue EN), les questions passent en anglais : c'est le **défi bilingue** du texte officiel. Score via `storage.addScore({ game: "duel", … })`. | O, F, I | Jouable à deux sur un téléphone ; logique pure testée (manches, blocage, vainqueur) ; T-16 |
+| ME-7 | P1 | **Lampe torche** (`#/torch`, composant `TorchHunt`) — l'idée « trouve l'objet », améliorée : une scène sombre (un entrepôt du musée en SVG), **le doigt ou la souris devient une lampe torche** qui éclaire un cercle. Consigne : « Trouve le premier smartphone (2007) ». Les objets à trouver sont **les reliques du musée** (`content/museum.ts`, avec leur année). 30 s par niveau, 3 étoiles, un indice (la lampe s'élargit), 5 niveaux. Clavier : flèches pour déplacer la lampe, Entrée pour choisir. Mouvement réduit : la lampe est plus large et ne tremble pas. | O, F, I | Jouable au doigt, à la souris et au clavier ; T-17 |
+| ME-8 | P2 | **Sons générés** par le navigateur (Web Audio, **aucun fichier**) : clic de portail, bonne/mauvaise réponse, grondement du tunnel. **Coupés par défaut**, un bouton « Son » les active (choix gardé via `StorageService` préférences si Hayaty ajoute le champ, sinon en mémoire). | O | Aucun son sans action de l'utilisateur ; aucune ressource externe |
+| ME-9 | P1 | **Simulation de réseau pour la démo** : `network.simulate("offline" \| "degraded" \| null)` (contrat ajouté par Hayaty en HA-11). L'état simulé est **toujours affiché comme simulé** (« Simulation : hors ligne »), et la sync se comporte comme en vrai (elle attend). En mode **dégradé** réel ou simulé : envoi de la file reporté, sondes espacées. | H, C | Tests Vitest de `simulate` ; T-18 |
+| ME-10 | — | T-14 complet (hors ligne → jouer → retour en ligne → file vidée, sur Vercel) et décision **D-1** (stockage de `api/sync`) écrite dans ARCHITECTURE §6.4. | H | T-14 coché |
+
+Prompt :
+```
+Je suis Meymate : les jeux (src/modules/games/, src/content/games.ts, public/images/games/) et le hors ligne (src/modules/offline/, api/, public/icons/). Lis CLAUDE.md, docs/CHALLENGE.md, docs/PRD.md §12, docs/TASKS.md §7 et docs/DESIGN.md (§11 « tunnel de lumière »).
+Commence ME-6 (Duel face à face), puis ME-7 (Lampe torche). Écris d'abord la logique pure (manches, scores, minuterie) avec ses tests Vitest, puis l'écran. Exporte les composants depuis src/modules/games/index.ts avec les props ({ services: AppServices; onExit(): void }). Les questions et objets viennent du contenu existant (aucun fait inventé, sources conservées ; après 2026 = « Projection fictive »). Sauvegarde uniquement via StorageService. Si le contrat (ScoreEntry.game, network.simulate) n'est pas encore dans master, demande à Hayaty (HA-11) et continue avec des types locaux.
+Pour chaque écran, écris d'abord le brief en 3 phrases (DESIGN §10) et attends mon accord. Termine par le rapport de CLAUDE.md §11.
+```
+
+### 7.4 Hayaty — `museum/`, `app/`, `shared/`, `integration/`, `content/museum.ts`, configs, docs
+
+| ID | P | Tâche | Critères | Prêt quand |
+|---|---|---|---|---|
+| HA-10 | P1 | ✅ Coque v2 : page d'entrée « le Wi-Fi devient tunnel », saut entre les pages, spectacle de coupure réseau, barre de traversée, 4 portes, `#/play`, `#/passport` | O, C, R, H | Fusionné (PR #31) |
+| HA-11 | P0 | **Contrats et routes v2** : `ScoreEntry.game` += `"duel" \| "torch"` ; `NetworkService.simulate(state \| null)` + `isSimulated()` ; mocks à jour ; routes `#/duel`, `#/torch` (placeholders jusqu'aux PR de Meymate) ; ARCHITECTURE §3, §4, §5 | — | `build` + tests verts ; PR fusionnée **avant** les autres |
+| HA-12 | P1 | **Frise « machine à remonter le temps »** : une grande molette (glisser, molette, flèches) ; l'année en très grand ; la relique de l'année se transforme ; après 2026, tout devient **hologramme** pointillé avec « Projection fictive ». | O, I | Clavier complet ; projections toujours étiquetées |
+| HA-13 | P1 | **Le musée qui s'éclaire** (DESIGN §5.4) : chaque salle s'allume selon les fiches vues (`completedExhibitions`) ; ouvrir une fiche = la relique « se révèle » (halo + tracé du dessin). | O, I | Visible après 1, 2, 4 fiches |
+| HA-14 | P1 | **Mode jury** (`#/demo`, bouton discret « Démo 3 min ») : visite guidée qui enchaîne les 5 événements (`journey.trigger`), une relique, un jeu, puis la coupure (avec `network.simulate`, affichée « Simulation »). Plan B si le Wi-Fi de la salle pose problème. | R, C | Démo complète en 3 min sans toucher au Wi-Fi |
+| HA-15 | P1 | **Intégrer** les PR de Khadije et Meymate : `#/duel`, `#/torch` dans `#/play`, l'activité « Activités » de la barre du bas, et des tampons du Carnet (duel gagné, 3 étoiles à la lampe). Pause en famille → `#/play`. | I, F | T-16, T-17 en `preview` hors ligne |
+| HA-16 | — | Relecture et fusion (ordre : HA-11 → Meymate → Khadije → Hayaty), tests T-01 à T-20, README pour le jury, démo v2 répétée. | — | DEMO_AND_TESTS coché |
+
+Prompt :
+```
+Je suis Hayaty. Lis CLAUDE.md, docs/CHALLENGE.md, docs/PRD.md §12, docs/TASKS.md §7, docs/ARCHITECTURE.md et docs/DESIGN.md (§11).
+Commence HA-11 (contrats et routes v2) : c'est une petite PR à fusionner en premier pour débloquer Meymate. Puis HA-12 (frise machine à remonter le temps). Ne modifie aucun module d'un autre membre. Pour chaque écran, écris d'abord le brief en 3 phrases (DESIGN §10) et attends mon accord. Termine par le rapport de CLAUDE.md §11.
+```
+
+### 7.5 Règle d'or v2
+
+Mieux vaut **4 effets parfaits** que 10 à moitié finis. Au gel (fin − 3 h), tout ce qui n'est pas fini et testé hors ligne est retiré de la démo. Ne pas s'étonner soi-même : **le test, c'est qu'un inconnu comprenne l'écran en 3 secondes.**

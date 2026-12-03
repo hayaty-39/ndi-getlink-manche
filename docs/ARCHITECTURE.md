@@ -284,7 +284,7 @@ export interface QuizQuestion {
 |---|---|---|
 | `journey` (Khadije) | `JourneyExperience`, `createJourneyController` | `JourneyExperience({ services: AppServices; onExit(): void; onOpenActivity(t: "treasure" \| "quiz"): void })` · `createJourneyController(services: Pick<Services,"language"\|"network">): JourneyController` |
 | `living` (Khadije) | `LivingMuseum` | `LivingMuseum({ services: Services })` |
-| `games` (Meymate) | `TreasureHunt`, `FamilyChallenge` | `({ services: Services; onExit(): void })` |
+| `games` (Meymate) | `TreasureHunt`, `FamilyChallenge` ; v2 : `FaceOffDuel` (ME-6), `TorchHunt` (ME-7) | `({ services: Services; onExit(): void })` |
 | `offline` (Meymate) | `createOfflineServices` | `(language: LanguageService): Pick<Services,"storage"\|"network"\|"sync"\|"offline">` |
 | `museum` (Hayaty) | `MuseumHome`, `MuseumRooms`, `Timeline`, `JourneyLauncher` | reçoivent `services: AppServices` |
 
@@ -301,6 +301,10 @@ Seul `src/integration/` importe plusieurs modules ensemble.
 | `#/living` | Living Museum |
 | `#/hunt` | Chasse au trésor |
 | `#/quiz` | Quiz famille |
+| `#/play` | Jeux : « Pause en famille », une porte par jeu (v2, Hayaty) |
+| `#/passport` | Carnet de voyage : tampons + état de la synchronisation (v2, Hayaty) |
+| `#/duel` · `#/torch` | Duel face à face · Lampe torche (v2, Meymate ; routes ajoutées en HA-11) |
+| `#/demo` | Mode jury de 3 minutes (v2, Hayaty, HA-14) |
 
 `lastVisitedPage` (dans `ProgressData`) est mis à jour par le routeur (Hayaty).
 
@@ -352,3 +356,22 @@ Seul `src/integration/` importe plusieurs modules ensemble.
 | Ajouter une route | Demande à Hayaty |
 | Ajouter des textes | `registerMessages` dans mon module |
 | Besoin d'un fichier hors de mon périmètre | Voir `CLAUDE.md` §12 |
+
+## 9. Changements prévus en version 2 (HA-11, Hayaty)
+
+À faire en premier, en une petite PR (voir `docs/TASKS.md` §7.1) :
+
+```ts
+// storage.ts
+game: "treasure" | "quiz" | "duel" | "torch";
+
+// network.ts
+export interface NetworkService {
+  // … inchangé …
+  /** Démo : force un état ("offline" | "degraded"), null = retour au réel. Toujours affiché comme simulé. */
+  simulate(state: Exclude<ConnectionState, "online"> | null): void;
+  isSimulated(): boolean;
+}
+```
+
+Les mocks (`src/shared/mocks/`) sont mis à jour dans la même PR. Meymate implémente `simulate` dans `createNetworkService` (ME-9). L'application (`src/app/`) affiche « Simulation » à côté de la balise quand `isSimulated()` est vrai.
