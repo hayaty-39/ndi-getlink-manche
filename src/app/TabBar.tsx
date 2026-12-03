@@ -33,6 +33,8 @@ function activeIndex(route: Route): number | null {
     case "quiz":
     case "play":
     case "passport":
+    case "duel":
+    case "torch":
       return 4;
     default:
       return null;

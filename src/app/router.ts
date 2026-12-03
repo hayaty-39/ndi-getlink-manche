@@ -16,7 +16,10 @@ export type Route =
   | { name: "hunt" }
   | { name: "quiz" }
   | { name: "play" }
-  | { name: "passport" };
+  | { name: "passport" }
+  | { name: "duel" }
+  | { name: "torch" }
+  | { name: "demo" };
 
 const STATIC: Record<string, Route> = {
   "/": { name: "home" },
@@ -28,6 +31,9 @@ const STATIC: Record<string, Route> = {
   "/quiz": { name: "quiz" },
   "/play": { name: "play" },
   "/passport": { name: "passport" },
+  "/duel": { name: "duel" },
+  "/torch": { name: "torch" },
+  "/demo": { name: "demo" },
 };
 
 /** "#/room/inventions" → "/room/inventions" ; vide → "/". */

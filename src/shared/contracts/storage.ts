@@ -12,7 +12,7 @@ export interface ProgressData {
 
 export interface ScoreEntry {
   id: string;                           // uuid généré par l'appelant
-  game: "treasure" | "quiz";
+  game: "treasure" | "quiz" | "duel" | "torch";   // duel, torch : v2 (ME-6, ME-7)
   label: string;                        // ex. nom d'équipe
   score: number;
   correct: number;

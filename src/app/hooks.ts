@@ -8,11 +8,15 @@ export function useLang(services: AppServices) {
   return lang;
 }
 
-/** État de la connexion (online / degraded / offline). */
+/**
+ * État de la connexion (online / degraded / offline).
+ * Re-rend à CHAQUE notification, même si l'état ne change pas : début ou fin d'une simulation
+ * avec le même état (ex. réel hors ligne → simulé hors ligne) doit mettre à jour le badge « Simulation ».
+ */
 export function useConnection(services: AppServices): ConnectionState {
-  const [state, setState] = useState(services.network.getState());
-  useEffect(() => services.network.subscribe(setState), [services]);
-  return state;
+  const [snapshot, setSnapshot] = useState(() => ({ state: services.network.getState() }));
+  useEffect(() => services.network.subscribe((state) => setSnapshot({ state })), [services]);
+  return snapshot.state;
 }
 
 /** État de la file de synchronisation. */

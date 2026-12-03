@@ -1,0 +1,36 @@
+/* #/demo — simulation de réseau pour le jury (HA-11). */
+.demo { display: grid; gap: var(--space-4); max-width: 720px; margin: 0 auto; }
+.demo__eyebrow {
+  margin: 0;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+.demo__title { font-size: clamp(2.25rem, 9vw, 3.5rem); line-height: 1.05; }
+.demo__lead, .demo__note { margin: 0; color: var(--ink-300); }
+.demo__choices { display: flex; flex-wrap: wrap; gap: var(--space-3); margin-top: var(--space-2); }
+.demo__choice {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 52px;
+  padding: 0 var(--space-6);
+  border: 1.5px solid var(--border);
+  border-radius: 999px;
+  background: none;
+  color: var(--ink-100);
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out);
+}
+.demo__choice:active { transform: scale(0.97); }
+.demo__choice[aria-pressed="true"] { border-color: var(--gold-400); background: var(--surface-strong); }
+.demo__dot { width: 10px; height: 10px; border-radius: 50%; background: var(--signal-online); }
+.demo__dot[data-state="degraded"] { background: var(--signal-degraded); }
+.demo__dot[data-state="offline"] { background: var(--signal-offline); }
+.demo__now { margin: 0; font-weight: 600; }
+@media (prefers-reduced-motion: reduce) {
+  .demo__choice { transition: none; }
+}
