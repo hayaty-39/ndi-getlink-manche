@@ -12,21 +12,43 @@
 
 | ID | Test | Étapes | Attendu | Responsable | Résultat |
 |---|---|---|---|---|---|
-| T-01 | Build et types | `npm run build` | Aucune erreur TypeScript strict | Tous (avant PR) | ☐ |
-| T-02 | Logique pure | `npm test` | Tests Vitest verts (points/indices, chrono, file de sync, séquence d'événements) | Tous | ☐ |
-| T-03 | PWA installable, zéro requête externe | Ouvrir `preview` en ligne ; DevTools → Application → Manifest ; Network | Manifest valide, SW actif, installation proposée, **aucune requête hors origine** | Meymate | ☐ |
+| T-01 | Build et types | `npm run build` | Aucune erreur TypeScript strict | Tous (avant PR) | ✅ 03/12 Hayaty |
+| T-02 | Logique pure | `npm test` | Tests Vitest verts (points/indices, chrono, file de sync, séquence d'événements) | Tous | ✅ 03/12 Hayaty (139 tests ; jeux non livrés) |
+| T-03 | PWA installable, zéro requête externe | Ouvrir `preview` en ligne ; DevTools → Application → Manifest ; Network | Manifest valide, SW actif, installation proposée, **aucune requête hors origine** | Meymate | ◐ en ligne : manifeste + 0 requête externe ; SW à vérifier dans Chrome |
 | T-04 | Préchargement | Ouvrir en ligne, attendre | `OfflineService` passe à `ready` ; ressources visibles dans Cache Storage | Meymate | ☐ |
 | T-05 | Coupure réelle + actualisation | Couper Internet, actualiser (F5) sur plusieurs routes | L'app se charge, aucun écran blanc, images et polices présentes | Meymate / Hayaty | ☐ |
-| T-06 | Musée hors ligne | Hors ligne : parcourir 3 salles, 12 fiches, la frise | Tout s'affiche, images locales, projections étiquetées | Hayaty | ☐ |
+| T-06 | Musée hors ligne | Hors ligne : parcourir 3 salles, 12 fiches, la frise | Tout s'affiche, images locales, projections étiquetées | Hayaty | ◐ en ligne seulement |
 | T-07 | Traversée automatique | Démarrer la traversée hors ligne | Les 5 événements se déclenchent dans l'ordre avec le bon effet | Khadije | ☐ |
-| T-08 | Panneau démo | Déclencher chaque événement à la main, hors ligne | Chacun marche, dans n'importe quel ordre, sans casser l'état | Khadije | ☐ |
-| T-09 | Langue FR/EN | `UK_CONTROL` puis `FRANCE_RETURN` ; bascule manuelle ; actualiser hors ligne | EN puis FR automatiquement ; choix conservé après refresh ; `<html lang>` à jour ; aucune clé de traduction visible | Hayaty | ☐ |
+| T-08 | Panneau démo | Déclencher chaque événement à la main, hors ligne | Chacun marche, dans n'importe quel ordre, sans casser l'état | Khadije | ◐ en ligne seulement |
+| T-09 | Langue FR/EN | `UK_CONTROL` puis `FRANCE_RETURN` ; bascule manuelle ; actualiser hors ligne | EN puis FR automatiquement ; choix conservé après refresh ; `<html lang>` à jour ; aucune clé de traduction visible | Hayaty | ◐ en ligne seulement |
 | T-10 | Chasse au trésor | Hors ligne : 5 énigmes, indices, badges, objet secret | 100 pts − 20 par indice (min 20) ; badges ; écran final avec score | Oumar | ☐ |
 | T-11 | Quiz famille | Hors ligne : 18 questions, chrono 20 s, 2 équipes | Alternance des tours, scores, équipe gagnante, résultats FR et EN | Oumar | ☐ |
-| T-12 | Living Museum | Hors ligne : 3 objets interactifs | Réagissent au clic/clavier, détails affichés | Khadije | ☐ |
-| T-13 | Sauvegarde | Jouer, actualiser hors ligne | Progression, énigmes résolues, scores, dernière page conservés | Meymate | ☐ |
+| T-12 | Living Museum | Hors ligne : 3 objets interactifs | Réagissent au clic/clavier, détails affichés | Khadije | ◐ en ligne seulement |
+| T-13 | Sauvegarde | Jouer, actualiser hors ligne | Progression, énigmes résolues, scores, dernière page conservés | Meymate | ◐ en ligne seulement |
 | T-14 | Synchronisation | Hors ligne : jouer (file > 0) ; rétablir Internet ; puis refaire avec le serveur injoignable | Reconnexion → `POST /api/sync` → file vidée, pas de doublon ; serveur injoignable → file **conservée**, erreur visible, aucun faux succès | Meymate | ☐ |
-| T-15 | Accessibilité et responsive | Clavier seul ; mobile 360 px ; `prefers-reduced-motion` ; contraste | Tout atteignable au clavier, focus visible, contraste ≥ 4,5:1, tremblement désactivé si réduit, pas de scroll horizontal | Khadije / Hayaty | ☐ |
+| T-15 | Accessibilité et responsive | Clavier seul ; mobile 360 px ; `prefers-reduced-motion` ; contraste | Tout atteignable au clavier, focus visible, contraste ≥ 4,5:1, tremblement désactivé si réduit, pas de scroll horizontal | Khadije / Hayaty | ◐ 360/1280 px, contraste, clavier (accueil) ; reste à faire |
+
+Légende : ✅ fait et réussi · ◐ fait en partie (voir le journal) · ☐ pas encore fait.
+
+### Journal des tests
+
+**03/12/2026 — Hayaty (avec Claude Code)** · PC Windows · navigateur intégré de Claude (Chromium) · `npm run build && npm run preview` · **en ligne uniquement** : le Service Worker ne s'enregistre pas dans ce navigateur, donc **aucun test hors ligne n'a été fait**.
+
+| Test | Ce qui a été vérifié | Résultat |
+|---|---|---|
+| T-01 | `npm run build` (tsc strict + vite build) | OK, 33 fichiers précachés |
+| T-02 | `npm test` | OK, 13 fichiers, 139 tests. Pas encore de tests de points/indices ni de chrono : les jeux (OU-2) ne sont pas sur `master` |
+| T-03 | Manifeste généré avec les 4 icônes ; toutes les ressources chargées sont de la même origine | OK pour « zéro requête externe ». SW actif et installation : **à faire dans Chrome** |
+| T-06 | 3 salles, 12 fiches, frise : 12 reliques chargées, étiquette « Projection fictive » sur 2038, 2042, 2046 | OK en ligne. **Hors ligne à faire** |
+| T-08 | Les 5 boutons du panneau démo : tremblement, thème sombre, anglais, français, pause en famille → `#/hunt` | OK en ligne. **Hors ligne à faire** (Khadije) |
+| T-09 | `UK_CONTROL` → EN, `FRANCE_RETURN` → FR, `<html lang>` à jour ; bascule manuelle conservée après F5 (IndexedDB) ; 23 routes × FR/EN sans clé de traduction visible | OK en ligne. **F5 hors ligne à faire** |
+| T-12 | Les 3 reliques du Living Museum se réveillent | OK en ligne. Clavier et hors ligne à faire (Khadije) |
+| T-13 | Langue, fiches vues et dernière page conservées après F5 | OK en ligne. **Hors ligne, énigmes et scores à faire** (jeux absents) |
+| T-15 | 23 routes à 360 px et 10 routes à 1280 px sans scroll horizontal ; contrastes des couleurs du système ≥ 7:1 ; Tab sur l'accueil : ordre logique, focus visible | Partiel. Reste : clavier sur les autres écrans, `prefers-reduced-motion`, vrai téléphone |
+
+**Pas encore faits** : T-04, T-05, T-07 (traversée automatique de 5 min, couverte par les tests Vitest de Khadije mais pas regardée en vrai), T-10, T-11 (jeux d'Oumar pas sur `master`), T-14 (demande un déploiement Vercel).
+
+**Bon à savoir pour les tests en local** : `npm run preview` ne sert pas les fonctions `api/`. La balise de connexion affiche donc « Hors ligne » même avec Internet, et la file de sync reste en attente. C'est le comportement honnête attendu : la vraie synchronisation se teste sur l'URL Vercel.
 
 ## 3. Checklists
 
@@ -52,5 +74,7 @@ Déroulé :
 8. **Sauvegarde (0:20)** : actualiser, la progression est conservée.
 9. **Reconnexion (0:30)** : rétablir Internet, montrer la file de synchronisation qui se vide (avec le vrai endpoint).
 10. **Conclusion (0:10)** : « La traversée ne coupe pas l'expérience, elle devient l'expérience. »
+
+**État au 03/12** : l'étape 7 (jeux) n'est pas jouable tant que la PR d'Oumar n'est pas fusionnée ; sans elle, passer directement de l'étape 6 à l'étape 8. L'étape 9 n'est possible que sur l'URL Vercel (pas avec `npm run preview`).
 
 Si la sync ne répond pas : l'app doit afficher l'erreur et garder la file. **On le dit honnêtement au jury** plutôt que de le cacher.
