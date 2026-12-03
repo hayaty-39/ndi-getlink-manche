@@ -9,6 +9,8 @@ export const PROBE_TIMEOUT_MS = 3_000;
 // Avec 1,5 s, la balise affichait « Connexion faible » sur une bonne connexion. Reste sous PROBE_TIMEOUT_MS (3 s).
 export const DEGRADED_AFTER_MS = 2_500;
 export const PROBE_INTERVAL_MS = 30_000;
+/** En mode dégradé (réel ou simulé), les sondes sont espacées pour ne pas charger un réseau déjà lent. */
+export const DEGRADED_PROBE_INTERVAL_MS = 60_000;
 
 /** Corps attendu de GET /api/health (voir api/health.ts). */
 export interface HealthBody {

@@ -6,6 +6,9 @@
  *   d'une réponse 200 valide. Toute autre issue (réseau coupé, timeout, 4xx, 5xx, réponse
  *   invalide) : la file est gardée, lastError est renseigné, nouvel essai plus tard (backoff).
  * - Déclenchement automatique : au démarrage, au retour du réseau, après chaque ajout.
+ * - Le réseau vu est celui de NetworkService, simulation de démo comprise (ME-9) : hors ligne simulé,
+ *   la file attend comme en vrai ; dégradé (réel ou simulé), l'envoi automatique est reporté
+ *   d'au moins DEGRADED_FLUSH_DELAY_MS (un envoi demandé par flush() part tout de suite).
  * - Progression : seul le DERNIER instantané compte ; un nouvel instantané remplace les
  *   précédents encore en attente (pas ceux en cours d'envoi). Les scores ne sont jamais fusionnés.
  */
@@ -22,6 +25,8 @@ import type { SyncQueueBackend } from "./queueBackend";
 
 export const SYNC_ENDPOINT = "/api/sync";
 export const OFFLINE_ERROR = "offline: queue kept on device";
+/** Réseau dégradé : délai minimal avant un envoi automatique. */
+export const DEGRADED_FLUSH_DELAY_MS = 15_000;
 
 export interface SyncServiceOptions {
   backend: SyncQueueBackend;
@@ -37,6 +42,8 @@ export interface SyncServiceOptions {
   backoffMaxMs?: number;
   /** Délai entre un ajout et l'envoi automatique (regroupe les écritures rapprochées). */
   debounceMs?: number;
+  /** Délai minimal d'un envoi automatique quand le réseau est dégradé. */
+  degradedDelayMs?: number;
   /** false : aucun envoi automatique (tests, pages dev). */
   autoFlush?: boolean;
   newId?: () => string;
@@ -79,6 +86,7 @@ export function createSyncService(options: SyncServiceOptions): RealSyncService 
   const backoffBaseMs = options.backoffBaseMs ?? 2_000;
   const backoffMaxMs = options.backoffMaxMs ?? 60_000;
   const debounceMs = options.debounceMs ?? 1_000;
+  const degradedDelayMs = options.degradedDelayMs ?? DEGRADED_FLUSH_DELAY_MS;
   const autoFlush = options.autoFlush ?? true;
 
   const emitter = createEmitter<SyncStatus>();
@@ -96,19 +104,21 @@ export function createSyncService(options: SyncServiceOptions): RealSyncService 
   };
   const refreshPending = async () => update({ pending: await backend.count() });
   const isOffline = () => network?.getState() === "offline";
+  const isDegraded = () => network?.getState() === "degraded";
 
   const clearTimer = () => {
     if (timer !== null) clearTimeout(timer);
     timer = null;
   };
-  /** Programme un envoi automatique (remplace celui déjà prévu). */
+  /** Programme un envoi automatique (remplace celui déjà prévu) ; reporté si le réseau est dégradé. */
   const schedule = (delayMs: number) => {
     if (!autoFlush || disposed) return;
     clearTimer();
+    const delay = isDegraded() ? Math.max(delayMs, degradedDelayMs) : delayMs;
     timer = setTimeout(() => {
       timer = null;
       if (!isOffline()) void flush();
-    }, delayMs);
+    }, delay);
   };
   const backoffDelay = () => Math.min(backoffMaxMs, backoffBaseMs * 2 ** Math.max(0, failures - 1));
 

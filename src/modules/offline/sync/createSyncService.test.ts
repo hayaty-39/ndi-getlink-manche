@@ -6,6 +6,7 @@ import { createMemorySyncStore } from "../../../../api/_lib/syncStores";
 import { createMemoryBackend } from "../storage/backend";
 import { createIdbStorage } from "../storage/createIdbStorage";
 import { offlineMessages } from "../offline.messages";
+import { createNetworkService } from "../network/createNetworkService";
 import { createMemoryQueueBackend } from "./queueBackend";
 import { createSyncService, OFFLINE_ERROR, type RealSyncService } from "./createSyncService";
 
@@ -249,5 +250,64 @@ describe("offlineMessages", () => {
     for (const lang of ["fr", "en"] as const) {
       for (const v of Object.values(offlineMessages[lang])) expect(v.trim()).not.toBe("");
     }
+  });
+});
+
+describe("createSyncService : réseau simulé et dégradé (ME-9)", () => {
+  it("hors ligne simulé : la file attend comme en vrai ; fin de simulation : elle part", async () => {
+    vi.useFakeTimers();
+    const server = serverFetch(createMemorySyncStore());
+    const network = createNetworkService({
+      probeOnStart: false,
+      intervalMs: 0,
+      env: {
+        isOnline: () => true,
+        isHidden: () => false,
+        connectionEvents: null,
+        visibilityEvents: null,
+        now: () => 0,
+        fetch: async () => new Response(JSON.stringify({ ok: true, service: "timeportal", time: 1 })),
+      },
+    });
+    network.simulate("offline");
+    const sync = make({ backend: createMemoryQueueBackend(), fetch: server.fetchImpl, network, autoFlush: true, debounceMs: 0 });
+    await sync.enqueue({ kind: "score", payload: {} });
+    await vi.advanceTimersByTimeAsync(5_000);
+    expect(server.calls).toHaveLength(0);
+    const manual = await sync.flush();
+    expect(manual.ok).toBe(false);
+    expect(manual.error).toBe(OFFLINE_ERROR);
+    expect(sync.getStatus().pending).toBe(1);
+
+    network.simulate(null);
+    await vi.advanceTimersByTimeAsync(10);
+    await vi.waitFor(() => expect(sync.getStatus().pending).toBe(0));
+    expect(server.calls).toHaveLength(1);
+    network.dispose();
+  });
+
+  it("dégradé : l'envoi automatique est reporté, flush() part tout de suite", async () => {
+    vi.useFakeTimers();
+    const server = serverFetch(createMemorySyncStore());
+    const network = fakeNetwork("degraded");
+    const sync = make({
+      backend: createMemoryQueueBackend(),
+      fetch: server.fetchImpl,
+      network,
+      autoFlush: true,
+      debounceMs: 1_000,
+      degradedDelayMs: 15_000,
+    });
+    await sync.enqueue({ kind: "score", payload: {} });
+    await vi.advanceTimersByTimeAsync(14_000);
+    expect(server.calls).toHaveLength(0);
+    await vi.advanceTimersByTimeAsync(1_100);
+    await vi.waitFor(() => expect(sync.getStatus().pending).toBe(0));
+    expect(server.calls).toHaveLength(1);
+
+    await sync.enqueue({ kind: "score", payload: {} });
+    const res = await sync.flush();
+    expect(res.ok).toBe(true);
+    expect(server.calls).toHaveLength(2);
   });
 });

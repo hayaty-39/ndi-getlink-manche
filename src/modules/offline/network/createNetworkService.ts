@@ -5,16 +5,21 @@
  *   Échec (réseau, statut ≠ 2xx, corps invalide) -> "offline" ;
  *   timeout alors que navigator.onLine est vrai -> "degraded" (réseau lent : la sync est tentée) ;
  *   réponse valide en plus de 2,5 s -> "degraded" ; sinon "online".
- * - Écoute des événements online/offline, sonde au démarrage, toutes les 30 s
- *   (sauté quand l'onglet est caché) et au retour sur l'onglet.
+ * - Écoute des événements online/offline, sonde au démarrage, toutes les 30 s (60 s en mode dégradé,
+ *   réel ou simulé ; sauté quand l'onglet est caché) et au retour sur l'onglet.
+ * - Simulation de démo (ME-9, contrat NetworkSimulation) : simulate("offline" | "degraded") impose l'état
+ *   vu par TOUS les abonnés (écran ET file de sync) ; probe() renvoie alors l'état simulé sans requête.
+ *   L'état réel continue d'être suivi en silence ; simulate(null) le rend et relance une vraie sonde.
+ *   L'écran affiche toujours « Simulation » quand isSimulated() est vrai (src/app).
  *
  * Seul appel réseau autorisé avec POST /api/sync (CLAUDE.md §6) : même origine uniquement.
  */
-import type { ConnectionState, NetworkService } from "../../../shared/contracts";
+import type { ConnectionState, NetworkService, NetworkSimulation, SimulatedState } from "../../../shared/contracts";
 import { createEmitter } from "../../../shared/utils/emitter";
 import {
   classifyProbe,
   DEGRADED_AFTER_MS,
+  DEGRADED_PROBE_INTERVAL_MS,
   HEALTH_PATH,
   isHealthBody,
   PROBE_INTERVAL_MS,
@@ -40,11 +45,13 @@ export interface NetworkServiceOptions {
   degradedAfterMs?: number;
   /** 0 désactive la sonde périodique. */
   intervalMs?: number;
+  /** Intervalle des sondes en mode dégradé (par défaut 60 s). */
+  degradedIntervalMs?: number;
   /** Sonde immédiate à la création (par défaut true). */
   probeOnStart?: boolean;
 }
 
-export interface RealNetworkService extends NetworkService {
+export interface RealNetworkService extends NetworkService, NetworkSimulation {
   /** Retire les écouteurs et la minuterie (tests, rechargement à chaud). */
   dispose(): void;
 }
@@ -68,20 +75,25 @@ export function createNetworkService(options: NetworkServiceOptions = {}): RealN
   const timeoutMs = options.timeoutMs ?? PROBE_TIMEOUT_MS;
   const degradedAfterMs = options.degradedAfterMs ?? DEGRADED_AFTER_MS;
   const intervalMs = options.intervalMs ?? PROBE_INTERVAL_MS;
+  const degradedIntervalMs = options.degradedIntervalMs ?? DEGRADED_PROBE_INTERVAL_MS;
 
   const emitter = createEmitter<ConnectionState>();
   // Avant la première sonde, on ne sait que ce que dit le navigateur.
   // "online" est provisoire : la sonde lancée au démarrage le confirme ou le corrige (≤ 3 s).
   let state: ConnectionState = env.isOnline() ? "online" : "offline";
+  // Simulation de démo : quand elle est active, c'est l'état vu par tout le monde.
+  let simulated: SimulatedState | null = null;
+  const current = (): ConnectionState => simulated ?? state;
   let inFlight: Promise<ConnectionState> | null = null;
   let inFlightGeneration = -1;
   // Incrémenté par l'événement "offline" : une sonde lancée avant est ignorée.
   let generation = 0;
 
+  /** Met à jour l'état RÉEL ; les abonnés ne sont prévenus que hors simulation. */
   const setState = (next: ConnectionState) => {
     if (next === state) return;
     state = next;
-    emitter.emit(state);
+    if (simulated === null) emitter.emit(state);
   };
 
   async function runProbe(): Promise<ConnectionState> {
@@ -115,7 +127,8 @@ export function createNetworkService(options: NetworkServiceOptions = {}): RealN
     }
   }
 
-  function probe(): Promise<ConnectionState> {
+  /** Sonde réelle (met à jour l'état réel) ; renvoie l'état vu par l'application. */
+  function probeReal(): Promise<ConnectionState> {
     // Une sonde en cours est partagée, sauf si un événement "offline" l'a rendue obsolète.
     if (inFlight && inFlightGeneration === generation) return inFlight;
     const gen = generation;
@@ -123,7 +136,7 @@ export function createNetworkService(options: NetworkServiceOptions = {}): RealN
     inFlight = runProbe()
       .then((result) => {
         if (gen === generation) setState(result);
-        return state;
+        return current();
       })
       .finally(() => {
         if (inFlightGeneration === gen) inFlight = null;
@@ -131,37 +144,62 @@ export function createNetworkService(options: NetworkServiceOptions = {}): RealN
     return inFlight;
   }
 
+  /** En simulation, aucune requête : l'application reçoit l'état simulé. */
+  function probe(): Promise<ConnectionState> {
+    if (simulated !== null) return Promise.resolve(simulated);
+    return probeReal();
+  }
+
   const onOnline = () => {
-    void probe();
+    void probeReal();
   };
   const onOffline = () => {
     generation += 1;
     setState("offline");
   };
   const onVisibility = () => {
-    if (!env.isHidden()) void probe();
+    if (!env.isHidden()) void probeReal();
   };
 
   env.connectionEvents?.addEventListener("online", onOnline);
   env.connectionEvents?.addEventListener("offline", onOffline);
   env.visibilityEvents?.addEventListener("visibilitychange", onVisibility);
-  const interval =
-    intervalMs > 0
-      ? setInterval(() => {
-          if (!env.isHidden()) void probe();
-        }, intervalMs)
-      : null;
-  if (options.probeOnStart ?? true) void probe();
+  // Sonde périodique : le délai suivant dépend de l'état vu (dégradé = sondes espacées).
+  let periodic: ReturnType<typeof setTimeout> | null = null;
+  let disposed = false;
+  const scheduleProbe = () => {
+    if (intervalMs <= 0 || disposed) return;
+    const delay = current() === "degraded" ? Math.max(intervalMs, degradedIntervalMs) : intervalMs;
+    periodic = setTimeout(() => {
+      periodic = null;
+      if (!env.isHidden()) void probeReal();
+      scheduleProbe();
+    }, delay);
+  };
+  scheduleProbe();
+  if (options.probeOnStart ?? true) void probeReal();
 
   return {
-    getState: () => state,
+    getState: current,
     probe,
     subscribe: emitter.subscribe,
+    simulate(next) {
+      if (next === simulated) return;
+      simulated = next;
+      emitter.emit(current());
+      // Le rythme des sondes suit le nouvel état.
+      if (periodic !== null) clearTimeout(periodic);
+      scheduleProbe();
+      // Retour au réel : on vérifie tout de suite plutôt que de rendre un état peut-être ancien.
+      if (next === null) void probeReal();
+    },
+    isSimulated: () => simulated !== null,
     dispose() {
+      disposed = true;
       env.connectionEvents?.removeEventListener("online", onOnline);
       env.connectionEvents?.removeEventListener("offline", onOffline);
       env.visibilityEvents?.removeEventListener("visibilitychange", onVisibility);
-      if (interval !== null) clearInterval(interval);
+      if (periodic !== null) clearTimeout(periodic);
     },
   };
 }
