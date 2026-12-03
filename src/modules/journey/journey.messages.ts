@@ -41,6 +41,7 @@ export const journeyMessages = {
     "event.FAMILY_BREAK": "Pause en famille",
 
     "change.ROUGH_SEA": "La mer s'agite : l'écran tremble un instant.",
+    "change.ROUGH_SEA.reduced": "La mer s'agite. Le tremblement est désactivé (mouvement réduit).",
     "change.TUNNEL_ENTRY": "Le réseau s'éteint, le musée passe en mode sombre. Tout reste disponible.",
     "change.UK_CONTROL": "L'interface passe en anglais.",
     "change.FRANCE_RETURN": "La lumière revient, l'interface repasse en français.",
@@ -98,6 +99,7 @@ export const journeyMessages = {
     "event.FAMILY_BREAK": "Family break",
 
     "change.ROUGH_SEA": "The sea is choppy: the screen shakes for a moment.",
+    "change.ROUGH_SEA.reduced": "The sea is choppy. Shaking is turned off (reduced motion).",
     "change.TUNNEL_ENTRY": "The network fades out, the museum switches to dark mode. Everything stays available.",
     "change.UK_CONTROL": "The interface switches to English.",
     "change.FRANCE_RETURN": "The light comes back, the interface switches back to French.",
