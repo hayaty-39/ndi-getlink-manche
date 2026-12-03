@@ -306,7 +306,7 @@ export function TreasureHunt({ services, onExit }: TreasureHuntProps) {
               </Badge>
             </p>
             <p className="gm-solved__source">
-              <span className="gm-solved__source-label">{t("hunt.source")} :</span> {current.source}
+              <span className="gm-solved__source-label">{t("hunt.source")}</span> {current.source}
             </p>
             <Button onClick={next} icon="arrow-right">
               {justSolved.last ? t("hunt.openPortal") : t("hunt.next")}

@@ -9,6 +9,7 @@ import {
   matchScoreEntries,
   maxScoreFor,
   MAX_TEAM_NAME,
+  pluralKey,
   quizOrder,
 } from "./quizLogic";
 
@@ -104,5 +105,12 @@ describe("scores", () => {
       createdAt: 99,
     });
     expect(b).toMatchObject({ id: "id-2", label: "Dorés", score: 3, correct: 3, total: 9 });
+  });
+});
+
+describe("pluralKey", () => {
+  it("suit la règle française (0 et 1 au singulier) et anglaise (1 seul)", () => {
+    expect([0, 1, 2].map((n) => pluralKey("fr", n))).toEqual(["one", "one", "other"]);
+    expect([0, 1, 2].map((n) => pluralKey("en", n))).toEqual(["other", "one", "other"]);
   });
 });

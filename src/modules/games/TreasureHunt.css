@@ -340,5 +340,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .gm-constellation__dot { transition: none; }
+  .gm-hints__item,
+  .gm-solved { animation: none; }
   .gm-hunt .gm-final__secret { animation: gm-fade var(--dur-fast) linear both; }
 }

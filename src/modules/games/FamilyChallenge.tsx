@@ -31,6 +31,7 @@ import {
   lanternGlow,
   matchScoreEntries,
   MAX_TEAM_NAME,
+  pluralKey,
   quizOrder,
 } from "./quizLogic";
 import "./FamilyChallenge.css";
@@ -275,7 +276,7 @@ export function FamilyChallenge({ services, onExit }: FamilyChallengeProps) {
               {match.scores[team]}
             </span>
             <span className="ui-visually-hidden">
-              {t("quiz.teamScore", { team: match.teamNames[team], score: match.scores[team] })}
+              {t(`quiz.teamScore.${pluralKey(lang, match.scores[team])}`, { team: match.teamNames[team], score: match.scores[team] })}
             </span>
           </div>
         );
@@ -319,10 +320,10 @@ export function FamilyChallenge({ services, onExit }: FamilyChallengeProps) {
               <li key={team} className="gm-results__team" data-team={team} data-lit={lit(team) ? "true" : undefined}>
                 <span className="gm-results__name">{match.teamNames[team]}</span>
                 <span className="gm-results__value">
-                  {match.scores[team]} <span className="gm-results__unit">{t("quiz.points")}</span>
+                  {match.scores[team]} <span className="gm-results__unit">{t(`quiz.points.${pluralKey(lang, match.scores[team])}`)}</span>
                 </span>
                 <span className="gm-results__detail">
-                  {t("quiz.correctOf", {
+                  {t(`quiz.correctOf.${pluralKey(lang, match.correctCounts[team])}`, {
                     correct: match.correctCounts[team],
                     total: questionsPlayedBy(match, team),
                   })}

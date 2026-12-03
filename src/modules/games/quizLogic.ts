@@ -27,6 +27,12 @@ export function cleanTeamName(raw: string, fallback: string): string {
   return name === "" ? fallback : name;
 }
 
+/** Forme du pluriel : en français 0 et 1 sont au singulier, en anglais seulement 1. */
+export function pluralKey(lang: Lang, n: number): "one" | "other" {
+  if (lang === "fr") return Math.abs(n) < 2 ? "one" : "other";
+  return Math.abs(n) === 1 ? "one" : "other";
+}
+
 /** Points maximum qu'une équipe peut marquer dans cette partie. */
 export function maxScoreFor(state: QuizMatchState, team: TeamIndex): number {
   const count = state.questionIds.filter((_, i) => i % 2 === team).length;
