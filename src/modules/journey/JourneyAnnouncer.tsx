@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState, type AnimationEvent } from "react";
 import type { AppServices, JourneyEvent } from "../../shared/contracts";
-import { useServiceValue } from "./hooks";
+import { usePrefersReducedMotion, useServiceValue } from "./hooks";
 import { JourneyIcon } from "./JourneyIcon";
 import { ensureJourneyMessages } from "./journey.messages";
 import "./JourneyAnnouncer.css";
@@ -30,6 +30,10 @@ export function JourneyAnnouncer({ services }: JourneyAnnouncerProps) {
     useCallback(() => language.getLang(), [language]),
   );
   const t = (key: string) => language.t(key);
+  // Avec le mouvement réduit, l'écran ne tremble pas : le texte de ROUGH_SEA ne doit pas le dire.
+  const reducedMotion = usePrefersReducedMotion();
+  const changeKey = (type: JourneyEvent["type"]) =>
+    type === "ROUGH_SEA" && reducedMotion ? "journey.change.ROUGH_SEA.reduced" : `journey.change.${type}`;
 
   const [current, setCurrent] = useState<Announcement | null>(null);
   const [leaving, setLeaving] = useState(false);
@@ -66,7 +70,7 @@ export function JourneyAnnouncer({ services }: JourneyAnnouncerProps) {
           </span>
           <p className="jr-ann__body">
             <span className="jr-ann__title">{t(`journey.event.${type}`)}</span>
-            <span className="jr-ann__text">{t(`journey.change.${type}`)}</span>
+            <span className="jr-ann__text">{t(changeKey(type))}</span>
           </p>
           <button
             type="button"
