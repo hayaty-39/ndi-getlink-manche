@@ -4,7 +4,7 @@
  * - sinon probe() : GET /api/health?t=<now>, cache "no-store", timeout 3 s.
  *   Échec (réseau, statut ≠ 2xx, corps invalide) -> "offline" ;
  *   timeout alors que navigator.onLine est vrai -> "degraded" (réseau lent : la sync est tentée) ;
- *   réponse valide en plus de 1,5 s -> "degraded" ; sinon "online".
+ *   réponse valide en plus de 2,5 s -> "degraded" ; sinon "online".
  * - Écoute des événements online/offline, sonde au démarrage, toutes les 30 s
  *   (sauté quand l'onglet est caché) et au retour sur l'onglet.
  *
