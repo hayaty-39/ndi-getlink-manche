@@ -3,7 +3,8 @@
  * Clés disponibles pour l'interface (ex. language.t("offline.network.offline")) :
  *   offline.network.{online|offline|degraded}
  *   offline.status.{idle|preparing|ready|error}
- *   offline.sync.{nothingPending|pending|syncing|error}   (pending utilise {count})
+ *   offline.sync.{nothingPending|pending|syncing|error|received}   (pending utilise {count})
+ *   « received » = confirmé par le serveur ; on ne dit jamais « enregistré définitivement » (D-1).
  * Ton : le hors ligne n'est jamais une panne (DESIGN §2, §5.6).
  */
 export const offlineMessages = {
@@ -19,6 +20,7 @@ export const offlineMessages = {
     "sync.pending": "En attente de synchronisation : {count}",
     "sync.syncing": "Synchronisation en cours…",
     "sync.error": "Synchronisation impossible pour l'instant : vos données restent sur cet appareil",
+    "sync.received": "Reçu par le serveur",
   },
   en: {
     "network.online": "Online",
@@ -32,5 +34,6 @@ export const offlineMessages = {
     "sync.pending": "Waiting to sync: {count}",
     "sync.syncing": "Syncing…",
     "sync.error": "Sync not possible right now: your data stays on this device",
+    "sync.received": "Received by the server",
   },
 } satisfies { fr: Record<string, string>; en: Record<string, string> };

@@ -11,4 +11,4 @@ export {
   type RealNetworkService,
 } from "./network/createNetworkService";
 export { createOfflineService, type OfflineServiceOptions } from "./offline/createOfflineService";
-export { createLocalSyncService, type LocalSyncService } from "./sync/createLocalSyncService";
+export { createSyncService, type RealSyncService, type SyncServiceOptions } from "./sync/createSyncService";

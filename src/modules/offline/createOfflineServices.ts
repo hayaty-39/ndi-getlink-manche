@@ -3,7 +3,7 @@
  * Remplace les mocks sans changer les contrats :
  *   storage  -> IndexedDB "timeportal" (ME-1), met en file chaque progression/score
  *   network  -> sonde réelle /api/health (ME-2)
- *   sync     -> file réelle et persistante ; ENVOI pas encore disponible (ME-5) : flush() échoue honnêtement
+ *   sync     -> file persistante + envoi réel POST /api/sync, accusés de réception, backoff (ME-5)
  *   offline  -> vérification réelle SW + Cache Storage (ME-3)
  * `language` sert à enregistrer les textes du module (namespace "offline").
  */
@@ -14,7 +14,7 @@ import { offlineMessages } from "./offline.messages";
 import { createOfflineService } from "./offline/createOfflineService";
 import { createIdbBackend } from "./storage/backend";
 import { createIdbStorage } from "./storage/createIdbStorage";
-import { createLocalSyncService } from "./sync/createLocalSyncService";
+import { createSyncService } from "./sync/createSyncService";
 import { createIdbQueueBackend } from "./sync/queueBackend";
 
 export function createOfflineServices(
@@ -23,9 +23,9 @@ export function createOfflineServices(
   language.registerMessages("offline", offlineMessages);
 
   const open = createDbOpener();
-  const sync = createLocalSyncService({ backend: createIdbQueueBackend(open) });
-  const storage = createIdbStorage({ sync, backend: createIdbBackend(open) });
   const network = createNetworkService();
+  const sync = createSyncService({ backend: createIdbQueueBackend(open), network });
+  const storage = createIdbStorage({ sync, backend: createIdbBackend(open) });
   const offline = createOfflineService();
 
   return { storage, network, sync, offline };
