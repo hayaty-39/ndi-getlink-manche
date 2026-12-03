@@ -90,6 +90,51 @@
   cursor: pointer;
 }
 .lv-stage__relic:focus-visible { outline: 2px solid var(--gold-400); outline-offset: 6px; }
+/* KH-8 : le doigt fait tourner la relique (glisser horizontal) ; le défilement vertical de la page reste possible. */
+.lv-stage__relic {
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Plateau tournant : rotation autour de l'axe vertical, avec perspective. Retour de face en douceur au lâcher. */
+.lv-turn {
+  display: block;
+  transform: perspective(800px) rotateY(var(--lv-tilt, 0deg));
+  transition: transform 0.6s var(--ease-out);
+}
+.lv-turn[data-dragging="true"] { transition: none; }
+/* Pendant l'appui, la relique s'enfonce légèrement, comme si on la pressait. */
+.lv-stage__relic[data-holding="true"] .lv-turn {
+  transform: perspective(800px) rotateY(var(--lv-tilt, 0deg)) scale(0.96);
+  transition: transform var(--dur-slow) var(--ease-out);
+}
+
+/* Anneau doré qui se remplit pendant l'appui (24 segments qui s'allument un à un, en 0,8 s). */
+.lv-hold {
+  position: absolute;
+  z-index: 2;
+  top: 50%;
+  left: 50%;
+  width: min(70vw, 300px);
+  aspect-ratio: 1;
+  margin: calc(min(70vw, 300px) / -2) 0 0 calc(min(70vw, 300px) / -2);
+  overflow: visible;
+  pointer-events: none;
+}
+.lv-hold__seg {
+  stroke: var(--gold-400);
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  opacity: 0;
+  animation: lv-seg 60ms linear both;
+}
+@keyframes lv-seg {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
 
 .lv-stage__plinth {
   width: min(56vw, 240px);
@@ -198,6 +243,16 @@
 .lv-card__title { font-size: clamp(1.75rem, 6vw, 2.5rem); line-height: 1.1; }
 .lv-card__summary { margin: 0; font-size: 1.0625rem; color: var(--ink-100); }
 .lv-card__details { margin: 0; color: var(--ink-300); animation: lv-appear var(--dur-base) var(--ease-out) both; }
+/* La relique raconte : une phrase, en grand, tirée de sa fiche (sa source juste en dessous). */
+.lv-card__story {
+  margin: 0;
+  font-family: "Instrument Serif", serif;
+  font-size: clamp(1.25rem, 4.6vw, 1.625rem);
+  line-height: 1.3;
+  color: var(--ink-100);
+  animation: lv-appear var(--dur-base) var(--ease-out) both;
+}
+.lv-card__story p { margin: 0; }
 .lv-card__source {
   margin: 0;
   padding-left: var(--space-3);
@@ -276,6 +331,10 @@
 
 /* ---------- Mouvement réduit : état final directement ---------- */
 @media (prefers-reduced-motion: reduce) {
+  .lv-turn,
+  .lv-stage__relic[data-holding="true"] .lv-turn { transform: none; transition: none; }
+  .lv-hold { display: none; }
+  .lv-card__story { animation: none; }
   .lv-relic *,
   .lv-relic[data-awake="true"] * { animation: none !important; }
   .lv-relic[data-awake="true"] .lv-rocket__stage { transform: none; }
