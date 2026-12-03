@@ -1,4 +1,4 @@
-import type { QuizLevel, QuizQuestion, Riddle } from "../shared/contracts";
+import type { Localized, QuizLevel, QuizQuestion, Riddle } from "../shared/contracts";
 
 /**
  * Contenu des jeux (OU-1, Oumar) : chasse au trésor (5 énigmes) et quiz famille (18 questions).
@@ -16,7 +16,8 @@ import type { QuizLevel, QuizQuestion, Riddle } from "../shared/contracts";
  * donc aucun contenu des jeux ne porte sur un fait postérieur à 2026.
  */
 
-export type SourcedRiddle = Riddle & { source: string };
+/** `year` : année de la découverte (celle citée dans la question), affichée en filigrane. */
+export type SourcedRiddle = Riddle & { source: string; year: number };
 
 export const RIDDLE_COUNT = 5;
 export const QUIZ_PER_LEVEL = 6;
@@ -30,6 +31,7 @@ export const treasureRiddles: SourcedRiddle[] = [
   {
     id: "riddle-01",
     order: 1,
+    year: 2006,
     question: {
       fr: "En 2006, les astronomes m'ont retiré mon titre de planète : je suis devenue une « planète naine ». Qui suis-je ?",
       en: "In 2006, astronomers took away my planet title: I became a \"dwarf planet\". Who am I?",
@@ -62,6 +64,7 @@ export const treasureRiddles: SourcedRiddle[] = [
   {
     id: "riddle-02",
     order: 2,
+    year: 2012,
     question: {
       fr: "Prédite dans les années 1960, je n'ai été observée qu'en 2012. Je suis liée à l'origine de la masse. Qui suis-je ?",
       en: "Predicted in the 1960s, I was only observed in 2012. I am linked to the origin of mass. What am I?",
@@ -94,6 +97,7 @@ export const treasureRiddles: SourcedRiddle[] = [
   {
     id: "riddle-03",
     order: 3,
+    year: 2015,
     question: {
       fr: "Einstein nous avait prédites en 1916. En 2015, deux détecteurs géants nous ont enfin captées. Que sommes-nous ?",
       en: "Einstein predicted us in 1916. In 2015, two giant detectors finally caught us. What are we?",
@@ -126,6 +130,7 @@ export const treasureRiddles: SourcedRiddle[] = [
   {
     id: "riddle-04",
     order: 4,
+    year: 2019,
     question: {
       fr: "En 2019, on a publié la toute première image de mon ombre. Même la lumière ne peut pas m'échapper. Qui suis-je ?",
       en: "In 2019, the very first image of my shadow was published. Not even light can escape me. What am I?",
@@ -158,6 +163,7 @@ export const treasureRiddles: SourcedRiddle[] = [
   {
     id: "riddle-05",
     order: 5,
+    year: 2022,
     question: {
       fr: "Lancé le 25 décembre 2021, j'ai dévoilé mes premières images en juillet 2022. Je vois l'Univers en infrarouge. Qui suis-je ?",
       en: "Launched on 25 December 2021, I revealed my first images in July 2022. I see the Universe in infrared. What am I?",
@@ -188,6 +194,35 @@ export const treasureRiddles: SourcedRiddle[] = [
     source: "NASA, ESA, CSA, lancement du 25 décembre 2021 et publication des premières images, 12 juillet 2022 (nasa.gov)",
   },
 ];
+
+/**
+ * Badges de la chasse au trésor (OU-3, Meymate) : un par énigme résolue.
+ * Ce sont des noms de jeu (récompenses), pas des faits : aucune source nécessaire.
+ * Noms épicènes pour que chaque joueur s'y reconnaisse.
+ */
+export const treasureBadges: Record<string, Localized> = {
+  "riddle-01": { fr: "Sentinelle de Pluton", en: "Pluto Sentinel" },
+  "riddle-02": { fr: "Éclat de Higgs", en: "Higgs Spark" },
+  "riddle-03": { fr: "Écho de l'espace-temps", en: "Space-time Echo" },
+  "riddle-04": { fr: "Ombre du trou noir", en: "Black Hole Shadow" },
+  "riddle-05": { fr: "Œil infrarouge", en: "Infrared Eye" },
+};
+
+/**
+ * Objet secret final (OU-3) : récompense FICTIVE du jeu, venue du futur du musée.
+ * Ce n'est pas un objet historique : il s'affiche toujours avec l'étiquette
+ * « Projection fictive / Fictional projection » (CLAUDE.md §8.3).
+ */
+export const treasureSecret = {
+  id: "secret-portal-key",
+  badge: { fr: "Clé du Portail", en: "Portal Key" } satisfies Localized,
+  title: { fr: "La Clé du Portail", en: "The Portal Key" } satisfies Localized,
+  description: {
+    fr: "Une clé imaginaire, forgée à partir des cinq découvertes que tu viens de retrouver. Elle n'existe pas : c'est la récompense de ta chasse, gardée par le musée de 2046.",
+    en: "An imaginary key, forged from the five discoveries you just found. It does not exist: it is the reward for your hunt, kept by the museum of 2046.",
+  } satisfies Localized,
+  isProjection: true,
+} as const;
 
 /** Quiz famille : 6 faciles, 6 moyennes, 6 difficiles. */
 export const quizQuestions: QuizQuestion[] = [

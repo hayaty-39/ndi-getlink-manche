@@ -1,0 +1,51 @@
+/**
+ * Aperçu isolé du module games avec les mocks de src/shared/mocks (développement uniquement).
+ * Le storage mock est en mémoire : la partie est perdue au rechargement (normal ici).
+ */
+import { StrictMode, useState } from "react";
+import { createRoot } from "react-dom/client";
+import "@fontsource/unbounded/latin-600.css";
+import "@fontsource/instrument-serif/latin-400.css";
+import "@fontsource/instrument-sans/latin-400.css";
+import "@fontsource/instrument-sans/latin-600.css";
+import "../../../shared/styles/tokens.css";
+import "../../../shared/styles/base.css";
+import type { Services } from "../../../shared/contracts";
+import { createLanguageService } from "../../../shared/i18n";
+import { createMockNetwork, createMockOffline, createMockStorage, createMockSync } from "../../../shared/mocks";
+import { TreasureHunt } from "../TreasureHunt";
+
+const sync = createMockSync();
+const storage = createMockStorage(sync);
+const language = createLanguageService({ storage });
+const services: Services = {
+  storage,
+  sync,
+  language,
+  network: createMockNetwork("offline"),
+  offline: createMockOffline(),
+};
+
+function Preview() {
+  const [exits, setExits] = useState(0);
+  return (
+    <div style={{ padding: "var(--space-4)" }}>
+      <p style={{ display: "flex", gap: "var(--space-3)", alignItems: "center", color: "var(--ink-300)" }}>
+        <button type="button" onClick={() => void language.setLang(language.getLang() === "fr" ? "en" : "fr")}>
+          FR / EN
+        </button>
+        <span>onExit : {exits}</span>
+      </p>
+      <TreasureHunt services={services} onExit={() => setExits((n) => n + 1)} />
+    </div>
+  );
+}
+
+const root = document.getElementById("root");
+if (root) {
+  createRoot(root).render(
+    <StrictMode>
+      <Preview />
+    </StrictMode>,
+  );
+}
