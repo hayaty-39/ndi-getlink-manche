@@ -7,7 +7,8 @@
  * clavier : flèches, Entrée, H ; mouvement réduit = lampe plus large et fixe ; sauvegarde à la fin (game "torch").
  */
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties, type KeyboardEvent } from "react";
-import type { Lang, MuseumObject, Services } from "../../shared/contracts";
+import type { Lang, MuseumObject } from "../../shared/contracts";
+import type { GameServices } from "./sound/soundTypes";
 import { Button } from "../../shared/components";
 import { ensureGamesMessages } from "./games.messages";
 import { pluralKey } from "./quizLogic";
@@ -34,7 +35,7 @@ import {
 import "./TorchHunt.css";
 
 export interface TorchHuntProps {
-  services: Services;
+  services: GameServices;
   onExit(): void;
 }
 
@@ -57,7 +58,7 @@ function subscribeReducedMotion(onChange: () => void) {
 const getReducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 export function TorchHunt({ services, onExit }: TorchHuntProps) {
-  const { storage, language } = services;
+  const { storage, language, sound } = services;
   ensureGamesMessages(language);
   const lang = useSyncExternalStore(language.subscribe, language.getLang, language.getLang);
   const reducedMotion = useSyncExternalStore(subscribeReducedMotion, getReducedMotion, () => false);
@@ -83,6 +84,17 @@ export function TorchHunt({ services, onExit }: TorchHuntProps) {
     if (phase === "searching") sceneRef.current?.focus();
     if (phase === "levelEnd") endRef.current?.querySelector("button")?.focus();
   }, [phase, game?.level]);
+
+  // Sons (ME-8) : relique trouvée = bonne réponse ; objet faux choisi = mauvaise réponse.
+  const heard = useRef({ results: 0, wrong: 0 });
+  useEffect(() => {
+    if (!game) return;
+    const results = game.results.length;
+    const wrong = game.wrongPicks.length;
+    if (results > heard.current.results && game.results[results - 1]?.found) sound?.play("correct");
+    else if (wrong > heard.current.wrong) sound?.play("wrong");
+    heard.current = { results, wrong };
+  }, [game, sound]);
 
   useEffect(() => {
     if (phase !== "searching") return;

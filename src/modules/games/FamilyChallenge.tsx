@@ -7,7 +7,8 @@
  * le chrono continue onglet caché ; un changement de langue s'applique à la question suivante.
  */
 import { useEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type FormEvent } from "react";
-import type { Lang, QuizQuestion, Services } from "../../shared/contracts";
+import type { Lang, QuizQuestion } from "../../shared/contracts";
+import type { GameServices } from "./sound/soundTypes";
 import { Badge, Button, Card } from "../../shared/components";
 import { QUIZ_TIME_LIMIT_MS } from "../../content/games";
 import { ensureGamesMessages } from "./games.messages";
@@ -38,7 +39,7 @@ import {
 import "./FamilyChallenge.css";
 
 export interface FamilyChallengeProps {
-  services: Services;
+  services: GameServices;
   onExit(): void;
 }
 
@@ -57,7 +58,7 @@ const RING_LENGTH = 2 * Math.PI * RING_RADIUS;
 const TEAMS: readonly TeamIndex[] = [0, 1];
 
 export function FamilyChallenge({ services, onExit }: FamilyChallengeProps) {
-  const { storage, language } = services;
+  const { storage, language, sound } = services;
   ensureGamesMessages(language);
   const lang = useSyncExternalStore(language.subscribe, language.getLang, language.getLang);
   const t = (key: string, vars?: Record<string, string | number>) => language.t(`games.${key}`, vars);
@@ -97,7 +98,11 @@ export function FamilyChallenge({ services, onExit }: FamilyChallengeProps) {
     const next = answerQuestion(match, question, choice, Date.now() - startedAt);
     const answer = next.answers[next.answers.length - 1];
     setMatch(next);
-    setFeedback({ question, team, choice, correct: answer?.correct ?? false });
+    const correct = answer?.correct ?? false;
+    // Temps écoulé (choice null) : pas de son, ce n'est pas une réponse.
+    if (correct) sound?.play("correct");
+    else if (choice !== null) sound?.play("wrong");
+    setFeedback({ question, team, choice, correct });
     setAnnounce("");
     setPhase("feedback");
   };

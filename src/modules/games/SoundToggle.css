@@ -1,0 +1,32 @@
+/* Bouton « Son » (ME-8). Uniquement les variables de src/shared/styles/tokens.css. */
+.gm-sound {
+  display: inline-flex;
+  gap: var(--space-2);
+  align-items: center;
+  min-height: 44px;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ink-300);
+  font: inherit;
+  font-size: 0.875rem;
+  cursor: pointer;
+  transition: color var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out);
+}
+.gm-sound:hover { color: var(--ink-100); border-color: var(--ink-300); }
+.gm-sound:focus-visible { outline: 2px solid var(--gold-400); outline-offset: 3px; }
+.gm-sound[aria-pressed="true"] { color: var(--gold-200); border-color: var(--gold-400); }
+.gm-sound__icon {
+  width: 20px;
+  height: 20px;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+@media (prefers-reduced-motion: reduce) {
+  .gm-sound { transition: none; }
+}
