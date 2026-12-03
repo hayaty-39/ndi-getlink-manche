@@ -1,6 +1,17 @@
-import { useCallback, useRef, useState, useSyncExternalStore, type KeyboardEvent } from "react";
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+  type CSSProperties,
+  type KeyboardEvent,
+  type MouseEvent,
+  type PointerEvent,
+} from "react";
 import { findObject, museumRooms } from "../../content/museum";
 import type { MuseumObject, Services } from "../../shared/contracts";
+import { DRAG_THRESHOLD, firstSentence, HOLD_MS, stepTilt, tiltFromDrag } from "./gestures";
 import { ensureLivingMessages } from "./living.messages";
 import { RELICS, type Relic } from "./relics";
 import "./LivingMuseum.css";
@@ -20,8 +31,37 @@ const ENTRIES: Entry[] = RELICS.flatMap((relic) => {
   return object ? [{ relic, object }] : [];
 });
 
+/** Segments de l'anneau qui se remplit pendant l'appui. */
+const HOLD_SEGMENTS = 24;
+
+/** true quand l'utilisateur demande moins de mouvement ; suit les changements. */
+function useReducedMotion(): boolean {
+  const query = "(prefers-reduced-motion: reduce)";
+  const read = () => typeof window !== "undefined" && typeof window.matchMedia === "function" && window.matchMedia(query).matches;
+  const [reduced, setReduced] = useState(read);
+  useEffect(() => {
+    if (typeof window === "undefined" || typeof window.matchMedia !== "function") return;
+    const media = window.matchMedia(query);
+    const onChange = () => setReduced(media.matches);
+    media.addEventListener("change", onChange);
+    return () => media.removeEventListener("change", onChange);
+  }, []);
+  return reduced;
+}
+
+interface Gesture {
+  pointerId: number;
+  startX: number;
+  startTilt: number;
+  width: number;
+  dragging: boolean;
+}
+
 /**
- * Living Museum (KH-4) : 3 reliques SVG qu'on « réveille » au clic, au toucher ou au clavier.
+ * Living Museum v2 (KH-8) : on fait tourner la relique en la glissant, on la réveille en restant appuyé 0,8 s
+ * (un anneau doré se remplit). Réveillée, elle raconte sa découverte en une phrase sourcée (extraite du musée).
+ * Clavier : flèches pour tourner, Entrée ou Espace pour réveiller tout de suite. Bouton « Réveiller » visible.
+ * Mouvement réduit : pas de rotation ni d'anneau, un simple appui réveille la relique.
  * Une relique à la fois au centre (point focal), les autres dans un sélecteur (onglets).
  * Aucune animation continue : chaque réveil est ponctuel et rejouable.
  */
@@ -38,6 +78,26 @@ export function LivingMuseum({ services }: LivingMuseumProps) {
   /** Nombre de réveils par objet : sert de clé pour rejouer l'animation CSS. */
   const [wakes, setWakes] = useState<Record<string, number>>({});
   const tabRefs = useRef<Array<HTMLButtonElement | null>>([]);
+  const reduced = useReducedMotion();
+  /** Rotation de la relique (degrés, autour de l'axe vertical). */
+  const [tilt, setTilt] = useState(0);
+  const [dragging, setDragging] = useState(false);
+  const [holding, setHolding] = useState(false);
+  const gesture = useRef<Gesture | null>(null);
+  const holdTimer = useRef<number | undefined>(undefined);
+  /** Le dernier geste était un glisser : le « clic » qui suit ne doit pas réveiller la relique. */
+  const justDragged = useRef(false);
+
+  const cancelHold = useCallback(() => {
+    if (holdTimer.current !== undefined) window.clearTimeout(holdTimer.current);
+    holdTimer.current = undefined;
+    setHolding(false);
+  }, []);
+  // Changement de relique ou départ de la page : on arrête l'appui en cours et on remet la relique de face.
+  useEffect(() => {
+    setTilt(0);
+    return cancelHold;
+  }, [selected, cancelHold]);
 
   const entry = ENTRIES[selected] ?? ENTRIES[0];
   if (!entry) return null;
@@ -48,6 +108,66 @@ export function LivingMuseum({ services }: LivingMuseumProps) {
   const title = object.title[lang];
 
   const wake = () => setWakes((w) => ({ ...w, [object.id]: (w[object.id] ?? 0) + 1 }));
+
+  const onRelicPointerDown = (e: PointerEvent<HTMLButtonElement>) => {
+    if (e.pointerType === "mouse" && e.button !== 0) return;
+    try {
+      e.currentTarget.setPointerCapture(e.pointerId); // le glisser continue même si le doigt sort de la relique
+    } catch {
+      // pointeur déjà relâché : sans importance
+    }
+    justDragged.current = false;
+    gesture.current = {
+      pointerId: e.pointerId,
+      startX: e.clientX,
+      startTilt: tilt,
+      width: e.currentTarget.getBoundingClientRect().width,
+      dragging: false,
+    };
+    if (reduced) return; // mouvement réduit : le simple appui (clic) suffit
+    setHolding(true);
+    holdTimer.current = window.setTimeout(() => {
+      holdTimer.current = undefined;
+      setHolding(false);
+      wake();
+    }, HOLD_MS);
+  };
+  const onRelicPointerMove = (e: PointerEvent<HTMLButtonElement>) => {
+    const g = gesture.current;
+    if (!g || g.pointerId !== e.pointerId) return;
+    const dx = e.clientX - g.startX;
+    if (!g.dragging && Math.abs(dx) > DRAG_THRESHOLD) {
+      g.dragging = true;
+      justDragged.current = true;
+      cancelHold();
+      setDragging(true);
+    }
+    if (g.dragging && !reduced) setTilt(tiltFromDrag(g.startTilt, dx, g.width));
+  };
+  const onRelicPointerEnd = (e: PointerEvent<HTMLButtonElement>) => {
+    const g = gesture.current;
+    if (!g || g.pointerId !== e.pointerId) return;
+    gesture.current = null;
+    cancelHold();
+    if (g.dragging) {
+      setDragging(false);
+      setTilt(0); // la relique revient doucement de face (transition CSS)
+    }
+  };
+  // Clavier (Entrée, Espace : detail === 0) : réveil immédiat. Mouvement réduit : un appui suffit.
+  const onRelicClick = (e: MouseEvent<HTMLButtonElement>) => {
+    if (justDragged.current) {
+      justDragged.current = false;
+      return;
+    }
+    if (e.detail === 0 || reduced) wake();
+  };
+  const onRelicKey = (e: KeyboardEvent<HTMLButtonElement>) => {
+    const direction = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
+    if (!direction) return;
+    e.preventDefault();
+    if (!reduced) setTilt((t0) => stepTilt(t0, direction));
+  };
 
   const onTabKey = (e: KeyboardEvent<HTMLButtonElement>, index: number) => {
     const last = ENTRIES.length - 1;
@@ -85,23 +205,56 @@ export function LivingMuseum({ services }: LivingMuseumProps) {
               {object.year}
             </span>
             <div className="lv-stage__halo" data-awake={awake ? "true" : "false"} aria-hidden="true" />
+            {holding && (
+              <svg className="lv-hold" viewBox="0 0 100 100" aria-hidden="true" focusable="false">
+                {Array.from({ length: HOLD_SEGMENTS }, (_, i) => (
+                  <g key={i} transform={`rotate(${(360 / HOLD_SEGMENTS) * i} 50 50)`}>
+                    <line
+                      className="lv-hold__seg"
+                      x1="50"
+                      y1="2"
+                      x2="50"
+                      y2="7"
+                      style={{ animationDelay: `${Math.round((HOLD_MS / HOLD_SEGMENTS) * i)}ms` }}
+                    />
+                  </g>
+                ))}
+              </svg>
+            )}
             <button
               type="button"
               className="lv-stage__relic"
               aria-label={t("living.wake", { title })}
-              onClick={wake}
+              aria-describedby="lv-keys"
+              data-holding={holding ? "true" : "false"}
+              onPointerDown={onRelicPointerDown}
+              onPointerMove={onRelicPointerMove}
+              onPointerUp={onRelicPointerEnd}
+              onPointerCancel={onRelicPointerEnd}
+              onClick={onRelicClick}
+              onKeyDown={onRelicKey}
+              onContextMenu={(e) => e.preventDefault()}
             >
-              <svg
-                key={`${object.id}-${wakeCount}`}
-                className={`lv-relic lv-relic--${object.id}`}
-                data-awake={awake ? "true" : "false"}
-                viewBox="0 0 240 212"
-                aria-hidden="true"
-                focusable="false"
+              <span
+                className="lv-turn"
+                data-dragging={dragging ? "true" : "false"}
+                style={{ "--lv-tilt": `${tilt}deg` } as CSSProperties}
               >
-                <relic.Art />
-              </svg>
+                <svg
+                  key={`${object.id}-${wakeCount}`}
+                  className={`lv-relic lv-relic--${object.id}`}
+                  data-awake={awake ? "true" : "false"}
+                  viewBox="0 0 240 212"
+                  aria-hidden="true"
+                  focusable="false"
+                >
+                  <relic.Art />
+                </svg>
+              </span>
             </button>
+            <span id="lv-keys" className="lv-visually-hidden">
+              {t("living.keys")}
+            </span>
             <div className="lv-stage__plinth" aria-hidden="true" />
           </div>
 
@@ -116,7 +269,10 @@ export function LivingMuseum({ services }: LivingMuseumProps) {
 
             {awake ? (
               <>
-                <p className="lv-card__details">{object.details[lang]}</p>
+                {/* La relique raconte sa découverte : la première phrase de sa fiche, avec sa source. */}
+                <blockquote className="lv-card__story" key={wakeCount}>
+                  <p>{firstSentence(object.details[lang])}</p>
+                </blockquote>
                 {object.source && (
                   <p className="lv-card__source">{t("living.source", { source: object.source })}</p>
                 )}
@@ -125,7 +281,12 @@ export function LivingMuseum({ services }: LivingMuseumProps) {
                 </button>
               </>
             ) : (
-              <p className="lv-card__hint">{t("living.hint")}</p>
+              <>
+                <p className="lv-card__hint">{t(reduced ? "living.hintReduced" : "living.hint")}</p>
+                <button type="button" className="lv-btn" onClick={wake}>
+                  {t("living.wakeBtn")}
+                </button>
+              </>
             )}
           </div>
 
