@@ -1,0 +1,273 @@
+/* Module living — Living Museum (KH-4). Uniquement les variables de tokens.css. Préfixe lv-. */
+
+.lv {
+  --room-accent: var(--gold-400);
+  position: relative;
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding: var(--space-6) var(--space-4) var(--space-12);
+  background: var(--bg);
+  color: var(--ink-100);
+  overflow: hidden;
+}
+.lv[data-room="discoveries"] { --room-accent: var(--cyan-300); }
+.lv[data-room="innovations"] { --room-accent: var(--ice-200); }
+
+.lv-visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* ---------- En-tête ---------- */
+.lv__head { display: grid; gap: var(--space-2); max-width: 36rem; margin-bottom: var(--space-6); }
+.lv__eyebrow {
+  margin: 0;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+.lv__title { font-size: clamp(2rem, 8vw, 3.5rem); line-height: 1.05; }
+.lv__lead { margin: 0; color: var(--ink-300); }
+
+.lv__body { display: flex; flex-direction: column; gap: var(--space-6); }
+.lv__panel { display: flex; flex-direction: column; gap: var(--space-6); }
+
+/* ---------- Scène : la relique, son socle, son halo ---------- */
+.lv-stage {
+  position: relative;
+  display: grid;
+  place-items: center;
+  padding-top: var(--space-4);
+}
+.lv-stage__year {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-family: "Unbounded", sans-serif;
+  font-weight: 600;
+  font-size: clamp(5rem, 30vw, 16rem);
+  letter-spacing: -0.04em;
+  color: var(--ink-100);
+  opacity: 0.06;
+  pointer-events: none;
+  user-select: none;
+}
+/* Le seul halo de l'écran : sur la relique au centre. */
+.lv-stage__halo {
+  position: absolute;
+  top: 18%;
+  left: 50%;
+  width: 56%;
+  max-width: 260px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--gold-400) 16%, transparent);
+  filter: blur(36px);
+  transform: translateX(-50%) scale(0.7);
+  opacity: 0.4;
+  transition: transform var(--dur-slow) var(--ease-out), opacity var(--dur-slow) var(--ease-out);
+  pointer-events: none;
+}
+.lv-stage__halo[data-awake="true"] { transform: translateX(-50%) scale(1); opacity: 1; }
+
+.lv-stage__relic {
+  position: relative;
+  z-index: 1;
+  display: block;
+  width: min(78vw, 340px);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-m);
+  background: transparent;
+  cursor: pointer;
+}
+.lv-stage__relic:focus-visible { outline: 2px solid var(--gold-400); outline-offset: 6px; }
+
+.lv-stage__plinth {
+  width: min(56vw, 240px);
+  height: var(--space-4);
+  margin-top: calc(-1 * var(--space-1));
+  border: 1px solid var(--border);
+  border-bottom: 0;
+  border-radius: var(--radius-s) var(--radius-s) 0 0;
+  background: var(--surface);
+}
+
+/* ---------- Dessin au trait doré ---------- */
+.lv-relic {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+  fill: none;
+  stroke: var(--gold-400);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0.55;
+  transition: opacity var(--dur-slow) var(--ease-out);
+}
+.lv-relic[data-awake="true"] { opacity: 1; }
+.lv-relic * { transform-box: fill-box; transform-origin: center; }
+
+/* Smartphone : l'écran s'allume, deux toucher se propagent. */
+.lv-phone__screen { fill: transparent; transition: fill var(--dur-slow) var(--ease-out); }
+.lv-relic[data-awake="true"] .lv-phone__screen { fill: color-mix(in srgb, var(--gold-400) 16%, transparent); }
+.lv-phone__glyph { opacity: 0; }
+.lv-relic[data-awake="true"] .lv-phone__glyph { animation: lv-appear var(--dur-base) var(--ease-out) 0.9s both; }
+.lv-phone__touch { opacity: 0; stroke: var(--gold-200); }
+.lv-relic[data-awake="true"] .lv-phone__touch--1 { animation: lv-ripple 1.1s var(--ease-out) 0.2s both; }
+.lv-relic[data-awake="true"] .lv-phone__touch--2 { animation: lv-ripple 1.1s var(--ease-out) 0.35s both; }
+@keyframes lv-ripple {
+  0% { opacity: 0; transform: scale(0.4); }
+  25% { opacity: 1; }
+  100% { opacity: 0; transform: scale(3.2); }
+}
+@keyframes lv-appear {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+/* Trou noir : l'anneau fait un tour, l'ombre se révèle. */
+.lv-hole__halo { stroke: var(--border); }
+.lv-hole__ring { opacity: 0.6; }
+.lv-hole__shadow { fill: var(--bg-deep); stroke: none; opacity: 0; }
+.lv-relic[data-awake="true"] .lv-hole__ring { animation: lv-turn 1.4s var(--ease-out) both; }
+.lv-relic[data-awake="true"] .lv-hole__shadow { animation: lv-appear var(--dur-slow) var(--ease-out) 0.7s both; }
+@keyframes lv-turn {
+  from { transform: rotate(0deg); opacity: 0.6; }
+  to { transform: rotate(360deg); opacity: 1; }
+}
+
+/* Fusée : le premier étage descend, la flamme s'éteint, les pieds se déploient, il se pose. */
+.lv-rocket__stage { transform: translateY(-52px); }
+.lv-rocket__flame { opacity: 0; stroke: var(--gold-200); }
+.lv-rocket__legs { transform: scaleY(0.2); transform-origin: top; }
+.lv-relic[data-awake="true"] .lv-rocket__stage { animation: lv-land 1.6s var(--ease-out) both; }
+.lv-relic[data-awake="true"] .lv-rocket__flame { animation: lv-flame 1.6s linear both; }
+.lv-relic[data-awake="true"] .lv-rocket__legs { animation: lv-legs 1.6s var(--ease-out) both; }
+@keyframes lv-land {
+  from { transform: translateY(-52px); }
+  to { transform: translateY(0); }
+}
+@keyframes lv-flame {
+  0%, 70% { opacity: 1; }
+  100% { opacity: 0; }
+}
+@keyframes lv-legs {
+  0%, 55% { transform: scaleY(0.2); }
+  100% { transform: scaleY(1); }
+}
+
+/* ---------- Fiche ---------- */
+.lv-card {
+  display: grid;
+  gap: var(--space-3);
+  max-width: 34rem;
+  animation: lv-appear var(--dur-base) var(--ease-out) both;
+}
+.lv-card__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  margin: 0;
+  font-size: 0.875rem;
+}
+.lv-card__room {
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--room-accent);
+}
+.lv-card__year { font-family: "Unbounded", sans-serif; font-weight: 600; color: var(--ink-300); }
+.lv-card__projection {
+  padding: 2px var(--space-2);
+  border: 1px dashed var(--ice-200);
+  border-radius: var(--radius-s);
+  color: var(--ice-200);
+}
+.lv-card__title { font-size: clamp(1.75rem, 6vw, 2.5rem); line-height: 1.1; }
+.lv-card__summary { margin: 0; font-size: 1.0625rem; color: var(--ink-100); }
+.lv-card__details { margin: 0; color: var(--ink-300); animation: lv-appear var(--dur-base) var(--ease-out) both; }
+.lv-card__source {
+  margin: 0;
+  padding-left: var(--space-3);
+  border-left: 1px solid var(--room-accent);
+  font-size: 0.875rem;
+  font-style: italic;
+  color: var(--ink-300);
+}
+.lv-card__hint { margin: 0; color: var(--ink-300); }
+
+.lv-btn {
+  justify-self: start;
+  min-height: 44px;
+  padding: var(--space-2) var(--space-6);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-s);
+  background: transparent;
+  color: var(--ink-100);
+  font-weight: 600;
+  cursor: pointer;
+}
+.lv-btn:focus-visible { outline: 2px solid var(--gold-400); outline-offset: 3px; }
+
+/* ---------- Sélecteur (onglets) ---------- */
+.lv-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-2);
+}
+.lv-tab {
+  --tab-accent: var(--gold-400);
+  display: grid;
+  gap: var(--space-1);
+  min-height: 64px;
+  padding: var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-s);
+  background: transparent;
+  color: var(--ink-300);
+  text-align: left;
+  cursor: pointer;
+  transition: background-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out);
+}
+.lv-tab[data-room="discoveries"] { --tab-accent: var(--cyan-300); }
+.lv-tab[data-room="innovations"] { --tab-accent: var(--ice-200); }
+.lv-tab[aria-selected="true"] {
+  background: var(--surface);
+  border-color: var(--tab-accent);
+  color: var(--ink-100);
+}
+.lv-tab:focus-visible { outline: 2px solid var(--gold-400); outline-offset: 2px; }
+.lv-tab__year { font-family: "Unbounded", sans-serif; font-weight: 600; font-size: 0.875rem; color: var(--tab-accent); }
+.lv-tab__title { font-size: 0.875rem; line-height: 1.3; }
+
+/* ---------- Ordinateur : relique à gauche, fiche à droite, sélecteur en colonne ---------- */
+@media (min-width: 900px) {
+  .lv { padding: var(--space-8) var(--space-12); }
+  .lv__body { flex-direction: row; align-items: flex-start; gap: var(--space-8); }
+  .lv__panel { flex: 1; flex-direction: row; align-items: center; gap: var(--space-8); }
+  .lv-stage { flex: 0 0 55%; }
+  .lv-stage__relic { width: min(36vw, 440px); }
+  .lv-tabs { flex: 0 0 13rem; grid-template-columns: 1fr; }
+}
+
+/* ---------- Mouvement réduit : état final directement ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .lv-relic *,
+  .lv-relic[data-awake="true"] * { animation: none !important; }
+  .lv-relic[data-awake="true"] .lv-rocket__stage { transform: none; }
+  .lv-relic[data-awake="true"] .lv-rocket__legs { transform: none; }
+  .lv-relic[data-awake="true"] .lv-hole__shadow,
+  .lv-relic[data-awake="true"] .lv-phone__glyph { opacity: 1; }
+}
