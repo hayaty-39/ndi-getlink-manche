@@ -13,6 +13,7 @@ import "../../../shared/styles/base.css";
 import type { Services } from "../../../shared/contracts";
 import { createLanguageService } from "../../../shared/i18n";
 import { createMockNetwork, createMockOffline, createMockStorage, createMockSync } from "../../../shared/mocks";
+import { FamilyChallenge } from "../FamilyChallenge";
 import { TreasureHunt } from "../TreasureHunt";
 
 const sync = createMockSync();
@@ -25,18 +26,28 @@ const services: Services = {
   network: createMockNetwork("offline"),
   offline: createMockOffline(),
 };
+// Page de développement uniquement : permet de lire les scores enregistrés depuis la console.
+(window as unknown as { gamesServices: Services }).gamesServices = services;
 
 function Preview() {
   const [exits, setExits] = useState(0);
+  const [game, setGame] = useState<"hunt" | "quiz">(location.hash === "#quiz" ? "quiz" : "hunt");
   return (
     <div style={{ padding: "var(--space-4)" }}>
       <p style={{ display: "flex", gap: "var(--space-3)", alignItems: "center", color: "var(--ink-300)" }}>
         <button type="button" onClick={() => void language.setLang(language.getLang() === "fr" ? "en" : "fr")}>
           FR / EN
         </button>
+        <button type="button" onClick={() => setGame(game === "hunt" ? "quiz" : "hunt")}>
+          Jeu : {game}
+        </button>
         <span>onExit : {exits}</span>
       </p>
-      <TreasureHunt services={services} onExit={() => setExits((n) => n + 1)} />
+      {game === "hunt" ? (
+        <TreasureHunt services={services} onExit={() => setExits((n) => n + 1)} />
+      ) : (
+        <FamilyChallenge services={services} onExit={() => setExits((n) => n + 1)} />
+      )}
     </div>
   );
 }
