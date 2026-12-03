@@ -1,8 +1,10 @@
-import { useCallback, useEffect, useRef } from "react";
-import type { AppServices, JourneyState } from "../../shared/contracts";
+import { useCallback, useEffect, useRef, useState } from "react";
+import type { AppServices, JourneyEvent, JourneyState } from "../../shared/contracts";
 import { ConnectionSignal } from "./ConnectionSignal";
+import { DemoPanel } from "./DemoPanel";
+import { FamilyBreakCard } from "./FamilyBreakCard";
 import { formatClock } from "./formatClock";
-import { useDocumentHidden, useServiceValue } from "./hooks";
+import { useDarkTheme, useDocumentHidden, useServiceValue } from "./hooks";
 import { ensureJourneyMessages } from "./journey.messages";
 import { JOURNEY_TIMELINE } from "./journeyTimeline";
 import { JourneyPortal } from "./JourneyPortal";
@@ -23,11 +25,16 @@ function phaseOf(state: JourneyState): Phase {
   return "running";
 }
 
+/** Durée d'affichage du tampon UK_CONTROL. */
+const STAMP_MS = 2_600;
+
 /**
- * Écran de la traversée (KH-2) : départ, portail animé, progression, temps écoulé, étape, connexion.
- * Les effets des 5 événements et le panneau démo arrivent avec KH-3.
+ * Écran de la traversée.
+ * KH-2 : départ, portail animé, progression, temps écoulé, étape, connexion.
+ * KH-3 : effets propres à l'écran (tampon UK_CONTROL, traînées du tunnel, carte FAMILY_BREAK) et panneau démo.
+ * Les effets globaux (langue, thème, tremblement) sont appliqués par le contrôleur (journeyEffects.ts).
  */
-export function JourneyExperience({ services, onExit }: JourneyExperienceProps) {
+export function JourneyExperience({ services, onExit, onOpenActivity }: JourneyExperienceProps) {
   const { journey, network, offline, language } = services;
   ensureJourneyMessages(language);
 
@@ -56,8 +63,33 @@ export function JourneyExperience({ services, onExit }: JourneyExperienceProps) 
   }, [network, offline]);
 
   const hidden = useDocumentHidden();
+  const inTunnel = useDarkTheme();
   const t = (key: string, vars?: Record<string, string | number>) => language.t(key, vars);
   const phase = phaseOf(snapshot.state);
+
+  // Effets propres à l'écran, déclenchés par les événements (auto ou manuels).
+  const [announced, setAnnounced] = useState<JourneyEvent | null>(null);
+  const [stampKey, setStampKey] = useState<number | null>(null);
+  const [breakOpen, setBreakOpen] = useState(false);
+  useEffect(
+    () =>
+      journey.onEvent((event) => {
+        setAnnounced(event);
+        if (event.type === "UK_CONTROL") setStampKey(event.at);
+        if (event.type === "FAMILY_BREAK") setBreakOpen(true);
+      }),
+    [journey],
+  );
+  useEffect(() => {
+    if (stampKey === null) return;
+    const timer = setTimeout(() => setStampKey(null), STAMP_MS);
+    return () => clearTimeout(timer);
+  }, [stampKey]);
+
+  const closeBreak = () => {
+    setBreakOpen(false);
+    headingRef.current?.focus();
+  };
 
   // Après un changement de phase, le focus va sur le titre pour ne pas perdre l'utilisateur au clavier.
   const headingRef = useRef<HTMLHeadingElement>(null);
@@ -73,7 +105,33 @@ export function JourneyExperience({ services, onExit }: JourneyExperienceProps) 
   const total = formatClock(snapshot.durationMs);
 
   return (
-    <section className="jr" data-phase={phase} aria-labelledby="jr-heading">
+    <section
+      className="jr"
+      data-phase={phase}
+      data-tunnel={inTunnel ? "true" : "false"}
+      aria-labelledby="jr-heading"
+    >
+      {inTunnel && (
+        <div className="jr-trails" data-paused={hidden ? "true" : "false"} aria-hidden="true">
+          <div className="jr-trails__floor">
+            {Array.from({ length: 8 }, (_, i) => (
+              <span key={i} className={`jr-trails__streak jr-trails__streak--${i + 1}`} />
+            ))}
+          </div>
+        </div>
+      )}
+
+      {stampKey !== null && (
+        <div key={stampKey} className="jr-stamp" aria-hidden="true">
+          <span className="jr-stamp__title">{t("journey.stamp.title")}</span>
+          <span className="jr-stamp__sub">{t("journey.stamp.sub")}</span>
+        </div>
+      )}
+
+      <p className="jr-visually-hidden" role="status">
+        {announced ? t("journey.announce", { event: t(`journey.event.${announced.type}`) }) : ""}
+      </p>
+
       <header className="jr__top">
         <button type="button" className="jr-btn jr-btn--ghost" onClick={onExit}>
           <svg className="jr-btn__icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
@@ -95,7 +153,8 @@ export function JourneyExperience({ services, onExit }: JourneyExperienceProps) 
               {elapsed}
             </span>
           )}
-          <JourneyPortal open={phase !== "idle"} paused={hidden} />
+          {/* Une seule animation continue : dans le tunnel, les anneaux s'arrêtent et les traînées prennent le relais. */}
+          <JourneyPortal open={phase !== "idle"} paused={hidden || inTunnel} />
         </div>
 
         <div className="jr__panel" key={phase}>
@@ -189,8 +248,21 @@ export function JourneyExperience({ services, onExit }: JourneyExperienceProps) 
               )}
             </>
           )}
+
+          {breakOpen && (
+            <FamilyBreakCard
+              t={t}
+              onChoose={(type) => {
+                setBreakOpen(false);
+                onOpenActivity(type);
+              }}
+              onClose={closeBreak}
+            />
+          )}
         </div>
       </div>
+
+      <DemoPanel t={t} onTrigger={(type) => journey.trigger(type)} />
     </section>
   );
 }

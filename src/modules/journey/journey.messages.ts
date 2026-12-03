@@ -39,6 +39,18 @@ export const journeyMessages = {
     "event.UK_CONTROL": "Contrôle britannique",
     "event.FRANCE_RETURN": "Retour côté français",
     "event.FAMILY_BREAK": "Pause en famille",
+
+    "announce": "Événement : {event}",
+    "demo.toggle": "Panneau démo",
+    "demo.close": "Fermer le panneau démo",
+    "demo.title": "Déclencher un événement",
+    "stamp.title": "UK BORDER CONTROL",
+    "stamp.sub": "Passage en anglais",
+    "break.title": "Pause en famille",
+    "break.text": "Le train file sous la mer. Une activité ensemble, même sans réseau ?",
+    "break.treasure": "Chasse au trésor",
+    "break.quiz": "Quiz en famille",
+    "break.later": "Plus tard",
   },
   en: {
     "eyebrow": "Mission under the Channel",
@@ -77,6 +89,18 @@ export const journeyMessages = {
     "event.UK_CONTROL": "UK border control",
     "event.FRANCE_RETURN": "Back on the French side",
     "event.FAMILY_BREAK": "Family break",
+
+    "announce": "Event: {event}",
+    "demo.toggle": "Demo panel",
+    "demo.close": "Close the demo panel",
+    "demo.title": "Trigger an event",
+    "stamp.title": "UK BORDER CONTROL",
+    "stamp.sub": "Switching to English",
+    "break.title": "Family break",
+    "break.text": "The train is speeding under the sea. Fancy an activity together, even with no network?",
+    "break.treasure": "Treasure hunt",
+    "break.quiz": "Family quiz",
+    "break.later": "Later",
   },
 } satisfies { fr: Record<string, string>; en: Record<string, string> };
 

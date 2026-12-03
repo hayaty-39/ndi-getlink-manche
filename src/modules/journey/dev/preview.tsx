@@ -41,8 +41,10 @@ function DevBar() {
     <aside
       style={{
         position: "fixed",
-        bottom: 0,
-        right: 0,
+        top: 0,
+        left: 0,
+        maxWidth: "50vw",
+        opacity: 0.85,
         padding: "var(--space-2)",
         background: "var(--abyss-950)",
         border: "1px solid var(--border)",

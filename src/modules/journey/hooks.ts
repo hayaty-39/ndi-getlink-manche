@@ -22,3 +22,16 @@ export function useDocumentHidden(): boolean {
   }, []);
   return hidden;
 }
+
+/** true quand <html data-theme="dark"> (TUNNEL_ENTRY) ; suit les changements via MutationObserver. */
+export function useDarkTheme(): boolean {
+  const read = () => typeof document !== "undefined" && document.documentElement.dataset.theme === "dark";
+  const [dark, setDark] = useState(read);
+  useEffect(() => {
+    const observer = new MutationObserver(() => setDark(read()));
+    observer.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+    setDark(read());
+    return () => observer.disconnect();
+  }, []);
+  return dark;
+}
