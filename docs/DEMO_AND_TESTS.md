@@ -1,4 +1,4 @@
-# DEMO_AND_TESTS — Tests T-01 à T-15 et script de démo
+# DEMO_AND_TESTS — Tests T-01 à T-20 et script de démo
 
 > **Le hors ligne se teste uniquement avec `npm run build && npm run preview`** (ou sur l'URL Vercel HTTPS), jamais avec `npm run dev`.
 > Un test n'est « OK » que si quelqu'un l'a réellement fait. Note : date, personne, appareil, résultat.
@@ -12,8 +12,8 @@
 
 | ID | Test | Étapes | Attendu | Responsable | Résultat |
 |---|---|---|---|---|---|
-| T-01 | Build et types | `npm run build` | Aucune erreur TypeScript strict | Tous (avant PR) | ✅ 03/12 Hayaty |
-| T-02 | Logique pure | `npm test` | Tests Vitest verts (points/indices, chrono, file de sync, séquence d'événements) | Tous | ✅ 03/12 Hayaty (191 tests) |
+| T-01 | Build et types | `npm run build` | Aucune erreur TypeScript strict | Tous (avant PR) | ✅ 04/12 Hayaty (v2) |
+| T-02 | Logique pure | `npm test` | Tests Vitest verts (points/indices, chrono, file de sync, séquence d'événements) | Tous | ✅ 04/12 Hayaty (264 tests) |
 | T-03 | PWA installable, zéro requête externe | Ouvrir `preview` en ligne ; DevTools → Application → Manifest ; Network | Manifest valide, SW actif, installation proposée, **aucune requête hors origine** | Meymate | ✅ 03/12 Hayaty (SW actif, installée sur téléphone) |
 | T-04 | Préchargement | Ouvrir en ligne, attendre | `OfflineService` passe à `ready` ; ressources visibles dans Cache Storage | Meymate | ✅ 03/12 Hayaty (Chrome, hors connexion) |
 | T-05 | Coupure réelle + actualisation | Couper Internet, actualiser (F5) sur plusieurs routes | L'app se charge, aucun écran blanc, images et polices présentes | Meymate / Hayaty | ✅ 03/12 Hayaty (F5 hors ligne) |
@@ -25,7 +25,7 @@
 | T-11 | Quiz famille | Hors ligne : 18 questions, chrono 20 s, 2 équipes | Alternance des tours, scores, équipe gagnante, résultats FR et EN | Meymate | ✅ 03/12 Hayaty (hors ligne) |
 | T-12 | Living Museum | Hors ligne : 3 objets interactifs | Réagissent au clic/clavier, détails affichés | Khadije | ✅ 03/12 Hayaty (hors ligne) |
 | T-13 | Sauvegarde | Jouer, actualiser hors ligne | Progression, énigmes résolues, scores, dernière page conservés | Meymate | ✅ 03/12 Hayaty (hors ligne + F5) |
-| T-14 | Synchronisation | Hors ligne : jouer (file > 0) ; rétablir Internet ; puis refaire avec le serveur injoignable | Reconnexion → `POST /api/sync` → file vidée, pas de doublon ; serveur injoignable → file **conservée**, erreur visible, aucun faux succès | Meymate | ✗ 03/12 : `/api/sync` répond 500 sur Vercel |
+| T-14 | Synchronisation | Hors ligne : jouer (file > 0) ; rétablir Internet ; puis refaire avec le serveur injoignable | Reconnexion → `POST /api/sync` → file vidée, pas de doublon ; serveur injoignable → file **conservée**, erreur visible, aucun faux succès | Meymate | ✅ 03/12 (Meymate, Edge sans écran, site Vercel, coupure émulée) ; reste : téléphone en mode avion |
 | T-15 | Accessibilité et responsive | Clavier seul ; mobile 360 px ; `prefers-reduced-motion` ; contraste | Tout atteignable au clavier, focus visible, contraste ≥ 4,5:1, tremblement désactivé si réduit, pas de scroll horizontal | Khadije / Hayaty | ◐ 03/12 Khadije (KH-10, navigateur) : 360 et 1280 px, contraste, clavier sur 9 écrans, règles de mouvement réduit OK ; reste : vrai téléphone et mouvement réduit en vrai hors Traversée |
 
 Légende : ✅ fait et réussi · ◐ fait en partie (voir le journal) · ☐ pas encore fait.
@@ -78,7 +78,25 @@ Légende : ✅ fait et réussi · ◐ fait en partie (voir le journal) · ☐ pa
 |---|---|---|
 | T-14 | `GET /api/sync` → 405, `POST /api/sync` `{}` → 400 « invalid clientId », un vrai envoi depuis l'app → 200 | En partie : reste le cycle complet (hors ligne → jeu → retour en ligne → file vidée) |
 
-**Pas encore faits** : T-07 (traversée automatique de 5 min regardée en vrai, Khadije) ; dans T-11, le chrono qui arrive à 0 ; dans T-15, le vrai téléphone et le mouvement réduit en vrai hors Traversée (le clavier est fait, KH-10) ; dans T-14, le cycle complet de synchronisation.
+**03/12/2026 — Meymate** · Edge sans écran, site Vercel, coupure de réseau émulée :
+
+| Test | Ce qui a été vérifié | Résultat |
+|---|---|---|
+| T-14 | Hors ligne → quiz → 3 éléments en file, aucun envoi | OK |
+| T-14 | Retour du réseau → 1 `POST` 200, 3/3 confirmés, 0 doublon, file vide | OK |
+| T-14 | `/api/sync` bloqué → file conservée, « Pas de réponse du serveur », aucun faux succès ; déblocage → file vidée en 2 s | OK |
+| T-14 | Réponse du serveur `durable: false` (stockage en mémoire, décision D-1) | Conforme à D-1 |
+
+**04/12/2026 — Hayaty (avec Claude Code, HA-16)** · version v2 compilée (`npm run build && npm run preview`), navigateur intégré, puis **serveur arrêté** (le site n'est plus joignable du tout ; `navigator.onLine` reste vrai, c'est le cas « Wi-Fi sans Internet ») :
+
+| Test | Ce qui a été vérifié | Résultat |
+|---|---|---|
+| T-03 / T-04 | Service Worker actif et qui contrôle la page ; cache `workbox-precache` : 28 fichiers uniques (33 entrées avec doublons) : page, JS, CSS, 5 polices, 12 reliques, icônes, manifeste | OK |
+| T-05 / T-06 | Serveur arrêté, actualisation : l'app se charge ; 12 routes v2 sans écran blanc (`#/rooms`, une fiche, `#/timeline?year=2042`, `#/journey`, `#/living`, `#/hunt`, `#/quiz`, `#/play`, `#/duel`, `#/torch`, `#/passport`, `#/demo`) ; F5 sur `#/torch` ; image de relique et police servies par le cache (200) | OK |
+| T-17 (en partie) | Lampe torche lancée sans serveur : niveau 1/5, consigne, chrono 30 s, indice | OK (partie complète : Meymate) |
+| Balise de connexion | **Bug trouvé et corrigé** : sans serveur, la sonde `/api/health` échoue en 10 ms, avant que l'en-tête s'abonne ; la balise restait « En ligne » pour toujours (le service ne prévient qu'au changement). Correction dans `src/app/hooks.ts` et `LangSwitch` : s'abonner puis relire l'état. Après correction : « Hors ligne » dès le chargement, serveur arrêté ou sans `/api` | OK après correction |
+
+**Pas encore faits** : T-07 (traversée automatique de 5 min regardée en vrai, Khadije) ; dans T-11, le chrono qui arrive à 0 ; dans T-15, le vrai téléphone et le mouvement réduit en vrai hors Traversée (le clavier est fait, KH-10) ; dans T-14, le téléphone en mode avion.
 
 **Bon à savoir pour les tests en local** : `npm run preview` ne sert pas les fonctions `api/`. La balise de connexion affiche donc « Hors ligne » même avec Internet, et la file de sync reste en attente. C'est le comportement honnête attendu : la vraie synchronisation se teste sur l'URL Vercel.
 

@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import type { AppServices, ConnectionState } from "../shared/contracts";
 import { useConnection, useSyncStatus } from "./hooks";
 import { LightTunnel } from "../shared/components";
+import { syncFailureVisible } from "../shared/utils/syncFailure";
 import "./NetworkStage.css";
 
 /** Les premières secondes, la sonde réseau s'installe : pas de spectacle pour l'état initial. */
@@ -69,15 +70,17 @@ export function NetworkStage({ services }: { services: AppServices }) {
     );
   }
 
+  // Une ancienne erreur ne compte plus quand la file est vide (rien n'attend, rien n'est perdu).
+  const failed = syncFailureVisible(sync);
   const text =
     scene.kind === "weak"
       ? t(connection === "offline" ? "app.stage.offShort" : "app.stage.weak")
-      : sync.lastError
+      : failed
         ? t("app.stage.backError")
         : sync.syncing || sync.pending > 0
           ? t("app.stage.backPending", { n: sync.pending })
           : t("app.stage.backDone");
-  const done = scene.kind === "return" && !sync.syncing && sync.pending === 0 && !sync.lastError;
+  const done = scene.kind === "return" && !sync.syncing && sync.pending === 0;
 
   return (
     <div className={`nstage nstage--toast nstage--${scene.kind}`} role="status">

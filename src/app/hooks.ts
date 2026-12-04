@@ -1,10 +1,21 @@
 import { useEffect, useState } from "react";
 import type { AppServices, ConnectionState, JourneySnapshot, SyncStatus } from "../shared/contracts";
 
+/*
+ * Tous les hooks de service suivent la même règle : s'abonner, PUIS relire la valeur courante.
+ * Sans la relecture, une notification émise entre le premier rendu et l'abonnement est perdue
+ * (HA-16 : sans serveur, la sonde /api/health échoue en 10 ms, avant l'abonnement ; la balise
+ * restait « En ligne » pour toujours, car le service ne notifie qu'au CHANGEMENT d'état).
+ */
+
 /** Langue courante (re-rend à chaque changement). */
 export function useLang(services: AppServices) {
   const [lang, setLang] = useState(services.language.getLang());
-  useEffect(() => services.language.subscribe(setLang), [services]);
+  useEffect(() => {
+    const unsubscribe = services.language.subscribe(setLang);
+    setLang(services.language.getLang());
+    return unsubscribe;
+  }, [services]);
   return lang;
 }
 
@@ -15,21 +26,34 @@ export function useLang(services: AppServices) {
  */
 export function useConnection(services: AppServices): ConnectionState {
   const [snapshot, setSnapshot] = useState(() => ({ state: services.network.getState() }));
-  useEffect(() => services.network.subscribe((state) => setSnapshot({ state })), [services]);
+  useEffect(() => {
+    const unsubscribe = services.network.subscribe((state) => setSnapshot({ state }));
+    const now = services.network.getState();
+    setSnapshot((s) => (s.state === now ? s : { state: now }));
+    return unsubscribe;
+  }, [services]);
   return snapshot.state;
 }
 
 /** État de la file de synchronisation. */
 export function useSyncStatus(services: AppServices): SyncStatus {
   const [status, setStatus] = useState(services.sync.getStatus());
-  useEffect(() => services.sync.subscribe(setStatus), [services]);
+  useEffect(() => {
+    const unsubscribe = services.sync.subscribe(setStatus);
+    setStatus(services.sync.getStatus());
+    return unsubscribe;
+  }, [services]);
   return status;
 }
 
 /** Instantané de la traversée (état, temps écoulé, étape). */
 export function useJourney(services: AppServices): JourneySnapshot {
   const [snap, setSnap] = useState(services.journey.getSnapshot());
-  useEffect(() => services.journey.subscribe(setSnap), [services]);
+  useEffect(() => {
+    const unsubscribe = services.journey.subscribe(setSnap);
+    setSnap(services.journey.getSnapshot());
+    return unsubscribe;
+  }, [services]);
   return snap;
 }
 
