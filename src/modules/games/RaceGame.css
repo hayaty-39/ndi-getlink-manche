@@ -1,0 +1,431 @@
+/* Module games — Course sous la Manche (« Fête dans le tunnel »). Uniquement les variables de src/shared/styles/tokens.css.
+   Préfixe gm-race ; animations : transform et opacity seulement, aucune 3D ; une seule animation continue (la course,
+   pilotée en JavaScript) ; tout est figé avec prefers-reduced-motion. */
+
+.gm-race {
+  --gm-p0: var(--gold-400);
+  --gm-p1: var(--cyan-300);
+  /* Hauteur d'un couloir et d'un bouton : conçus pour 375 px, réduits sur les écrans courts. */
+  --gm-lane-h: clamp(56px, 12dvh, 104px);
+  --gm-btn-h: clamp(56px, 9dvh, 84px);
+  display: grid;
+  gap: var(--space-3);
+  max-width: 1080px;
+  margin: 0 auto;
+}
+.gm-race [data-player="0"] { --gm-color: var(--gm-p0); }
+.gm-race [data-player="1"] { --gm-color: var(--gm-p1); }
+
+.gm-race .gm-race__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-4);
+}
+.gm-race .gm-race__heading {
+  margin: 0;
+  font-size: clamp(1.25rem, 4.6vw, 1.75rem);
+  line-height: 1.2;
+  color: var(--ink-100);
+}
+.gm-race .gm-race__title:focus,
+.gm-race .gm-race__round:focus { outline: none; }
+.gm-race .gm-race__title:focus-visible,
+.gm-race .gm-race__round:focus-visible { outline: 2px solid var(--gold-400); outline-offset: 4px; }
+
+.gm-race .gm-race__error {
+  margin: 0;
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--signal-degraded);
+  border-radius: var(--radius-s);
+  color: var(--ink-100);
+}
+
+.gm-race .gm-race__eyebrow {
+  margin: 0;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+.gm-race .gm-race__title {
+  margin: 0;
+  font-size: clamp(2.25rem, 9vw, 3.75rem);
+  line-height: 1.02;
+  color: var(--ink-100);
+  overflow-wrap: anywhere;
+}
+
+/* ---------- Accueil : les règles (aligné à gauche, asymétrique) ---------- */
+.gm-race__intro {
+  display: grid;
+  gap: var(--space-4);
+  justify-items: start;
+  max-width: 40rem;
+}
+.gm-race__art {
+  display: grid;
+  gap: var(--space-2);
+  width: min(100%, 22rem);
+}
+.gm-race__art-lane {
+  position: relative;
+  display: block;
+  height: 34px;
+  border-block: 4px solid var(--gm-color);
+  border-radius: var(--radius-s);
+  background: var(--bg-deep);
+}
+/* Un trou dans chaque couloir : au sol pour Or, au plafond pour Cyan. */
+.gm-race__art-lane::after {
+  content: "";
+  position: absolute;
+  left: 58%;
+  width: 18%;
+  height: 4px;
+  background: var(--bg);
+}
+.gm-race__art-lane[data-player="0"]::after { bottom: -4px; }
+.gm-race__art-lane[data-player="1"]::after { top: -4px; }
+.gm-race__art-capsule {
+  position: absolute;
+  left: 16%;
+  width: 26px;
+  height: 12px;
+  border-radius: 999px;
+  background: var(--gm-color);
+}
+.gm-race__art-lane[data-player="0"] .gm-race__art-capsule { bottom: 2px; }
+.gm-race__art-lane[data-player="1"] .gm-race__art-capsule { top: 2px; }
+
+.gm-race .gm-race__rules-title { margin: 0; font-size: 1.125rem; color: var(--ink-100); }
+.gm-race .gm-race__rules {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding-inline-start: 1.25em;
+  color: var(--ink-100);
+}
+.gm-race .gm-race__keys { margin: 0; font-size: 0.875rem; color: var(--ink-300); }
+
+/* ---------- La table : côté Or, centre, côté Cyan ---------- */
+.gm-race__table {
+  display: grid;
+  grid-template-areas: "p0" "center" "p1";
+  gap: var(--space-2);
+}
+.gm-race__side[data-player="0"] { grid-area: p0; }
+.gm-race__side[data-player="1"] { grid-area: p1; }
+.gm-race__center { grid-area: center; }
+
+.gm-race__side {
+  position: relative;
+  min-width: 0;
+  border: 1px solid var(--gm-color);
+  border-radius: var(--radius-m);
+  background: var(--surface);
+  transition: border-color var(--dur-base) var(--ease-out);
+}
+.gm-race__side[data-fell="true"] { border-color: var(--border); }
+
+/* Le couloir sur toute la largeur ; dessous, le nom et les manches gagnées à côté du grand bouton (compact). */
+.gm-race__side-inner {
+  display: grid;
+  grid-template-areas: "lane lane" "who flip";
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+  padding: var(--space-2) var(--space-3) var(--space-3);
+}
+.gm-race__lane { grid-area: lane; }
+.gm-race__flip { grid-area: flip; }
+.gm-race .gm-race__who {
+  grid-area: who;
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  min-width: 3.5rem;
+  margin: 0;
+}
+.gm-race__name {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--gm-color);
+}
+.gm-race__wins {
+  font-family: "Unbounded", sans-serif;
+  font-weight: 600;
+  font-size: 1.5rem;
+  line-height: 1;
+  color: var(--gm-color);
+}
+
+/* Le couloir de lumière : parois pleines dans la couleur du joueur, les trous sont ce qui manque. */
+.gm-race__lane {
+  --gm-cap: calc(var(--gm-lane-h) * 0.22);
+  position: relative;
+  height: var(--gm-lane-h);
+  overflow: hidden;
+  border-radius: var(--radius-s);
+  background: var(--bg-deep);
+}
+.gm-race__walls {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.gm-race__wall { fill: var(--gm-color); }
+.gm-race__tick { fill: var(--ink-300); opacity: 0.5; }
+
+/* La capsule (point focal) : à 2 m du bord, sa hauteur suit --lift (0 = sol, 1 = plafond). */
+.gm-race__capsule {
+  position: absolute;
+  top: calc(var(--gm-lane-h) * 0.12);
+  width: calc(var(--gm-cap) * 1.9);
+  height: var(--gm-cap);
+  margin-left: calc(var(--gm-cap) * -0.95);
+  border-radius: 999px;
+  background: var(--gm-color);
+  box-shadow: 0 0 calc(var(--gm-cap) * 0.9) color-mix(in srgb, var(--gm-color) 55%, transparent);
+  transform: translateY(calc((1 - var(--lift, 0)) * (0.76 * var(--gm-lane-h) - var(--gm-cap))));
+  transition: opacity var(--dur-base) var(--ease-out);
+}
+.gm-race__capsule[data-fell="true"] { opacity: 0.3; box-shadow: none; }
+.gm-race .gm-race__fell {
+  position: absolute;
+  top: 50%;
+  right: var(--space-2);
+  padding: 2px var(--space-2);
+  border-radius: var(--radius-s);
+  background: var(--bg-deep);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--ink-100);
+  transform: translateY(-50%);
+}
+
+/* Le grand bouton du joueur, à son bout de l'écran (bien plus grand que 44 px). */
+.gm-race__flip {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-3);
+  width: 100%;
+  min-height: var(--gm-btn-h);
+  padding: var(--space-2) var(--space-4);
+  border: 2px solid var(--gm-color);
+  border-radius: var(--radius-m);
+  background: color-mix(in srgb, var(--gm-color) 16%, var(--bg-deep));
+  color: var(--ink-100);
+  font-family: "Unbounded", sans-serif;
+  font-weight: 600;
+  font-size: 1.0625rem;
+  cursor: pointer;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform var(--dur-fast) var(--ease-out);
+}
+.gm-race__flip:active { transform: scale(0.97); }
+.gm-race__flip:focus-visible { outline: 2px solid var(--gold-400); outline-offset: 3px; }
+.gm-race__flip-key {
+  min-width: 1.8em;
+  padding: 2px 0.45em;
+  border: 1px solid var(--gm-color);
+  border-radius: 6px;
+  font-family: "Instrument Sans", sans-serif;
+  font-size: 0.875rem;
+  color: var(--ink-100);
+}
+.gm-race__side[data-fell="true"] .gm-race__flip { border-color: var(--border); background: var(--bg-deep); }
+
+/* ---------- Le centre : manche, score, compte à rebours, résultat de la manche ---------- */
+.gm-race__center {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 2px var(--space-2);
+  min-height: 72px;
+  padding: var(--space-1) var(--space-2);
+  text-align: center;
+}
+.gm-race .gm-race__round {
+  margin: 0;
+  font-family: "Instrument Sans", sans-serif;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+.gm-race .gm-race__score {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-3);
+  margin: 0;
+  font-family: "Unbounded", sans-serif;
+  font-weight: 600;
+  font-size: 1.75rem;
+  line-height: 1;
+}
+.gm-race__score [data-player] { color: var(--gm-color); }
+.gm-race__score-sep { color: var(--ink-300); }
+.gm-race .gm-race__count {
+  margin: 0;
+  font-family: "Unbounded", sans-serif;
+  font-weight: 600;
+  font-size: 2.5rem;
+  line-height: 1.1;
+  color: var(--gold-200);
+  animation: gm-race-pop var(--dur-base) var(--ease-out);
+}
+.gm-race .gm-race__distance {
+  margin: 0;
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-300);
+}
+.gm-race__panel {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-1);
+  animation: gm-race-fade var(--dur-base) var(--ease-out);
+}
+.gm-race .gm-race__panel-title {
+  margin: 0;
+  font-family: "Instrument Serif", serif;
+  font-size: 1.5rem;
+  line-height: 1.1;
+  color: var(--ink-100);
+}
+.gm-race__panel[data-player] .gm-race__panel-title { color: var(--gm-color); }
+.gm-race .gm-race__panel-text { margin: 0; font-size: 0.875rem; color: var(--ink-300); }
+
+/* ---------- Fin de la course (comme la Mémoire) ---------- */
+.gm-race--result { position: relative; overflow: hidden; }
+.gm-race__result { display: grid; gap: var(--space-6); justify-items: center; text-align: center; padding-block: var(--space-4); }
+.gm-race__result-head { display: grid; gap: var(--space-2); }
+.gm-race .gm-race__final { display: flex; gap: var(--space-8); margin: 0; }
+.gm-race__final-side { display: grid; justify-items: center; gap: var(--space-1); }
+.gm-race__final-name {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--gm-color);
+}
+.gm-race__final-value {
+  font-family: "Unbounded", sans-serif;
+  font-weight: 600;
+  font-size: clamp(3.5rem, 18vw, 6rem);
+  line-height: 1;
+  color: var(--ink-300);
+}
+/* Le score du gagnant s'allume quand la lumière est passée. */
+.gm-race__final-side[data-won="true"] .gm-race__final-value,
+.gm-race--result[data-winner="tie"] .gm-race__final-value { color: var(--gm-color); }
+.gm-race__final-side[data-won="true"] .gm-race__final-value { animation: gm-race-bump var(--dur-slow) var(--ease-out) 500ms both; }
+
+/* Moment « wow » : la lumière de l'équipe gagnante traverse tout l'écran, une fois. */
+.gm-race__sweep {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: linear-gradient(90deg, transparent 0%, var(--gm-color) 50%, transparent 100%);
+  opacity: 0;
+  pointer-events: none;
+  animation: gm-race-sweep var(--dur-slow) var(--ease-out);
+}
+.gm-race__actions { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-3); }
+.gm-race__recap { display: grid; gap: var(--space-3); width: min(100%, 640px); text-align: start; }
+.gm-race .gm-race__recap-title { margin: 0; font-size: 1.125rem; color: var(--ink-100); }
+.gm-race .gm-race__recap-list { display: grid; gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
+.gm-race__recap-item {
+  padding: var(--space-3);
+  border-left: 3px solid var(--gm-color, var(--border));
+  border-radius: var(--radius-s);
+  background: var(--surface);
+  color: var(--ink-100);
+}
+
+/* ---------- Animations (aucune n'est continue) ---------- */
+@keyframes gm-race-pop {
+  from { opacity: 0; transform: scale(1.5); }
+  to { opacity: 1; transform: scale(1); }
+}
+@keyframes gm-race-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes gm-race-bump {
+  0% { transform: scale(1); }
+  40% { transform: scale(1.3); }
+  100% { transform: scale(1); }
+}
+@keyframes gm-race-sweep {
+  0% { opacity: 0; transform: translateX(-100%); }
+  30% { opacity: 0.35; }
+  100% { opacity: 0; transform: translateX(100%); }
+}
+
+/* ---------- Téléphone en portrait : le côté Or, en haut, est à l'endroit pour lui (tourné de 180°) ---------- */
+@media (max-width: 899px) and (orientation: portrait) {
+  .gm-race__side[data-player="0"] .gm-race__side-inner { transform: rotate(180deg); }
+}
+
+/* ---------- Paysage (téléphone couché, ordinateur) : Or à gauche, le centre, Cyan à droite ---------- */
+@media (orientation: landscape) {
+  .gm-race {
+    --gm-lane-h: clamp(72px, 18dvh, 128px);
+    --gm-btn-h: clamp(56px, 12dvh, 88px);
+  }
+  .gm-race__table {
+    grid-template-areas: "p0 center p1";
+    grid-template-columns: minmax(0, 1fr) minmax(9rem, auto) minmax(0, 1fr);
+    align-items: center;
+  }
+}
+
+/* Téléphone ou tablette couché à plat : chaque côté est tourné de ±90° vers son joueur. */
+@media (orientation: landscape) and (hover: none) and (pointer: coarse) {
+  .gm-race__table {
+    align-items: stretch;
+    /* Tient entre l'en-tête collant de l'appli et la barre d'onglets (≈ 150 px à eux deux, demande de plein écran
+       en paysage en attente chez Hayaty) : la table entière est visible après un défilement. */
+    height: max(180px, calc(100dvh - 150px));
+  }
+  .gm-race__side { container-type: size; overflow: hidden; }
+  .gm-race__side-inner {
+    --gm-lane-h: 34cqw;
+    --gm-btn-h: 26cqw;
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 100cqh;
+    height: 100cqw;
+    align-content: center;
+    padding: 4cqw var(--space-3);
+    gap: 3cqw;
+  }
+  /* Or, à gauche : son bouton vient vers le bord gauche. Cyan, à droite : vers le bord droit. */
+  .gm-race__side[data-player="0"] .gm-race__side-inner { transform: translate(-50%, -50%) rotate(90deg); }
+  .gm-race__side[data-player="1"] .gm-race__side-inner { transform: translate(-50%, -50%) rotate(-90deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gm-race__side,
+  .gm-race__capsule,
+  .gm-race__flip { transition: none; }
+  .gm-race__flip:active { transform: none; }
+  /* Sélecteurs aussi précis que ceux des animations, placés après eux : ils l'emportent. */
+  .gm-race .gm-race__count,
+  .gm-race__panel,
+  .gm-race__final-side[data-won="true"] .gm-race__final-value { animation: none; }
+  /* Pas de traversée de lumière : le score du gagnant est simplement allumé. */
+  .gm-race__sweep { display: none; }
+}

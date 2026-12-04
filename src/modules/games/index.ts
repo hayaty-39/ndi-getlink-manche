@@ -1,7 +1,8 @@
 // API publique du module games (ARCHITECTURE §4) : ({ services, onExit }).
 // OU-3 : TreasureHunt (#/hunt). OU-4 : FamilyChallenge (#/quiz). ME-6 : FaceOffDuel (#/duel).
 // ME-8 : sons générés, coupés par défaut (createSoundService + SoundToggle) ; les jeux lisent services.sound s'il existe.
-// ME-11 : PartyGames (#/party, HA-17), jeux à deux ; d'abord Mémoire du musée. Elle remplace la Lampe torche (ME-7, retirée).
+// ME-11 : PartyGames (#/party, HA-17), jeux à deux : Mémoire du musée, puis Course sous la Manche (RaceGame, interne,
+// reprise par Khadije le 04/12) ; But dans le tunnel à venir. Remplace la Lampe torche (ME-7, retirée).
 export { TreasureHunt, type TreasureHuntProps } from "./TreasureHunt";
 export { FamilyChallenge, type FamilyChallengeProps } from "./FamilyChallenge";
 export { FaceOffDuel, type FaceOffDuelProps } from "./FaceOffDuel";
