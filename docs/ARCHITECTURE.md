@@ -286,7 +286,7 @@ export interface QuizQuestion {
 |---|---|---|
 | `journey` (Khadije) | `JourneyExperience`, `createJourneyController` | `JourneyExperience({ services: AppServices; onExit(): void; onOpenActivity(t: "treasure" \| "quiz"): void })` · `createJourneyController(services: Pick<Services,"language"\|"network">): JourneyController` |
 | `living` (Khadije) | `LivingMuseum` | `LivingMuseum({ services: Services })` |
-| `games` (Meymate) | `TreasureHunt`, `FamilyChallenge` ; v2 : `FaceOffDuel` (ME-6), `TorchHunt` (ME-7) | `({ services: Services; onExit(): void })` |
+| `games` (Meymate) | `TreasureHunt`, `FamilyChallenge` ; v2 : `FaceOffDuel` (ME-6), `TorchHunt` (ME-7), bientôt `PartyGames` (ME-11, remplace `TorchHunt`) | `({ services: Services; onExit(): void })` |
 | `offline` (Meymate) | `createOfflineServices` | `(language: LanguageService): Pick<Services,"storage"\|"network"\|"sync"\|"offline">` |
 | `museum` (Hayaty) | `MuseumHome`, `MuseumRooms`, `Timeline`, `JourneyLauncher` | reçoivent `services: AppServices` |
 
@@ -305,7 +305,7 @@ Seul `src/integration/` importe plusieurs modules ensemble.
 | `#/quiz` | Quiz famille |
 | `#/play` | Jeux : « Pause en famille », une porte par jeu (v2, Hayaty) |
 | `#/passport` | Carnet de voyage : tampons + état de la synchronisation (v2, Hayaty) |
-| `#/duel` · `#/torch` | Duel face à face (`FaceOffDuel`) · Lampe torche (`TorchHunt`), jeux de Meymate branchés par HA-15 (`DuelRoute`, `TorchRoute`) ; « Quitter » ramène à `#/play` |
+| `#/duel` · `#/torch` | Duel face à face (`FaceOffDuel`) · Lampe torche (`TorchHunt`), jeux de Meymate branchés par HA-15 (`DuelRoute`, `TorchRoute`) ; « Quitter » ramène à `#/play`. `#/party` (Fête dans le tunnel, `PartyGames`) remplacera `#/torch` (HA-17) |
 | `#/demo` | Mode jury : simulateur de réseau (HA-11), puis visite guidée de 3 minutes (HA-14) |
 
 `lastVisitedPage` (dans `ProgressData`) est mis à jour par le routeur (Hayaty).
@@ -367,7 +367,7 @@ Seul `src/integration/` importe plusieurs modules ensemble.
 
 ```ts
 // storage.ts
-game: "treasure" | "quiz" | "duel" | "torch";   // duel, torch : ME-6, ME-7
+game: "treasure" | "quiz" | "duel" | "torch" | "party";   // duel : ME-6 ; torch : ME-7 (retiré après HA-17) ; party : ME-11 (ajouté le 04/12)
 
 // network.ts : NetworkService ne change pas ; on ajoute
 export type SimulatedState = Exclude<ConnectionState, "online">;
