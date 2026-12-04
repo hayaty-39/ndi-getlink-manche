@@ -9,6 +9,7 @@ import {
   lastFound,
   MEMORY_PAIRS,
   memoryObjects,
+  memoryScoreEntries,
   memoryWinner,
   MISMATCH_MS,
   moveEvent,
@@ -189,6 +190,38 @@ describe("memoryLogic : ce que produit chaque coup (son et annonce)", () => {
 
     expect(moveEvent(g0, g0)).toBeNull();
     expect(moveEvent(g2, smallGame())).toBeNull();
+  });
+});
+
+describe("memoryLogic : scores enregistrés à la fin de la partie", () => {
+  const meta = () => {
+    let n = 0;
+    return {
+      labels: ["Mémoire du musée · Or", "Mémoire du musée · Cyan"] as const,
+      durationMs: 90_000,
+      lang: "fr" as const,
+      createdAt: 1234,
+      newId: () => `id-${++n}`,
+    };
+  };
+
+  it("rien tant que la partie n'est pas finie, ni pour une grille vide", () => {
+    expect(memoryScoreEntries(smallGame(), meta())).toEqual([]);
+    expect(memoryScoreEntries(createMemoryGame([]), meta())).toEqual([]);
+  });
+
+  it("un score par joueur, au format ScoreEntry, avec game \"party\"", () => {
+    let g = smallGame();
+    g = flip(g, 0, 0);
+    g = flip(g, 2, 0); // raté : à Cyan
+    g = flip(g, 0, MISMATCH_MS);
+    g = flip(g, 1, MISMATCH_MS); // Cyan : a
+    g = flip(g, 2, MISMATCH_MS);
+    g = flip(g, 3, MISMATCH_MS); // Cyan : b
+    expect(memoryScoreEntries(g, meta())).toEqual([
+      { id: "id-1", game: "party", label: "Mémoire du musée · Or", score: 0, correct: 0, total: 2, durationMs: 90_000, lang: "fr", createdAt: 1234 },
+      { id: "id-2", game: "party", label: "Mémoire du musée · Cyan", score: 2, correct: 2, total: 2, durationMs: 90_000, lang: "fr", createdAt: 1234 },
+    ]);
   });
 });
 

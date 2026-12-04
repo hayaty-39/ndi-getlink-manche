@@ -128,6 +128,18 @@ describe("createIdbStorage", () => {
     expect((await reread.getScores("duel")).map((s) => s.id)).toEqual(["d"]);
   });
 
+  it("garde les scores de la Fête dans le tunnel (party), les met en file et les relit après coup", async () => {
+    const { sync, items } = recordingSync();
+    const backend = createMemoryBackend();
+    const storage = createIdbStorage({ sync, backend });
+    await storage.addScore(score({ id: "p0", game: "party", label: "Mémoire du musée · Or", createdAt: 1 }));
+    await storage.addScore(score({ id: "p1", game: "party", label: "Mémoire du musée · Cyan", createdAt: 2 }));
+
+    const reread = createIdbStorage({ sync, backend });
+    expect((await reread.getScores("party")).map((s) => s.id)).toEqual(["p0", "p1"]);
+    expect(items.map((i) => i.kind)).toEqual(["score", "score"]);
+  });
+
   it("rejette un score invalide sans rien écrire ni mettre en file", async () => {
     const { sync, items } = recordingSync();
     const storage = createIdbStorage({ sync, backend: createMemoryBackend() });

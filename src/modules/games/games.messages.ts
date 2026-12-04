@@ -188,6 +188,7 @@ export const gamesMessages = {
     "memory.recapTitle": "Les reliques retrouvées",
     "memory.foundBy": "trouvée par {player}",
     "memory.replay": "Rejouer",
+    "memory.scoreLabel": "Mémoire du musée · {player}",
   },
   en: {
     "back": "Back to the museum",
@@ -375,6 +376,7 @@ export const gamesMessages = {
     "memory.recapTitle": "The relics you found",
     "memory.foundBy": "found by {player}",
     "memory.replay": "Play again",
+    "memory.scoreLabel": "Museum memory · {player}",
   },
 } satisfies { fr: Record<string, string>; en: Record<string, string> };
 
