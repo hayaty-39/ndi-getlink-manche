@@ -27,7 +27,9 @@
   align-content: end;
   gap: var(--space-2);
   min-height: 300px;
-  padding: var(--space-12) var(--space-6) var(--space-6);
+  /* Le haut de l'arche est un demi-cercle de rayon = moitié de la largeur. Un padding-top en % (relatif à la largeur)
+     garde le texte sous la courbe à toutes les tailles (bug du 04/12 : 1re lettre du titre coupée sur mobile). */
+  padding: max(var(--space-12), 35%) var(--space-6) var(--space-6);
   overflow: hidden;
   border: 1.5px solid var(--arch-color);
   border-radius: 999px 999px var(--radius-m) var(--radius-m);
