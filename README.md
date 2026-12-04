@@ -21,7 +21,7 @@ Une application web installable (PWA) : un **musée des réussites de l'Humanit�
 | `#/timeline` | « La machine à remonter le temps » : on tourne un cadran de 2006 à 2046. Après 2026, tout devient un hologramme étiqueté « Projection fictive ». |
 | `#/journey` | La traversée : les 5 événements arrivent dans l'ordre, ou à la main depuis le panneau démo |
 | `#/living` | Living Museum : 3 reliques à réveiller (glisser pour tourner, maintenir pour réveiller) |
-| `#/play` | Pause en famille, 4 jeux : chasse au trésor, quiz famille, **duel face à face** (le téléphone posé à plat entre deux joueurs), **Fête dans le tunnel** (jeux à deux sur un téléphone : le Mémoire du musée, deux autres jeux à venir) |
+| `#/play` | Pause en famille, 4 jeux : chasse au trésor, quiz famille, **duel face à face** (le téléphone posé à plat entre deux joueurs), **Fête dans le tunnel** (3 jeux à deux sur un téléphone : Mémoire du musée, Course sous la Manche, But dans le tunnel) |
 | `#/passport` | Le carnet de voyage : 12 tampons à gagner, et l'état réel de l'envoi au serveur |
 | `#/demo` | Le mode jury : la visite de 3 minutes, et une simulation de réseau à la main |
 
