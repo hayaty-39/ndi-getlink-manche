@@ -156,7 +156,7 @@ Si la sync ne répond pas : l'app doit afficher l'erreur et garder la file. **On
 2. **Musée (0:40)** : une salle qui s'éclaire, une fiche qui se révèle, la frise « machine à remonter le temps » jusqu'à une projection 2046 étiquetée.
 3. **Coupure réelle (0:30)** : couper le Wi-Fi devant le jury : « Le réseau s'éteint. Le portail s'allume. » Actualiser : tout marche.
 4. **Traversée (1:00)** : les 5 scènes (eau, tunnel, tampon et tableau de gare en anglais, lever de soleil, lanterne).
-5. **Pause en famille (1:00)** : un Duel face à face avec un membre du jury, puis 20 s de Lampe torche.
+5. **Pause en famille (1:00)** : un Duel face à face avec un membre du jury, puis 20 s de Fête dans le tunnel (Mémoire du musée).
 6. **Carnet (0:20)** : les tampons gagnés, « 3 éléments en attente d'envoi ».
 7. **Retour du réseau (0:30)** : rallumer le Wi-Fi : la vague de lumière, « Tout est synchronisé ».
 8. **Conclusion (0:10)** : « La traversée ne coupe pas l'expérience, elle devient l'expérience. »
@@ -165,4 +165,4 @@ Plan B : le **mode jury** (`#/demo`) rejoue tout en 3 minutes avec une coupure *
 
 Texte complet, phrase par phrase (qui parle, quoi montrer, quoi dire, plan B) : `docs/PITCH.md`.
 
-**Mode jury (HA-14)** : lien « Démo 3 min pour le jury » en bas de l'accueil, ou `#/demo` → « Lancer la démo 3 min ». 13 étapes (accueil, salle, relique, frise 2046, traversée + 5 événements, lampe torche, coupure simulée sur le Carnet, retour au réseau réel). Pause / Précédent / Suivant / Quitter sur la carte en bas de l'écran. Quitter rend toujours le réseau réel et remet la traversée à zéro. À savoir : la visite ouvre une fiche (CRISPR), qui compte comme « vue » dans la progression de l'appareil.
+**Mode jury (HA-14)** : lien « Démo 3 min pour le jury » en bas de l'accueil, ou `#/demo` → « Lancer la démo 3 min ». 13 étapes (accueil, salle, relique, frise 2046, traversée + 5 événements, Fête dans le tunnel, coupure simulée sur le Carnet, retour au réseau réel). Pause / Précédent / Suivant / Quitter sur la carte en bas de l'écran. Quitter rend toujours le réseau réel et remet la traversée à zéro. À savoir : la visite ouvre une fiche (CRISPR), qui compte comme « vue » dans la progression de l'appareil.

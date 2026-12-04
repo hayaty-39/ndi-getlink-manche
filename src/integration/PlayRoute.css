@@ -37,7 +37,7 @@
 }
 .arch--quiz { --arch-color: var(--cyan-300); min-height: 260px; }
 .arch--duel { --arch-color: var(--ice-200); min-height: 260px; }
-.arch--torch { --arch-color: var(--gold-200); min-height: 280px; }
+.arch--party { --arch-color: var(--gold-200); min-height: 280px; }
 /* Lumière intérieure : invisible au repos, elle « monte » au survol (ouverture de la porte). */
 .arch__light {
   position: absolute;
@@ -84,7 +84,7 @@
   .arch { min-height: 440px; }
   .arch--quiz { min-height: 360px; }
   .arch--duel { min-height: 360px; }
-  .arch--torch { min-height: 440px; }
+  .arch--party { min-height: 440px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .arch, .arch__light { transition: none; }

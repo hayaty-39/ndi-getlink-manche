@@ -20,7 +20,8 @@ describe("router", () => {
     expect(parseRoute("#/play")).toEqual({ name: "play" });
     expect(parseRoute("#/passport")).toEqual({ name: "passport" });
     expect(parseRoute("#/duel")).toEqual({ name: "duel" });
-    expect(parseRoute("#/torch")).toEqual({ name: "torch" });
+    expect(parseRoute("#/party")).toEqual({ name: "party" });
+    expect(parseRoute("#/torch")).toEqual({ name: "party" });
     expect(parseRoute("#/demo")).toEqual({ name: "demo" });
   });
 

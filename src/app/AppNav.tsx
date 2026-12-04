@@ -32,7 +32,7 @@ export function doorOf(route: Route): Door {
     case "hunt":
     case "quiz":
     case "duel":
-    case "torch":
+    case "party":
       return "play";
     case "passport":
       return "passport";

@@ -14,7 +14,7 @@ import { PassportRoute } from "../integration/PassportRoute";
 import { PlayRoute } from "../integration/PlayRoute";
 import { QuizRoute } from "../integration/QuizRoute";
 import { TimelineRoute } from "../integration/TimelineRoute";
-import { TorchRoute } from "../integration/TorchRoute";
+import { PartyRoute } from "../integration/PartyRoute";
 import { AppNav } from "./AppNav";
 import { CrashBoundary } from "./CrashBoundary";
 import { CrossingBar } from "./CrossingBar";
@@ -49,8 +49,8 @@ function Page({ route, services }: { route: Route; services: AppServices }) {
       return <PassportRoute services={services} />;
     case "duel":
       return <DuelRoute services={services} />;
-    case "torch":
-      return <TorchRoute services={services} />;
+    case "party":
+      return <PartyRoute services={services} />;
     case "demo":
       return <DemoRoute services={services} />;
     case "journey":

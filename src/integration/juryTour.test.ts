@@ -26,7 +26,7 @@ describe("mode jury : la visite guidée (HA-14)", () => {
     const routes = actions().flatMap((a) => (a.kind === "go" ? [a.to] : []));
     expect(routes.some((r) => r.name === "room" && r.objectId)).toBe(true);
     expect(routes.some((r) => r.name === "timeline" && (r.year ?? 0) > 2026)).toBe(true);
-    expect(routes.some((r) => ["hunt", "quiz", "duel", "torch"].includes(r.name))).toBe(true);
+    expect(routes.some((r) => ["hunt", "quiz", "duel", "party"].includes(r.name))).toBe(true);
   });
 
   it("coupe le réseau en SIMULATION puis finit toujours sur le réseau réel", () => {
