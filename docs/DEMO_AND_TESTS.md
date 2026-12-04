@@ -18,7 +18,7 @@
 | T-04 | Préchargement | Ouvrir en ligne, attendre | `OfflineService` passe à `ready` ; ressources visibles dans Cache Storage | Meymate | ✅ 03/12 Hayaty (Chrome, hors connexion) |
 | T-05 | Coupure réelle + actualisation | Couper Internet, actualiser (F5) sur plusieurs routes | L'app se charge, aucun écran blanc, images et polices présentes | Meymate / Hayaty | ✅ 03/12 Hayaty (F5 hors ligne) |
 | T-06 | Musée hors ligne | Hors ligne : parcourir 3 salles, 12 fiches, la frise | Tout s'affiche, images locales, projections étiquetées | Hayaty | ✅ 03/12 Hayaty (hors ligne) |
-| T-07 | Traversée automatique | Démarrer la traversée hors ligne | Les 5 événements se déclenchent dans l'ordre avec le bon effet | Khadije | ☐ |
+| T-07 | Traversée automatique | Démarrer la traversée hors ligne | Les 5 événements se déclenchent dans l'ordre avec le bon effet | Khadije | En partie : 04/12 Khadije, iPhone Safari, site Vercel, **en ligne** (pas en mode avion) : 5 événements dans l'ordre avec leur effet (remous 00:45, entrée du tunnel 01:30, contrôle UK 02:30 et passage en anglais, retour France 03:30 et retour au français, pause en famille 04:15 avec « Choisir un jeu »), navette aller-retour dans la coupe du tunnel, « Arrivée » à 05:00 ; reste : refaire en mode avion |
 | T-08 | Panneau démo | Déclencher chaque événement à la main, hors ligne | Chacun marche, dans n'importe quel ordre, sans casser l'état | Khadije | ✅ 03/12 Hayaty (hors ligne) |
 | T-09 | Langue FR/EN | `UK_CONTROL` puis `FRANCE_RETURN` ; bascule manuelle ; actualiser hors ligne | EN puis FR automatiquement ; choix conservé après refresh ; `<html lang>` à jour ; aucune clé de traduction visible | Hayaty | ✅ 03/12 Hayaty (hors ligne + F5) |
 | T-10 | Chasse au trésor | Hors ligne : 5 énigmes, indices, badges, objet secret | 100 pts − 20 par indice (min 20) ; badges ; écran final avec score | Meymate | ✅ 03/12 Hayaty (hors ligne) |
@@ -107,7 +107,7 @@ Légende : ✅ fait et réussi · ◐ fait en partie (voir le journal) · ☐ pa
 | Réseau lent | Juste après le retour, une sonde `/api/health` a mis plus de 3 s (fonction Vercel « froide ») : la balise est passée à « Réseau faible », et c'est vrai. L'envoi a quand même réussi | ⚠ Avant la démo : ouvrir le site 1 à 2 min avant, pour « réveiller » le serveur |
 | Affichage | Sur téléphone, le badge SIMULATION (sous l'en-tête) recouvre la fin de la barre Folkestone → Calais | Détail visuel signalé à Khadije |
 
-**Pas encore faits** : T-07 (traversée automatique de 5 min regardée en vrai, Khadije) ; dans T-11, le chrono qui arrive à 0 ; dans T-15, le vrai téléphone et le mouvement réduit en vrai hors Traversée (le clavier est fait, KH-10) ; dans T-14, Android en mode avion (iPhone fait le 04/12).
+**Pas encore faits** : T-07 en mode avion (fait en ligne sur iPhone le 04/12, Khadije) ; dans T-11, le chrono qui arrive à 0 ; dans T-15, le vrai téléphone et le mouvement réduit en vrai hors Traversée (le clavier est fait, KH-10) ; dans T-14, Android en mode avion (iPhone fait le 04/12).
 
 **Bon à savoir pour les tests en local** : `npm run preview` ne sert pas les fonctions `api/`. La balise de connexion affiche donc « Hors ligne » même avec Internet, et la file de sync reste en attente. C'est le comportement honnête attendu : la vraie synchronisation se teste sur l'URL Vercel.
 
