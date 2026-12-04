@@ -79,9 +79,10 @@ export function mergePreferences(current: unknown, patch: Partial<Preferences>):
 
 /**
  * Jeux connus (contrat v2, ARCHITECTURE §9) : un score d'un autre jeu est ignoré à la relecture.
- * "party" : Fête dans le tunnel (ME-11, HA-17). "torch" reste lisible tant qu'il est dans le contrat.
+ * "party" : Fête dans le tunnel (ME-11, HA-17). La Lampe torche ("torch", ME-7) est retirée : ses anciens scores
+ * restent sur l'appareil mais ne sont plus relus (ce qui permet de retirer "torch" du contrat).
  */
-const GAMES: readonly ScoreEntry["game"][] = ["treasure", "quiz", "duel", "torch", "party"];
+const GAMES: readonly ScoreEntry["game"][] = ["treasure", "quiz", "duel", "party"];
 const isGame = (v: unknown): v is ScoreEntry["game"] => GAMES.some((g) => g === v);
 
 /** Vérifie qu'une entrée relue a bien la forme d'un ScoreEntry. */
