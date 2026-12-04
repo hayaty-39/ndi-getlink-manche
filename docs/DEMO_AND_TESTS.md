@@ -145,7 +145,7 @@ Si la sync ne répond pas : l'app doit afficher l'erreur et garder la file. **On
 | ID | Test | Étapes | Attendu | Responsable | Résultat |
 |---|---|---|---|---|---|
 | T-16 | Duel face à face | Hors ligne, téléphone à plat, deux joueurs : 7 manches ; une mauvaise réponse ; passer en anglais | Chaque moitié est à l'endroit pour son joueur ; blocage 1 s après une erreur ; vainqueur annoncé ; questions en anglais en EN ; score enregistré | Meymate | ☐ |
-| T-17 | Lampe torche | Hors ligne : 5 niveaux au doigt, puis à la souris, puis au clavier | La lampe suit le doigt ; 30 s par niveau ; étoiles ; indice ; jouable au clavier ; mouvement réduit = lampe large et fixe | Meymate | ☐ |
+| T-17 | Fête dans le tunnel (remplace la Lampe torche, 04/12) | Hors ligne, deux joueurs sur un téléphone : Mémoire du musée, Course sous la Manche, But dans le tunnel ; puis en anglais, au clavier et en mouvement réduit | Chaque mini-jeu se joue à deux sur le même écran ; vainqueur annoncé ; score enregistré (`game: "party"`) et relu après actualisation ; textes en anglais en EN ; jouable au clavier ; mouvement réduit respecté | Meymate | ☐ |
 | T-18 | Simulation de réseau | Mode jury ou panneau démo : simuler « hors ligne » puis « dégradé » puis revenir | Toujours affiché « Simulation » ; spectacle de coupure ; la file de sync attend ; retour au réel propre | Meymate / Hayaty | ✅ 04/12 Hayaty (site Vercel, mode jury) : grand moment de coupure, « Simulation » partout, file en attente sans envoi, retour au réel puis file vidée (`POST /api/sync` 200) |
 | T-19 | Page d'entrée et coupure réelle | Ouvrir l'app ; maintenir le bouton ; puis, sur Vercel, couper le Wi-Fi puis le rallumer | Le Wi-Fi meurt et devient le tunnel ; « Le réseau s'éteint. Le portail s'allume. » ; au retour, le bandeau suit la vraie file de sync | Hayaty | ✅ 04/12 Hayaty (site Vercel, vraie coupure ; résultat rapporté par Hayaty) |
 | T-20 | Les 5 scènes d'événements | Déclencher chaque événement (auto et manuel), mouvement normal puis réduit | Une icône + une phrase par événement ; tableau de gare FR→EN ; mouvement réduit = fondu | Khadije | ☐ |
@@ -162,5 +162,7 @@ Si la sync ne répond pas : l'app doit afficher l'erreur et garder la file. **On
 8. **Conclusion (0:10)** : « La traversée ne coupe pas l'expérience, elle devient l'expérience. »
 
 Plan B : le **mode jury** (`#/demo`) rejoue tout en 3 minutes avec une coupure **simulée** (affichée comme telle).
+
+Texte complet, phrase par phrase (qui parle, quoi montrer, quoi dire, plan B) : `docs/PITCH.md`.
 
 **Mode jury (HA-14)** : lien « Démo 3 min pour le jury » en bas de l'accueil, ou `#/demo` → « Lancer la démo 3 min ». 13 étapes (accueil, salle, relique, frise 2046, traversée + 5 événements, lampe torche, coupure simulée sur le Carnet, retour au réseau réel). Pause / Précédent / Suivant / Quitter sur la carte en bas de l'écran. Quitter rend toujours le réseau réel et remet la traversée à zéro. À savoir : la visite ouvre une fiche (CRISPR), qui compte comme « vue » dans la progression de l'appareil.

@@ -85,6 +85,7 @@ Documentation, à lire dans cet ordre :
 5. `docs/DEMO_AND_TESTS.md` : les tests T-01 à T-20 et le script de démo
 6. `docs/DESIGN.md` : la direction artistique
 7. `CLAUDE.md` : les règles lues par Claude Code
+8. `docs/PITCH.md` : le pitch devant le jury, phrase par phrase, avec le plan B
 
 | Membre | Partie |
 |---|---|

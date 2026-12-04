@@ -113,7 +113,7 @@ La version 1 (P0 et P1) est terminée et testée hors ligne : la version 2 est a
 | Design « tunnel de lumière » unifié + micro-interaction sur chaque bouton | Khadije | Originalité |
 | Living Museum manipulable | Khadije | Intégration, familles |
 | **Duel face à face** : deux joueurs, un téléphone posé à plat, premier qui tape la bonne réponse ; questions en anglais pendant le contrôle britannique (défi bilingue) | Meymate | Familles, originalité, bilingue |
-| **Lampe torche** : le doigt éclaire une scène sombre pour trouver une relique du musée en 30 s | Meymate | Familles, intégration |
+| **Fête dans le tunnel** (remplace la Lampe torche, décision de Meymate du 04/12) : 3 mini-jeux à deux sur un téléphone : Mémoire du musée, Course sous la Manche, But dans le tunnel | Meymate | Familles, originalité |
 | Sons générés (coupés par défaut) ; simulation de réseau honnête pour la démo ; mode dégradé qui reporte l'envoi | Meymate | Hors ligne / dégradé |
 | Frise « machine à remonter le temps » ; musée qui s'éclaire ; mode jury de 3 minutes | Hayaty | Intégration, rapidité |
 
