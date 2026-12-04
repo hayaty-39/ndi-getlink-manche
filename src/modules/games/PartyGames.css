@@ -87,6 +87,51 @@
   color: var(--gold-400);
 }
 
+/* ---------- Le deuxième jeu jouable (Course) : carte moyenne, deux couloirs Or et Cyan ---------- */
+.gm-party__more { display: grid; gap: var(--space-3); align-content: start; }
+.gm-party__game {
+  display: grid;
+  gap: var(--space-2);
+  justify-items: start;
+  padding: var(--space-4) var(--space-4) var(--space-6);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-s);
+  background: var(--surface);
+  color: var(--ink-100);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: border-color var(--dur-base) var(--ease-out), transform var(--dur-base) var(--ease-out);
+}
+.gm-party__game:hover { border-color: var(--cyan-300); }
+.gm-party__game:focus-visible { outline: 2px solid var(--gold-400); outline-offset: 4px; }
+.gm-party__game:active { transform: scale(0.98); }
+.gm-party__lanes { display: grid; gap: 6px; width: min(100%, 12rem); margin-bottom: var(--space-2); }
+.gm-party__lane {
+  position: relative;
+  display: block;
+  height: 18px;
+  border-block: 3px solid var(--gm-lane);
+  border-radius: 4px;
+}
+.gm-party__lane[data-player="0"] { --gm-lane: var(--gold-400); }
+.gm-party__lane[data-player="1"] { --gm-lane: var(--cyan-300); }
+/* La capsule de chaque couloir : au sol pour Or, au plafond pour Cyan. */
+.gm-party__lane::after {
+  content: "";
+  position: absolute;
+  left: 18%;
+  width: 18px;
+  height: 7px;
+  border-radius: 999px;
+  background: var(--gm-lane);
+}
+.gm-party__lane[data-player="0"]::after { bottom: 1px; }
+.gm-party__lane[data-player="1"]::after { top: 1px; }
+.gm-party__game-title { font-family: "Instrument Serif", serif; font-size: 1.75rem; line-height: 1.05; }
+.gm-party__game-lead { font-size: 0.9375rem; color: var(--ink-300); }
+
 /* ---------- Les jeux à venir : en retrait, non jouables ---------- */
 .gm-party .gm-party__soon {
   display: grid;
@@ -118,6 +163,8 @@
 
 @media (prefers-reduced-motion: reduce) {
   .gm-party__feature,
-  .gm-party__feature::before { transition: none; }
-  .gm-party__feature:active { transform: none; }
+  .gm-party__feature::before,
+  .gm-party__game { transition: none; }
+  .gm-party__feature:active,
+  .gm-party__game:active { transform: none; }
 }

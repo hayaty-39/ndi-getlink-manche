@@ -1,15 +1,17 @@
 /**
  * « Fête dans le tunnel » : l'accueil des jeux à deux sur un seul téléphone (Or contre Cyan).
  * Brief validé par Meymate : concept, une salle de jeux à deux dans le tunnel de lumière, téléphone posé à plat
- * entre les joueurs ; point focal, la carte du jeu disponible (Mémoire du musée) ; moment « wow » dans les jeux,
+ * entre les joueurs ; point focal, la carte du jeu vedette (Mémoire du musée) ; moment « wow » dans les jeux,
  * quand une partie se termine (la lumière de l'équipe gagnante traverse l'écran).
- * Course sous la Manche et But dans le tunnel arrivent ensuite (une PR par jeu, chacun testé hors ligne).
+ * Jouables : Mémoire du musée, Course sous la Manche (reprise par Khadije le 04/12). But dans le tunnel arrive
+ * ensuite (sa propre PR, testée hors ligne). Au retour d'un jeu, le focus revient sur la carte de ce jeu.
  */
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { Badge, Button } from "../../shared/components";
 import type { GameServices } from "./sound/soundTypes";
 import { ensureGamesMessages } from "./games.messages";
 import { MemoryGame } from "./MemoryGame";
+import { RaceGame } from "./RaceGame";
 import "./PartyGames.css";
 
 export interface PartyGamesProps {
@@ -18,10 +20,11 @@ export interface PartyGamesProps {
   onExit(): void;
 }
 
-type View = "hub" | "memory";
+type Game = "memory" | "race";
+type View = "hub" | Game;
 
 /** Les jeux pas encore prêts : affichés, mais non jouables. */
-const SOON = ["race", "goal"] as const;
+const SOON = ["goal"] as const;
 
 export function PartyGames({ services, onExit }: PartyGamesProps) {
   const { language } = services;
@@ -30,28 +33,27 @@ export function PartyGames({ services, onExit }: PartyGamesProps) {
   const t = (key: string, vars?: Record<string, string | number>) => language.t(`games.${key}`, vars);
 
   const [view, setView] = useState<View>("hub");
-  const back = useRef(false);
+  /** Dernier jeu joué : au retour, le focus revient sur sa carte. */
+  const lastGame = useRef<Game | null>(null);
   const headingRef = useRef<HTMLHeadingElement>(null);
   const memoryRef = useRef<HTMLButtonElement>(null);
+  const raceRef = useRef<HTMLButtonElement>(null);
 
   // Arrivée : focus sur le titre ; retour d'un jeu : focus sur la carte de ce jeu.
   useEffect(() => {
     if (view !== "hub") return;
-    if (back.current) memoryRef.current?.focus();
+    if (lastGame.current === "memory") memoryRef.current?.focus();
+    else if (lastGame.current === "race") raceRef.current?.focus();
     else headingRef.current?.focus();
   }, [view]);
 
-  if (view === "memory") {
-    return (
-      <MemoryGame
-        services={services}
-        onExit={() => {
-          back.current = true;
-          setView("hub");
-        }}
-      />
-    );
-  }
+  const backFrom = (game: Game) => () => {
+    lastGame.current = game;
+    setView("hub");
+  };
+
+  if (view === "memory") return <MemoryGame services={services} onExit={backFrom("memory")} />;
+  if (view === "race") return <RaceGame services={services} onExit={backFrom("race")} />;
 
   return (
     <div className="gm-party">
@@ -87,15 +89,27 @@ export function PartyGames({ services, onExit }: PartyGamesProps) {
           </span>
         </button>
 
-        <ul className="gm-party__soon">
-          {SOON.map((id) => (
-            <li key={id} className="gm-party__soon-item">
-              <p className="gm-party__soon-title">{t(`party.${id}.title`)}</p>
-              <p className="gm-party__soon-text">{t(`party.${id}.text`)}</p>
-              <Badge>{t("party.soon")}</Badge>
-            </li>
-          ))}
-        </ul>
+        <div className="gm-party__more">
+          <button ref={raceRef} type="button" className="gm-party__game" onClick={() => setView("race")}>
+            <span className="gm-party__lanes" aria-hidden="true">
+              <span className="gm-party__lane" data-player="0" />
+              <span className="gm-party__lane" data-player="1" />
+            </span>
+            <span className="gm-party__game-title">{t("party.race.title")}</span>
+            <span className="gm-party__game-lead">{t("party.race.text")}</span>
+            <span className="gm-party__meta">{t("party.race.meta")}</span>
+          </button>
+
+          <ul className="gm-party__soon">
+            {SOON.map((id) => (
+              <li key={id} className="gm-party__soon-item">
+                <p className="gm-party__soon-title">{t(`party.${id}.title`)}</p>
+                <p className="gm-party__soon-text">{t(`party.${id}.text`)}</p>
+                <Badge>{t("party.soon")}</Badge>
+              </li>
+            ))}
+          </ul>
+        </div>
       </section>
     </div>
   );
