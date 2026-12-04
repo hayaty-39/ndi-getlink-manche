@@ -32,6 +32,9 @@ export const journeyMessages = {
     "step": "Étape {current} sur {total}",
     "elapsed": "Temps écoulé : {elapsed} sur {total}",
     "progress": "Progression de la traversée",
+    "map.france": "Coquelles (Calais)",
+    "map.uk": "Folkestone",
+    "map.sea": "La Manche",
     "lastEvent": "Dernier événement : {event}",
 
     "event.ROUGH_SEA": "Remous",
@@ -93,6 +96,9 @@ export const journeyMessages = {
     "step": "Step {current} of {total}",
     "elapsed": "Elapsed time: {elapsed} of {total}",
     "progress": "Crossing progress",
+    "map.france": "Coquelles (Calais)",
+    "map.uk": "Folkestone",
+    "map.sea": "The Channel",
     "lastEvent": "Last event: {event}",
 
     "event.ROUGH_SEA": "Rough sea",
