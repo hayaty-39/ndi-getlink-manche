@@ -1,0 +1,424 @@
+/* Module games — But dans le tunnel (« Fête dans le tunnel »). Uniquement les variables de src/shared/styles/tokens.css.
+   Préfixe gm-goal ; animations : transform et opacity seulement, aucune 3D ; une seule animation continue (le match,
+   piloté en JavaScript) ; tout est figé avec prefers-reduced-motion. Même disposition que la Course : chaque joueur a
+   son côté, à son bout de l'écran, à l'endroit pour lui ; le terrain au milieu. */
+
+.gm-goal {
+  --gm-p0: var(--gold-400);
+  --gm-p1: var(--cyan-300);
+  /* Hauteur du grand bouton : conçue pour 375 px, réduite sur les écrans courts. */
+  --gm-btn-h: clamp(52px, 8dvh, 76px);
+  display: grid;
+  gap: var(--space-3);
+  max-width: 1080px;
+  margin: 0 auto;
+}
+.gm-goal [data-player="0"] { --gm-color: var(--gm-p0); }
+.gm-goal [data-player="1"] { --gm-color: var(--gm-p1); }
+
+.gm-goal .gm-goal__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-4);
+}
+.gm-goal .gm-goal__heading {
+  margin: 0;
+  font-size: clamp(1.25rem, 4.6vw, 1.75rem);
+  line-height: 1.2;
+  color: var(--ink-100);
+}
+.gm-goal .gm-goal__title:focus,
+.gm-goal .gm-goal__heading:focus { outline: none; }
+.gm-goal .gm-goal__title:focus-visible,
+.gm-goal .gm-goal__heading:focus-visible { outline: 2px solid var(--gold-400); outline-offset: 4px; }
+
+/* Le temps restant, en haut à droite : chiffres à largeur fixe. */
+.gm-goal .gm-goal__clock {
+  margin: 0 0 0 auto;
+  padding: var(--space-1) var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--bg-deep);
+  font-family: "Unbounded", sans-serif;
+  font-weight: 600;
+  font-size: 1rem;
+  line-height: 1.4;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-100);
+}
+
+.gm-goal .gm-goal__error {
+  margin: 0;
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--signal-degraded);
+  border-radius: var(--radius-s);
+  color: var(--ink-100);
+}
+
+.gm-goal .gm-goal__eyebrow {
+  margin: 0;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+.gm-goal .gm-goal__title {
+  margin: 0;
+  font-size: clamp(2.25rem, 9vw, 3.75rem);
+  line-height: 1.02;
+  color: var(--ink-100);
+  overflow-wrap: anywhere;
+}
+
+/* ---------- Accueil : les règles (aligné à gauche, asymétrique) ---------- */
+.gm-goal__intro {
+  display: grid;
+  gap: var(--space-4);
+  justify-items: start;
+  max-width: 40rem;
+}
+.gm-goal__art { display: block; width: min(100%, 20rem); height: auto; }
+.gm-goal__art-field { fill: var(--bg-deep); stroke: var(--border); stroke-width: 1.5; }
+.gm-goal__art-line { stroke: var(--border); stroke-width: 1.5; }
+.gm-goal__art-net { fill: color-mix(in srgb, var(--gm-color) 20%, transparent); stroke: var(--gm-color); stroke-width: 2; }
+.gm-goal__art-player { fill: var(--gm-color); }
+.gm-goal__art-ball { fill: var(--ink-100); }
+
+.gm-goal .gm-goal__rules-title { margin: 0; font-size: 1.125rem; color: var(--ink-100); }
+.gm-goal .gm-goal__rules {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding-inline-start: 1.25em;
+  color: var(--ink-100);
+}
+.gm-goal .gm-goal__keys { margin: 0; font-size: 0.875rem; color: var(--ink-300); }
+
+/* ---------- La table : côté Or, terrain, côté Cyan ---------- */
+.gm-goal__table {
+  display: grid;
+  grid-template-areas: "p0" "pitch" "p1";
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  gap: var(--space-2);
+  /* Le terrain prend la hauteur qui reste entre l'en-tête de l'appli, celui du jeu et la barre d'onglets
+     (mesuré à 375 px : ≈ 180 px au-dessus de la table, la barre d'onglets et sa marge de sécurité en dessous). */
+  height: max(400px, calc(100dvh - 264px - env(safe-area-inset-bottom, 0px)));
+}
+.gm-goal__side[data-player="0"] { grid-area: p0; }
+.gm-goal__side[data-player="1"] { grid-area: p1; }
+.gm-goal__pitch { grid-area: pitch; }
+
+.gm-goal__side {
+  position: relative;
+  min-width: 0;
+  border: 1px solid var(--gm-color);
+  border-radius: var(--radius-m);
+  background: var(--surface);
+}
+/* Le nom et les buts à côté du grand bouton (compact, pour laisser la place au terrain). */
+.gm-goal__side-inner {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-3);
+}
+.gm-goal .gm-goal__who {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  min-width: 3.5rem;
+  margin: 0;
+}
+.gm-goal__name {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--gm-color);
+}
+.gm-goal__goals {
+  font-family: "Unbounded", sans-serif;
+  font-weight: 600;
+  font-size: 1.5rem;
+  line-height: 1;
+  color: var(--gm-color);
+}
+/* Moment « wow » : le score du buteur grandit, une fois. */
+.gm-goal__goals[data-scored="true"] { animation: gm-goal-bump var(--dur-slow) var(--ease-out); }
+
+/* Le grand bouton du joueur, à son bout de l'écran (bien plus grand que 44 px). */
+.gm-goal__dash {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-3);
+  width: 100%;
+  min-height: var(--gm-btn-h);
+  padding: var(--space-2) var(--space-4);
+  border: 2px solid var(--gm-color);
+  border-radius: var(--radius-m);
+  background: color-mix(in srgb, var(--gm-color) 16%, var(--bg-deep));
+  color: var(--ink-100);
+  font-family: "Unbounded", sans-serif;
+  font-weight: 600;
+  font-size: 1.0625rem;
+  cursor: pointer;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform var(--dur-fast) var(--ease-out);
+}
+.gm-goal__dash:active { transform: scale(0.97); }
+.gm-goal__dash:focus-visible { outline: 2px solid var(--gold-400); outline-offset: 3px; }
+.gm-goal__dash-key {
+  min-width: 1.8em;
+  padding: 2px 0.45em;
+  border: 1px solid var(--gm-color);
+  border-radius: 6px;
+  font-family: "Instrument Sans", sans-serif;
+  font-size: 0.875rem;
+  color: var(--ink-100);
+}
+
+/* ---------- Le terrain (point focal) : il remplit sa case, à la bonne proportion ---------- */
+.gm-goal__pitch { position: relative; min-width: 0; min-height: 0; }
+.gm-goal__svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+
+/* Bleu nuit, lignes de glace ; chaque but dans la couleur de son gardien. */
+.gm-goal__field {
+  fill: color-mix(in srgb, var(--blue-600) 22%, var(--bg-deep));
+  stroke: color-mix(in srgb, var(--ice-200) 50%, transparent);
+  stroke-width: 2px;
+}
+.gm-goal__mark { fill: none; stroke: color-mix(in srgb, var(--ice-200) 28%, transparent); stroke-width: 2px; }
+.gm-goal__net rect {
+  fill: color-mix(in srgb, var(--gm-color) 12%, transparent);
+  stroke: color-mix(in srgb, var(--gm-color) 60%, transparent);
+  stroke-width: 2px;
+}
+.gm-goal__goal-line { stroke: var(--gm-color); stroke-width: 4px; stroke-linecap: round; }
+/* Moment « wow » : le but où le ballon est entré s'allume dans la couleur du buteur. */
+.gm-goal__net[data-flash="0"] { --gm-flash: var(--gm-p0); }
+.gm-goal__net[data-flash="1"] { --gm-flash: var(--gm-p1); }
+.gm-goal__net[data-flash] rect { fill: color-mix(in srgb, var(--gm-flash) 45%, transparent); stroke: var(--gm-flash); }
+.gm-goal__net[data-flash] .gm-goal__goal-line {
+  stroke: var(--gm-flash);
+  stroke-width: 8px;
+  animation: gm-goal-flash 500ms var(--ease-out) 2;
+}
+
+/* Les joueurs : un disque à leur couleur, la flèche montre où ils fonceront. */
+.gm-goal__player-halo { fill: var(--gm-color); opacity: 0.14; }
+.gm-goal__player[data-dashing="true"] .gm-goal__player-halo { opacity: 0.38; }
+.gm-goal__player-body { fill: var(--gm-color); }
+.gm-goal__player-eye { stroke: var(--bg-deep); stroke-width: 0.13; stroke-linecap: round; }
+.gm-goal__player-arrow { fill: var(--gm-color); }
+
+/* Le ballon de lumière. */
+.gm-goal__glow-in { stop-color: var(--gold-200); stop-opacity: 0.6; }
+.gm-goal__glow-out { stop-color: var(--gold-200); stop-opacity: 0; }
+.gm-goal__ball-core { fill: var(--ink-100); }
+
+/* ---------- Par-dessus le terrain : compte à rebours, « But ! », pause, fin ---------- */
+.gm-goal__overlay {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: var(--space-3);
+  pointer-events: none;
+}
+.gm-goal .gm-goal__count {
+  min-width: 2.2em;
+  margin: 0;
+  padding: 0.1em 0.45em;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--bg-deep) 82%, transparent);
+  font-family: "Unbounded", sans-serif;
+  font-weight: 600;
+  font-size: 2.5rem;
+  line-height: 1.2;
+  text-align: center;
+  color: var(--gold-200);
+  animation: gm-goal-pop var(--dur-base) var(--ease-out);
+}
+.gm-goal .gm-goal__banner {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-1);
+  margin: 0;
+  padding: var(--space-3) var(--space-6);
+  border: 1px solid var(--gm-color);
+  border-radius: var(--radius-m);
+  background: color-mix(in srgb, var(--bg-deep) 88%, transparent);
+  text-align: center;
+  animation: gm-goal-pop var(--dur-base) var(--ease-out);
+}
+.gm-goal__banner-title {
+  font-family: "Instrument Serif", serif;
+  font-size: clamp(2.25rem, 9vw, 3.25rem);
+  line-height: 1;
+  color: var(--gm-color);
+}
+.gm-goal__banner-text { font-size: 0.9375rem; font-weight: 600; color: var(--ink-100); }
+.gm-goal__panel {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-2);
+  max-width: 20rem;
+  padding: var(--space-4) var(--space-6);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-m);
+  background: var(--bg-deep);
+  text-align: center;
+  pointer-events: auto;
+  animation: gm-goal-fade var(--dur-base) var(--ease-out);
+}
+.gm-goal__panel[data-player] { border-color: var(--gm-color); }
+.gm-goal .gm-goal__panel-title {
+  margin: 0;
+  font-family: "Instrument Serif", serif;
+  font-size: 1.75rem;
+  line-height: 1.1;
+  color: var(--ink-100);
+}
+.gm-goal__panel[data-player] .gm-goal__panel-title { color: var(--gm-color); }
+.gm-goal .gm-goal__panel-text { margin: 0; font-size: 0.875rem; color: var(--ink-300); }
+
+/* ---------- Fin du match (comme la Mémoire et la Course) ---------- */
+.gm-goal--result { position: relative; overflow: hidden; }
+.gm-goal__result { display: grid; gap: var(--space-6); justify-items: center; text-align: center; padding-block: var(--space-4); }
+.gm-goal__result-head { display: grid; gap: var(--space-2); }
+.gm-goal .gm-goal__final { display: flex; gap: var(--space-8); margin: 0; }
+.gm-goal__final-side { display: grid; justify-items: center; gap: var(--space-1); }
+.gm-goal__final-name {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--gm-color);
+}
+.gm-goal__final-value {
+  font-family: "Unbounded", sans-serif;
+  font-weight: 600;
+  font-size: clamp(3.5rem, 18vw, 6rem);
+  line-height: 1;
+  color: var(--ink-300);
+}
+/* Le score du gagnant s'allume quand la lumière est passée. */
+.gm-goal__final-side[data-won="true"] .gm-goal__final-value,
+.gm-goal--result[data-winner="tie"] .gm-goal__final-value { color: var(--gm-color); }
+.gm-goal__final-side[data-won="true"] .gm-goal__final-value { animation: gm-goal-bump var(--dur-slow) var(--ease-out) 500ms both; }
+
+/* Moment « wow » : la lumière du gagnant traverse tout l'écran, une fois. */
+.gm-goal__sweep {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: linear-gradient(90deg, transparent 0%, var(--gm-color) 50%, transparent 100%);
+  opacity: 0;
+  pointer-events: none;
+  animation: gm-goal-sweep var(--dur-slow) var(--ease-out);
+}
+.gm-goal__actions { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-3); }
+.gm-goal__recap { display: grid; gap: var(--space-3); width: min(100%, 640px); text-align: start; }
+.gm-goal .gm-goal__recap-title { margin: 0; font-size: 1.125rem; color: var(--ink-100); }
+.gm-goal .gm-goal__recap-list { display: grid; gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
+.gm-goal__recap-item {
+  padding: var(--space-3);
+  border-left: 3px solid var(--gm-color, var(--border));
+  border-radius: var(--radius-s);
+  background: var(--surface);
+  color: var(--ink-100);
+}
+.gm-goal .gm-goal__recap-none { margin: 0; color: var(--ink-300); }
+
+/* ---------- Animations (aucune n'est continue) ---------- */
+@keyframes gm-goal-pop {
+  from { opacity: 0; transform: scale(1.5); }
+  to { opacity: 1; transform: scale(1); }
+}
+@keyframes gm-goal-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes gm-goal-bump {
+  0% { transform: scale(1); }
+  40% { transform: scale(1.4); }
+  100% { transform: scale(1); }
+}
+@keyframes gm-goal-flash {
+  from { opacity: 0.3; }
+  to { opacity: 1; }
+}
+@keyframes gm-goal-sweep {
+  0% { opacity: 0; transform: translateX(-100%); }
+  30% { opacity: 0.35; }
+  100% { opacity: 0; transform: translateX(100%); }
+}
+
+/* ---------- Téléphone en portrait : le côté Or, en haut, est à l'endroit pour lui (tourné de 180°) ---------- */
+@media (max-width: 899px) and (orientation: portrait) {
+  .gm-goal__side[data-player="0"] .gm-goal__side-inner { transform: rotate(180deg); }
+}
+
+/* ---------- Paysage (téléphone couché, ordinateur) : Or à gauche, le terrain couché, Cyan à droite ---------- */
+@media (orientation: landscape) {
+  .gm-goal__table {
+    grid-template-areas: "p0 pitch p1";
+    grid-template-columns: minmax(9rem, 1fr) minmax(0, 4fr) minmax(9rem, 1fr);
+    grid-template-rows: minmax(0, 1fr);
+    height: clamp(300px, calc(100dvh - 220px), 500px);
+  }
+  /* Le nom et les buts au-dessus du grand bouton. */
+  .gm-goal__side-inner {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+    align-content: center;
+    gap: var(--space-4);
+    height: 100%;
+    padding: var(--space-4) var(--space-3);
+  }
+}
+
+/* Téléphone ou tablette couché à plat : chaque côté est tourné de ±90° vers son joueur (comme la Course). */
+@media (orientation: landscape) and (hover: none) and (pointer: coarse) {
+  .gm-goal__table {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2.2fr) minmax(0, 1fr);
+    /* Tient entre l'en-tête collant de l'appli et la barre d'onglets (≈ 150 px à eux deux, demande de plein écran
+       en paysage en attente chez Hayaty) : la table entière est visible après un défilement. */
+    height: max(180px, calc(100dvh - 150px));
+  }
+  .gm-goal__side { container-type: size; overflow: hidden; }
+  .gm-goal__side-inner {
+    --gm-btn-h: 38cqw;
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 100cqh;
+    height: 100cqw;
+    padding: 4cqw var(--space-3);
+    gap: 4cqw;
+  }
+  /* Or, à gauche : son bouton vient vers le bord gauche. Cyan, à droite : vers le bord droit. */
+  .gm-goal__side[data-player="0"] .gm-goal__side-inner { transform: translate(-50%, -50%) rotate(90deg); }
+  .gm-goal__side[data-player="1"] .gm-goal__side-inner { transform: translate(-50%, -50%) rotate(-90deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gm-goal__dash { transition: none; }
+  .gm-goal__dash:active { transform: none; }
+  /* Sélecteurs aussi précis que ceux des animations, placés après eux : ils l'emportent. */
+  .gm-goal .gm-goal__count,
+  .gm-goal .gm-goal__banner,
+  .gm-goal__panel,
+  .gm-goal__goals[data-scored="true"],
+  .gm-goal__net[data-flash] .gm-goal__goal-line,
+  .gm-goal__final-side[data-won="true"] .gm-goal__final-value { animation: none; }
+  /* Pas de traversée de lumière : le score du gagnant est simplement allumé. */
+  .gm-goal__sweep { display: none; }
+}

@@ -3,13 +3,14 @@
  * Brief validé par Meymate : concept, une salle de jeux à deux dans le tunnel de lumière, téléphone posé à plat
  * entre les joueurs ; point focal, la carte du jeu vedette (Mémoire du musée) ; moment « wow » dans les jeux,
  * quand une partie se termine (la lumière de l'équipe gagnante traverse l'écran).
- * Jouables : Mémoire du musée, Course sous la Manche (reprise par Khadije le 04/12). But dans le tunnel arrive
- * ensuite (sa propre PR, testée hors ligne). Au retour d'un jeu, le focus revient sur la carte de ce jeu.
+ * Jouables : Mémoire du musée, Course sous la Manche et But dans le tunnel (repris par Khadije le 04/12).
+ * Au retour d'un jeu, le focus revient sur la carte de ce jeu.
  */
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
-import { Badge, Button } from "../../shared/components";
+import { Button } from "../../shared/components";
 import type { GameServices } from "./sound/soundTypes";
 import { ensureGamesMessages } from "./games.messages";
+import { GoalGame } from "./GoalGame";
 import { MemoryGame } from "./MemoryGame";
 import { RaceGame } from "./RaceGame";
 import "./PartyGames.css";
@@ -20,11 +21,8 @@ export interface PartyGamesProps {
   onExit(): void;
 }
 
-type Game = "memory" | "race";
+type Game = "memory" | "race" | "goal";
 type View = "hub" | Game;
-
-/** Les jeux pas encore prêts : affichés, mais non jouables. */
-const SOON = ["goal"] as const;
 
 export function PartyGames({ services, onExit }: PartyGamesProps) {
   const { language } = services;
@@ -38,12 +36,14 @@ export function PartyGames({ services, onExit }: PartyGamesProps) {
   const headingRef = useRef<HTMLHeadingElement>(null);
   const memoryRef = useRef<HTMLButtonElement>(null);
   const raceRef = useRef<HTMLButtonElement>(null);
+  const goalRef = useRef<HTMLButtonElement>(null);
 
   // Arrivée : focus sur le titre ; retour d'un jeu : focus sur la carte de ce jeu.
   useEffect(() => {
     if (view !== "hub") return;
     if (lastGame.current === "memory") memoryRef.current?.focus();
     else if (lastGame.current === "race") raceRef.current?.focus();
+    else if (lastGame.current === "goal") goalRef.current?.focus();
     else headingRef.current?.focus();
   }, [view]);
 
@@ -54,6 +54,7 @@ export function PartyGames({ services, onExit }: PartyGamesProps) {
 
   if (view === "memory") return <MemoryGame services={services} onExit={backFrom("memory")} />;
   if (view === "race") return <RaceGame services={services} onExit={backFrom("race")} />;
+  if (view === "goal") return <GoalGame services={services} onExit={backFrom("goal")} />;
 
   return (
     <div className="gm-party">
@@ -100,15 +101,18 @@ export function PartyGames({ services, onExit }: PartyGamesProps) {
             <span className="gm-party__meta">{t("party.race.meta")}</span>
           </button>
 
-          <ul className="gm-party__soon">
-            {SOON.map((id) => (
-              <li key={id} className="gm-party__soon-item">
-                <p className="gm-party__soon-title">{t(`party.${id}.title`)}</p>
-                <p className="gm-party__soon-text">{t(`party.${id}.text`)}</p>
-                <Badge>{t("party.soon")}</Badge>
-              </li>
-            ))}
-          </ul>
+          <button ref={goalRef} type="button" className="gm-party__game" onClick={() => setView("goal")}>
+            <svg className="gm-party__pitch" viewBox="0 0 120 40" aria-hidden="true" focusable="false">
+              <rect className="gm-party__pitch-field" x="7" y="1" width="106" height="38" rx="4" />
+              <line className="gm-party__pitch-line" x1="60" y1="1" x2="60" y2="39" />
+              <rect className="gm-party__pitch-net" data-player="0" x="2" y="13" width="5" height="14" />
+              <rect className="gm-party__pitch-net" data-player="1" x="113" y="13" width="5" height="14" />
+              <circle className="gm-party__pitch-ball" cx="68" cy="20" r="4" />
+            </svg>
+            <span className="gm-party__game-title">{t("party.goal.title")}</span>
+            <span className="gm-party__game-lead">{t("party.goal.text")}</span>
+            <span className="gm-party__meta">{t("party.goal.meta")}</span>
+          </button>
         </div>
       </section>
     </div>
