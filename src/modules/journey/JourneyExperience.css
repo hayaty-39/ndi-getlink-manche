@@ -521,3 +521,19 @@
   .jr__top > .jr-btn--ghost { min-width: 44px; padding-inline: var(--space-2); }
   .jr-signal { font-size: 0.8125rem; }
 }
+
+/* Téléphone et tablette : le bouton « Panneau démo » ne flotte plus au-dessus du texte (vu sur iPhone le 04/12).
+   Il se range sous le contenu, en bas de l'écran ; le tiroir s'ouvre par-dessus, vers le haut, sans pousser le bouton. */
+@media (max-width: 899px) {
+  .jr { padding-bottom: var(--space-4); }
+  .jr-demo {
+    position: relative;
+    inset: auto;
+    margin-top: var(--space-6);
+  }
+  .jr-demo__drawer {
+    position: absolute;
+    right: 0;
+    bottom: calc(100% + var(--space-2));
+  }
+}
