@@ -25,7 +25,7 @@
 |---|---|---|---|
 | ☐ | `feature/hayaty` fusionnée dans `master`, déploiement Vercel terminé | Hayaty | avant de partir |
 | ☐ | Sur l'ordinateur de l'équipe : `npm install` puis `npm run build` (plan B2) | Hayaty | avant de partir |
-| ☐ | T-16 (duel) et T-17 (lampe) joués en entier hors ligne au moins une fois | Meymate | avant de partir |
+| ☐ | T-16 (duel) et T-17 (Fête dans le tunnel) joués en entier hors ligne au moins une fois | Meymate | avant de partir |
 | ☐ | Ne **pas** lancer le mode jury sur l'appareil de démo (il marque CRISPR comme vue) ; ne pas ouvrir la fiche « Le smartphone tactile » (sa révélation est gardée pour le jury) | tous | répétitions |
 | ☐ | Ouvrir **https://ndi-getlink-manche.vercel.app** en ligne, puis actualiser une fois : la dernière version s'installe | Hayaty | 15 min avant |
 | ☐ | Langue FR ; traversée remise à zéro ; réglage Windows « Effets d'animation » activé (sinon le tremblement ne se voit pas, c'est voulu) | Khadije | 15 min avant |
