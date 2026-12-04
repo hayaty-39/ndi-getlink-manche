@@ -18,7 +18,7 @@ export type Route =
   | { name: "play" }
   | { name: "passport" }
   | { name: "duel" }
-  | { name: "torch" }
+  | { name: "party" }
   | { name: "demo" };
 
 const STATIC: Record<string, Route> = {
@@ -32,7 +32,9 @@ const STATIC: Record<string, Route> = {
   "/play": { name: "play" },
   "/passport": { name: "passport" },
   "/duel": { name: "duel" },
-  "/torch": { name: "torch" },
+  "/party": { name: "party" },
+  // Ancien lien de la Lampe torche (remplacée par la Fête dans le tunnel, HA-17).
+  "/torch": { name: "party" },
   "/demo": { name: "demo" },
 };
 

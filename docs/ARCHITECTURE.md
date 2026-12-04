@@ -134,7 +134,7 @@ export interface ProgressData {
 
 export interface ScoreEntry {
   id: string;                           // uuid généré par l'appelant
-  game: "treasure" | "quiz" | "duel" | "torch";   // v2 : voir §9
+  game: "treasure" | "quiz" | "duel" | "torch" | "party";   // v2 : voir §9
   label: string;                        // ex. nom d'équipe
   score: number;
   correct: number;
@@ -286,7 +286,7 @@ export interface QuizQuestion {
 |---|---|---|
 | `journey` (Khadije) | `JourneyExperience`, `createJourneyController` | `JourneyExperience({ services: AppServices; onExit(): void; onOpenActivity(t: "treasure" \| "quiz"): void })` · `createJourneyController(services: Pick<Services,"language"\|"network">): JourneyController` |
 | `living` (Khadije) | `LivingMuseum` | `LivingMuseum({ services: Services })` |
-| `games` (Meymate) | `TreasureHunt`, `FamilyChallenge` ; v2 : `FaceOffDuel` (ME-6), `TorchHunt` (ME-7), bientôt `PartyGames` (ME-11, remplace `TorchHunt`) | `({ services: Services; onExit(): void })` |
+| `games` (Meymate) | `TreasureHunt`, `FamilyChallenge` ; v2 : `FaceOffDuel` (ME-6), `PartyGames` (ME-11, remplace `TorchHunt` de ME-7) | `({ services: Services; onExit(): void })` |
 | `offline` (Meymate) | `createOfflineServices` | `(language: LanguageService): Pick<Services,"storage"\|"network"\|"sync"\|"offline">` |
 | `museum` (Hayaty) | `MuseumHome`, `MuseumRooms`, `Timeline`, `JourneyLauncher` | reçoivent `services: AppServices` |
 
@@ -305,7 +305,7 @@ Seul `src/integration/` importe plusieurs modules ensemble.
 | `#/quiz` | Quiz famille |
 | `#/play` | Jeux : « Pause en famille », une porte par jeu (v2, Hayaty) |
 | `#/passport` | Carnet de voyage : tampons + état de la synchronisation (v2, Hayaty) |
-| `#/duel` · `#/torch` | Duel face à face (`FaceOffDuel`) · Lampe torche (`TorchHunt`), jeux de Meymate branchés par HA-15 (`DuelRoute`, `TorchRoute`) ; « Quitter » ramène à `#/play`. `#/party` (Fête dans le tunnel, `PartyGames`) remplacera `#/torch` (HA-17) |
+| `#/duel` · `#/party` | Duel face à face (`FaceOffDuel`, HA-15) · Fête dans le tunnel (`PartyGames`, HA-17), jeux de Meymate (`DuelRoute`, `PartyRoute`) ; « Quitter » ramène à `#/play`. L'ancien lien `#/torch` mène à `#/party`. |
 | `#/demo` | Mode jury : simulateur de réseau (HA-11), puis visite guidée de 3 minutes (HA-14) |
 
 `lastVisitedPage` (dans `ProgressData`) est mis à jour par le routeur (Hayaty).
@@ -386,5 +386,5 @@ export interface AppServices extends Services {
 - **Aujourd'hui** : `src/integration/withNetworkSimulation.ts` ajoute la simulation au NetworkService réel (testé). Le mock `createMockNetwork` sait aussi simuler.
 - **ME-9 (Meymate)** : implémenter `simulate` / `isSimulated` dans `createNetworkService` et faire en sorte que la file de sync l'écoute (envoi reporté en hors ligne simulé). `withNetworkSimulation` délègue alors automatiquement au service réel. Tant que ce n'est pas fait, la sync suit le réseau **réel** : le panneau `#/demo` le dit.
 - **Affichage** : quand `isSimulated()` est vrai, l'en-tête montre un badge « Simulation » (lien vers `#/demo`) et la scène de coupure ajoute « Simulation de démonstration ».
-- **Routes** : `#/duel` et `#/torch` affichent les jeux de Meymate (HA-15) ; `#/demo` contient la visite guidée de 3 minutes (HA-14, `juryTour.ts` + `JuryTourBar`) et le simulateur de réseau.
+- **Routes** : `#/duel` et `#/party` affichent les jeux de Meymate (HA-15, HA-17) ; `#/demo` contient la visite guidée de 3 minutes (HA-14, `juryTour.ts` + `JuryTourBar`) et le simulateur de réseau.
 - **Attention Meymate** : `src/modules/offline/storage/normalize.ts` ne garde aujourd'hui que les scores `"treasure"` et `"quiz"` ; il faut y accepter `"duel"` et `"torch"` (ME-6).

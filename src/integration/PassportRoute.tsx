@@ -21,7 +21,7 @@ interface Stamp {
 interface Scores {
   quiz: ScoreEntry[];
   duel: ScoreEntry[];
-  torch: ScoreEntry[];
+  party: ScoreEntry[];
 }
 
 /** Les tampons sont calculés à partir de la progression et des scores existants : aucune nouvelle donnée. */
@@ -59,7 +59,7 @@ function stampsOf(p: ProgressData, scores: Scores, lang: Lang, t: (k: string, v?
     tone: "cyan",
     href: "#/quiz",
   };
-  // HA-15 : jeux de Meymate. Duel : un duel terminé ; Lampe torche : 3 étoiles au moins sur une partie.
+  // HA-15 / HA-17 : jeux de Meymate. Duel : un duel terminé ; Fête dans le tunnel : une partie enregistrée.
   const duelStamp: Stamp = {
     id: "duel",
     label: t("app.passport.duelStamp"),
@@ -68,15 +68,15 @@ function stampsOf(p: ProgressData, scores: Scores, lang: Lang, t: (k: string, v?
     tone: "ice",
     href: "#/duel",
   };
-  const torchStamp: Stamp = {
-    id: "torch",
-    label: t("app.passport.torchStamp"),
-    how: t("app.passport.howTorch"),
-    earned: scores.torch.some((s) => s.score >= 3),
+  const partyStamp: Stamp = {
+    id: "party",
+    label: t("app.passport.partyStamp"),
+    how: t("app.passport.howParty"),
+    earned: scores.party.length > 0,
     tone: "gold",
-    href: "#/torch",
+    href: "#/party",
   };
-  return [...rooms, ...riddles, quizStamp, duelStamp, torchStamp, secret];
+  return [...rooms, ...riddles, quizStamp, duelStamp, partyStamp, secret];
 }
 
 function timeOf(ms: number, lang: Lang): string {
@@ -85,7 +85,7 @@ function timeOf(ms: number, lang: Lang): string {
 
 /**
  * #/passport — Carnet de voyage (brief v2-7) : un tampon par salle visitée, énigme résolue, quiz joué,
- * duel terminé et lampe torche à 3 étoiles (HA-15).
+ * duel terminé (HA-15) et partie de la Fête dans le tunnel (HA-17).
  * En bas, la synchronisation est visible et honnête : ce qui attend, ce qui est envoyé, et un bouton.
  */
 export function PassportRoute({ services }: { services: AppServices }) {
@@ -104,9 +104,9 @@ export function PassportRoute({ services }: { services: AppServices }) {
       storage.getProgress(),
       storage.getScores("quiz"),
       storage.getScores("duel"),
-      storage.getScores("torch"),
-    ]).then(([progress, quiz, duel, torch]) => {
-      if (alive) setData({ progress, scores: { quiz, duel, torch } });
+      storage.getScores("party"),
+    ]).then(([progress, quiz, duel, party]) => {
+      if (alive) setData({ progress, scores: { quiz, duel, party } });
     });
     return () => {
       alive = false;

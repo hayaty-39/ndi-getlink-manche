@@ -36,7 +36,7 @@ export const TOUR_STEPS: readonly TourStep[] = [
   { id: "ukControl", ms: 12_000, actions: [{ kind: "event", type: "UK_CONTROL" }] },
   { id: "franceReturn", ms: 12_000, actions: [{ kind: "event", type: "FRANCE_RETURN" }] },
   { id: "familyBreak", ms: 10_000, actions: [{ kind: "event", type: "FAMILY_BREAK" }] },
-  { id: "game", ms: 18_000, actions: [{ kind: "go", to: { name: "torch" } }] },
+  { id: "game", ms: 18_000, actions: [{ kind: "go", to: { name: "party" } }] },
   {
     id: "offline",
     ms: 20_000,

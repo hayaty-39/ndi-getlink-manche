@@ -3,11 +3,11 @@ import type { AppServices, ScoreEntry } from "../shared/contracts";
 import { RIDDLE_COUNT, QUIZ_PER_LEVEL } from "../content/games";
 import "./PlayRoute.css";
 
-type Best = { hunt: number; quiz: ScoreEntry | null; duels: number; torch: number };
+type Best = { hunt: number; quiz: ScoreEntry | null; duels: number };
 
 /** Meilleurs résultats enregistrés (StorageService), pour donner envie de rejouer. */
 function useBest(services: AppServices): Best {
-  const [best, setBest] = useState<Best>({ hunt: 0, quiz: null, duels: 0, torch: 0 });
+  const [best, setBest] = useState<Best>({ hunt: 0, quiz: null, duels: 0 });
   useEffect(() => {
     let alive = true;
     const { storage } = services;
@@ -15,8 +15,7 @@ function useBest(services: AppServices): Best {
       storage.getProgress(),
       storage.getScores("quiz"),
       storage.getScores("duel"),
-      storage.getScores("torch"),
-    ]).then(([p, scores, duel, torch]) => {
+    ]).then(([p, scores, duel]) => {
       if (!alive) return;
       const quiz = scores.reduce<ScoreEntry | null>((a, s) => (!a || s.score > a.score ? s : a), null);
       setBest({
@@ -24,7 +23,6 @@ function useBest(services: AppServices): Best {
         quiz,
         // Un duel enregistre une ligne par joueur.
         duels: Math.floor(duel.length / 2),
-        torch: torch.reduce((m, s) => Math.max(m, s.score), 0),
       });
     });
     return () => {
@@ -36,7 +34,7 @@ function useBest(services: AppServices): Best {
 
 /**
  * #/play — « Pause en famille » (brief v2-6) : une porte en forme d'arche du tunnel par jeu.
- * HA-15 : 4 portes (chasse, quiz, duel et lampe torche de Meymate).
+ * HA-15 : 4 portes (chasse, quiz, duel de Meymate) ; HA-17 : la Fête dans le tunnel remplace la Lampe torche.
  * Point focal : la grande porte de la chasse. Au survol, la porte s'éclaire de l'intérieur.
  */
 export function PlayRoute({ services }: { services: AppServices }) {
@@ -94,17 +92,14 @@ export function PlayRoute({ services }: { services: AppServices }) {
           <span className="arch__go">{t("app.play.go")}</span>
         </a>
 
-        <a className="arch arch--torch" href="#/torch">
+        <a className="arch arch--party" href="#/party">
           <span className="arch__light" aria-hidden="true" />
           <span className="arch__num" aria-hidden="true">
             04
           </span>
-          <span className="arch__name">{t("app.play.torch")}</span>
-          <span className="arch__rule">{t("app.play.torchRule")}</span>
-          <span className="arch__meta">
-            {t("app.play.torchMeta")}
-            {best.torch > 0 && <> · {t("app.play.torchBest", { n: best.torch })}</>}
-          </span>
+          <span className="arch__name">{t("app.play.party")}</span>
+          <span className="arch__rule">{t("app.play.partyRule")}</span>
+          <span className="arch__meta">{t("app.play.partyMeta")}</span>
           <span className="arch__go">{t("app.play.go")}</span>
         </a>
       </div>

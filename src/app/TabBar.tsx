@@ -15,7 +15,7 @@ const ACTIVITIES: Tab[] = [
   { route: { name: "hunt" }, icon: "treasure" },
   { route: { name: "quiz" }, icon: "quiz" },
   { route: { name: "duel" }, icon: "duel" },
-  { route: { name: "torch" }, icon: "torch" },
+  { route: { name: "party" }, icon: "party" },
   { route: { name: "play" }, icon: "activities" },
   { route: { name: "passport" }, icon: "passport" },
 ];
@@ -36,7 +36,7 @@ function activeIndex(route: Route): number | null {
     case "play":
     case "passport":
     case "duel":
-    case "torch":
+    case "party":
       return 4;
     default:
       return null;

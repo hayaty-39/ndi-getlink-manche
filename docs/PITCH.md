@@ -25,7 +25,7 @@
 |---|---|---|---|
 | ☐ | `feature/hayaty` fusionnée dans `master`, déploiement Vercel terminé | Hayaty | avant de partir |
 | ☐ | Sur l'ordinateur de l'équipe : `npm install` puis `npm run build` (plan B2) | Hayaty | avant de partir |
-| ☐ | T-16 (duel) et T-17 (lampe) joués en entier hors ligne au moins une fois | Meymate | avant de partir |
+| ☐ | T-16 (duel) et T-17 (Fête dans le tunnel) joués en entier hors ligne au moins une fois | Meymate | avant de partir |
 | ☐ | Ne **pas** lancer le mode jury sur l'appareil de démo (il marque CRISPR comme vue) ; ne pas ouvrir la fiche « Le smartphone tactile » (sa révélation est gardée pour le jury) | tous | répétitions |
 | ☐ | Ouvrir **https://ndi-getlink-manche.vercel.app** en ligne, puis actualiser une fois : la dernière version s'installe | Hayaty | 15 min avant |
 | ☐ | Langue FR ; traversée remise à zéro ; réglage Windows « Effets d'animation » activé (sinon le tremblement ne se voit pas, c'est voulu) | Khadije | 15 min avant |
@@ -103,10 +103,10 @@ En version courte : montrer seulement Tunnel et Contrôle britannique, puis dire
 | | Faire | Dire |
 |---|---|---|
 | 1 | Pause en famille (5e bouton) : l'application propose les jeux | « Une famille, un seul téléphone, 35 minutes sans réseau. » |
-| 2 | Page Jeux : les 4 arches | « 4 jeux à faire ensemble, sur le même appareil : chasse au trésor, quiz famille, duel, lampe torche. » |
+| 2 | Page Jeux : les 4 arches | « 4 jeux à faire ensemble, sur le même appareil : chasse au trésor, quiz famille, duel, Fête dans le tunnel. » |
 | 3 | Lancer le Duel face à face, inviter un membre du jury | « Dans le train, le téléphone se pose à plat entre deux joueurs, chacun a sa moitié d'écran. Ici, au clavier : vous avez J et K, moi D et F. » |
 | 4 | Jouer 2 ou 3 manches, puis revenir aux jeux | « Les questions viennent des reliques du musée, avec leur source : on joue, et on apprend. » |
-| 5 ✂ | Lampe torche, 15 secondes à la souris | « Les reliques dorment dans le noir : le doigt devient une lampe torche. » |
+| 5 ✂ | Fête dans le tunnel, puis Mémoire du musée : retourner 2 ou 3 cartes | « Pour les plus petits : le Mémoire du musée, chacun son tour, avec les reliques. » |
 | 6 | | « Et tout ça, toujours sans réseau. » |
 
 **Critères touchés** : intérêt pour les familles ; aspect ludique ; bilingue (le duel passe en anglais au contrôle britannique).
@@ -158,7 +158,7 @@ En bas de l'accueil : « Démo 3 min pour le jury », puis « Lancer la démo 3 
 |---|---|---|
 | 1 à 4 | Accueil, salle Inventions, relique CRISPR, frise en 2046 | Hayaty |
 | 5 à 10 | Traversée, puis les 5 événements | Khadije |
-| 11 à 13 | Lampe torche, coupure simulée sur le Carnet, retour au réseau réel | Meymate |
+| 11 à 13 | Fête dans le tunnel, coupure simulée sur le Carnet, retour au réseau réel | Meymate |
 
 Phrase à dire : « Ce que vous voyez est une simulation, l'écran l'écrit. La vraie coupure, on peut la faire juste après si vous voulez. »
 
