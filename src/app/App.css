@@ -1,4 +1,6 @@
-.app { min-height: 100vh; display: flex; flex-direction: column; overflow-x: clip; }
+.app { --app-header-h: 69px; min-height: 100vh; display: flex; flex-direction: column; overflow-x: clip; }
+/* Les annonces de la traversée s'affichent juste sous l'en-tête collant (sinon il les recouvre). */
+.app .jr-ann-region { top: calc(var(--app-header-h) + var(--space-2)); }
 /* KH-6 : fond commun, le tunnel de lumière figé (aucune animation), assez faible pour ne pas gêner la lecture. */
 .app__backdrop {
   position: fixed;
