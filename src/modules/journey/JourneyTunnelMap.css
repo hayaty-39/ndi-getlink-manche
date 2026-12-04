@@ -1,0 +1,80 @@
+/* Coupe du tunnel sous la Manche (préfixe jr-map). Variables de tokens.css ; seules transform et opacity sont animées. */
+.jr-map {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin: var(--space-2) 0;
+  overflow: visible;
+}
+
+.jr-map__ground { fill: var(--surface); stroke: var(--border); stroke-width: 1; }
+.jr-map__strata { fill: none; stroke: var(--border); stroke-width: 0.8; stroke-dasharray: 2 5; }
+
+/* La mer ; quand la navette passe dessous, l'eau s'assombrit. */
+.jr-map__sea { fill: color-mix(in srgb, var(--cyan-300) 22%, transparent); }
+.jr-map__sea-dark {
+  fill: var(--abyss-950);
+  opacity: 0;
+  transition: opacity var(--dur-slow) var(--ease-out);
+}
+.jr-map[data-under="true"] .jr-map__sea-dark { opacity: 0.45; }
+
+/* La surface de l'eau ondule doucement (la seule animation continue du schéma). */
+.jr-map__wave {
+  fill: none;
+  stroke: var(--cyan-300);
+  stroke-width: 1.2;
+  stroke-linecap: round;
+  animation: jr-map-wave 4s linear infinite;
+}
+@keyframes jr-map-wave {
+  from { transform: translateX(0); }
+  to { transform: translateX(-40px); }
+}
+.jr-map__sea-label {
+  fill: var(--ink-100);
+  font-family: "Instrument Serif", serif;
+  font-style: italic;
+  font-size: 10px;
+  opacity: 0.85;
+}
+
+/* Le tunnel. */
+.jr-map__tube { fill: none; stroke: var(--border); stroke-width: 7; stroke-linecap: round; stroke-linejoin: round; }
+.jr-map__lit {
+  fill: none;
+  stroke: var(--gold-400);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Événements : discrets, puis allumés une fois passés. */
+.jr-map__marker {
+  fill: var(--bg);
+  stroke: var(--ink-300);
+  stroke-width: 1.2;
+  transition: opacity var(--dur-base) var(--ease-out);
+}
+.jr-map__marker[data-passed="true"] { fill: var(--gold-400); stroke: var(--gold-400); }
+
+/* La navette : le point focal. Elle glisse d'une position à la suivante (une mise à jour par seconde). */
+.jr-map__shuttle {
+  transition: transform 1s linear;
+}
+.jr-map__shuttle rect { fill: var(--gold-400); stroke: var(--gold-200); stroke-width: 1; }
+.jr-map__shuttle path { fill: none; stroke: var(--abyss-950); stroke-width: 1.4; stroke-linecap: round; }
+
+.jr-map__place {
+  fill: var(--ink-100);
+  font-family: "Instrument Sans", sans-serif;
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .jr-map__wave { animation: none; }
+  .jr-map__shuttle,
+  .jr-map__sea-dark { transition: none; }
+}

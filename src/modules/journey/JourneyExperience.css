@@ -276,40 +276,7 @@
 .jr-thread {
   position: relative;
   width: 100%;
-  height: 24px;
   margin: var(--space-2) 0;
-}
-.jr-thread__line,
-.jr-thread__fill {
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: 50%;
-  height: 1.5px;
-  margin-top: -0.75px;
-}
-.jr-thread__line { background: var(--border); }
-.jr-thread__fill {
-  background: var(--gold-400);
-  transform-origin: left center;
-  transition: transform var(--dur-base) linear;
-}
-.jr-thread__node {
-  position: absolute;
-  top: 50%;
-  width: 12px;
-  height: 12px;
-  margin: -6px 0 0 -6px;
-  border-radius: 50%;
-  border: 1.5px solid var(--border);
-  background: var(--bg);
-  transition: background-color var(--dur-base) var(--ease-out), border-color var(--dur-base) var(--ease-out),
-    transform var(--dur-base) var(--ease-out);
-}
-.jr-thread__node[data-passed="true"] {
-  background: var(--gold-400);
-  border-color: var(--gold-400);
-  transform: scale(1.15);
 }
 
 /* ---------- Ordinateur : composition asymétrique ---------- */

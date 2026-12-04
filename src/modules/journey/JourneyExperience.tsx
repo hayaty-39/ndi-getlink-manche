@@ -6,7 +6,7 @@ import { FamilyBreakCard } from "./FamilyBreakCard";
 import { formatClock } from "./formatClock";
 import { useDarkTheme, useDocumentHidden, useServiceValue } from "./hooks";
 import { ensureJourneyMessages } from "./journey.messages";
-import { JOURNEY_TIMELINE } from "./journeyTimeline";
+import { JourneyTunnelMap } from "./JourneyTunnelMap";
 import { JourneyPortal } from "./JourneyPortal";
 import "./JourneyExperience.css";
 
@@ -203,17 +203,11 @@ export function JourneyExperience({ services, onExit, onOpenActivity }: JourneyE
                 aria-valuenow={percent}
                 aria-valuetext={`${percent} %`}
               >
-                <div className="jr-thread__line" />
-                <div className="jr-thread__fill" style={{ transform: `scaleX(${progress})` }} />
-                {JOURNEY_TIMELINE.map((step) => (
-                  <span
-                    key={step.type}
-                    className="jr-thread__node"
-                    data-passed={progress >= step.at ? "true" : "false"}
-                    style={{ left: `${step.at * 100}%` }}
-                    aria-hidden="true"
-                  />
-                ))}
+                {/* Coupe du vrai tunnel : la navette avance avec la progression (aller-retour). */}
+                <JourneyTunnelMap
+                  progress={progress}
+                  labels={{ france: t("journey.map.france"), uk: t("journey.map.uk"), sea: t("journey.map.sea") }}
+                />
               </div>
 
               {snapshot.lastEvent && (
