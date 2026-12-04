@@ -1,5 +1,6 @@
 /* Module games — accueil « Fête dans le tunnel » (jeux à deux). Uniquement les variables de tokens.css.
-   Préfixe gm-party. Asymétrique : un seul point focal (la carte du jeu disponible), les jeux à venir en retrait. */
+   Préfixe gm-party. Asymétrique : un seul point focal (la grande carte de la Mémoire), les deux autres jeux en
+   cartes moyennes à côté. */
 
 .gm-party {
   display: grid;
@@ -87,7 +88,7 @@
   color: var(--gold-400);
 }
 
-/* ---------- Le deuxième jeu jouable (Course) : carte moyenne, deux couloirs Or et Cyan ---------- */
+/* ---------- Les autres jeux (Course, But) : cartes moyennes, chacune avec son petit dessin ---------- */
 .gm-party__more { display: grid; gap: var(--space-3); align-content: start; }
 .gm-party__game {
   display: grid;
@@ -129,34 +130,23 @@
 }
 .gm-party__lane[data-player="0"]::after { bottom: 1px; }
 .gm-party__lane[data-player="1"]::after { top: 1px; }
+/* Le petit terrain du But dans le tunnel : un but Or à gauche, un but Cyan à droite, le ballon de lumière. */
+.gm-party__pitch { display: block; width: 126px; height: 42px; margin-bottom: var(--space-2); }
+.gm-party__pitch [data-player="0"] { --gm-net: var(--gold-400); }
+.gm-party__pitch [data-player="1"] { --gm-net: var(--cyan-300); }
+.gm-party__pitch-field { fill: var(--bg-deep); stroke: var(--border); stroke-width: 1.5; }
+.gm-party__pitch-line { stroke: var(--border); stroke-width: 1.5; }
+.gm-party__pitch-net { fill: none; stroke: var(--gm-net); stroke-width: 3; }
+.gm-party__pitch-ball { fill: var(--ink-100); }
 .gm-party__game-title { font-family: "Instrument Serif", serif; font-size: 1.75rem; line-height: 1.05; }
 .gm-party__game-lead { font-size: 0.9375rem; color: var(--ink-300); }
-
-/* ---------- Les jeux à venir : en retrait, non jouables ---------- */
-.gm-party .gm-party__soon {
-  display: grid;
-  gap: var(--space-3);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.gm-party__soon-item {
-  display: grid;
-  gap: var(--space-2);
-  justify-items: start;
-  padding: var(--space-4);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-s);
-}
-.gm-party .gm-party__soon-title { margin: 0; font-weight: 600; color: var(--ink-100); }
-.gm-party .gm-party__soon-text { margin: 0; font-size: 0.875rem; color: var(--ink-300); }
 
 @media (min-width: 640px) {
   .gm-party__feature { grid-template-columns: auto minmax(0, 1fr); align-items: center; padding: var(--space-8); }
   .gm-party__art { grid-template-columns: repeat(4, 34px); gap: 8px; }
 }
 
-/* Ordinateur : la grande carte à gauche, les jeux à venir empilés à droite. */
+/* Ordinateur : la grande carte à gauche, les deux autres jeux empilés à droite. */
 @media (min-width: 900px) {
   .gm-party__games { grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); }
 }
