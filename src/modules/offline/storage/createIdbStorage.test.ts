@@ -116,16 +116,25 @@ describe("createIdbStorage", () => {
     expect(items.map((i) => i.kind)).toEqual(["score", "score", "score"]);
   });
 
-  it("garde les scores des jeux v2 (duel, torch) et les relit après coup", async () => {
+  it("garde les scores du duel et les relit après coup", async () => {
     const { sync } = recordingSync();
     const backend = createMemoryBackend();
     const storage = createIdbStorage({ sync, backend });
     await storage.addScore(score({ id: "d", game: "duel", createdAt: 1 }));
-    await storage.addScore(score({ id: "t", game: "torch", createdAt: 2 }));
 
     const reread = createIdbStorage({ sync, backend });
-    expect((await reread.getScores()).map((s) => s.game)).toEqual(["duel", "torch"]);
+    expect((await reread.getScores()).map((s) => s.game)).toEqual(["duel"]);
     expect((await reread.getScores("duel")).map((s) => s.id)).toEqual(["d"]);
+  });
+
+  it("ignore à la relecture les anciens scores de la Lampe torche (jeu retiré), sans perdre les autres", async () => {
+    // Score laissé sur l'appareil par l'ancienne version de l'application.
+    const oldTorch: unknown = { ...score({ id: "t", createdAt: 1 }), game: "torch" };
+    const backend = createMemoryBackend({ scores: [oldTorch, score({ id: "d", game: "duel", createdAt: 2 })] });
+    const storage = createIdbStorage({ sync: recordingSync().sync, backend });
+
+    expect((await storage.getScores()).map((s) => s.id)).toEqual(["d"]);
+    expect((await storage.getScores("duel")).map((s) => s.id)).toEqual(["d"]);
   });
 
   it("garde les scores de la Fête dans le tunnel (party), les met en file et les relit après coup", async () => {

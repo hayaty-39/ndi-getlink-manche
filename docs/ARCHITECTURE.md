@@ -134,7 +134,7 @@ export interface ProgressData {
 
 export interface ScoreEntry {
   id: string;                           // uuid généré par l'appelant
-  game: "treasure" | "quiz" | "duel" | "torch" | "party";   // v2 : voir §9
+  game: "treasure" | "quiz" | "duel" | "party";   // v2 : voir §9
   label: string;                        // ex. nom d'équipe
   score: number;
   correct: number;
@@ -367,7 +367,7 @@ Seul `src/integration/` importe plusieurs modules ensemble.
 
 ```ts
 // storage.ts
-game: "treasure" | "quiz" | "duel" | "torch" | "party";   // duel : ME-6 ; torch : ME-7 (retiré après HA-17) ; party : ME-11 (ajouté le 04/12)
+game: "treasure" | "quiz" | "duel" | "party";   // duel : ME-6 ; party : ME-11 (ajouté le 04/12) ; "torch" (ME-7) retiré le 04/12 après la suppression de TorchHunt (PR #60)
 
 // network.ts : NetworkService ne change pas ; on ajoute
 export type SimulatedState = Exclude<ConnectionState, "online">;
@@ -387,4 +387,4 @@ export interface AppServices extends Services {
 - **ME-9 (Meymate)** : implémenter `simulate` / `isSimulated` dans `createNetworkService` et faire en sorte que la file de sync l'écoute (envoi reporté en hors ligne simulé). `withNetworkSimulation` délègue alors automatiquement au service réel. Tant que ce n'est pas fait, la sync suit le réseau **réel** : le panneau `#/demo` le dit.
 - **Affichage** : quand `isSimulated()` est vrai, l'en-tête montre un badge « Simulation » (lien vers `#/demo`) et la scène de coupure ajoute « Simulation de démonstration ».
 - **Routes** : `#/duel` et `#/party` affichent les jeux de Meymate (HA-15, HA-17) ; `#/demo` contient la visite guidée de 3 minutes (HA-14, `juryTour.ts` + `JuryTourBar`) et le simulateur de réseau.
-- **Attention Meymate** : `src/modules/offline/storage/normalize.ts` ne garde aujourd'hui que les scores `"treasure"` et `"quiz"` ; il faut y accepter `"duel"` et `"torch"` (ME-6).
+- **Scores relus** : `src/modules/offline/storage/normalize.ts` garde les scores `"treasure"`, `"quiz"`, `"duel"` et `"party"`. Les anciens scores `"torch"` restent sur les appareils mais ne sont plus relus.
