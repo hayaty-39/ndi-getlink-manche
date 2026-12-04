@@ -77,8 +77,11 @@ export function mergePreferences(current: unknown, patch: Partial<Preferences>):
   return isLang(patch.lang) ? { ...base, lang: patch.lang } : base;
 }
 
-/** Jeux connus (contrat v2, ARCHITECTURE §9) : un score d'un autre jeu est ignoré à la relecture. */
-const GAMES: readonly ScoreEntry["game"][] = ["treasure", "quiz", "duel", "torch"];
+/**
+ * Jeux connus (contrat v2, ARCHITECTURE §9) : un score d'un autre jeu est ignoré à la relecture.
+ * "party" : Fête dans le tunnel (ME-11, HA-17). "torch" reste lisible tant qu'il est dans le contrat.
+ */
+const GAMES: readonly ScoreEntry["game"][] = ["treasure", "quiz", "duel", "torch", "party"];
 const isGame = (v: unknown): v is ScoreEntry["game"] => GAMES.some((g) => g === v);
 
 /** Vérifie qu'une entrée relue a bien la forme d'un ScoreEntry. */

@@ -210,6 +210,13 @@
 
 /* ---------- Fin de partie ---------- */
 .gm-memory--result { position: relative; overflow: hidden; }
+.gm-memory .gm-memory__error {
+  margin: 0;
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--signal-degraded);
+  border-radius: var(--radius-s);
+  color: var(--ink-100);
+}
 .gm-memory__result { display: grid; gap: var(--space-6); justify-items: center; text-align: center; padding-block: var(--space-4); }
 .gm-memory__result-head { display: grid; gap: var(--space-2); }
 .gm-memory .gm-memory__eyebrow {

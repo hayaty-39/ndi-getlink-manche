@@ -1,4 +1,4 @@
-import type { MuseumObject } from "../../shared/contracts";
+import type { Lang, MuseumObject, ScoreEntry } from "../../shared/contracts";
 import { museumObjects } from "../../content/museum";
 
 /**
@@ -102,6 +102,7 @@ export function createMemoryGame(cards: readonly MemoryCard[], first: MemoryPlay
 }
 
 export const otherPlayer = (p: MemoryPlayer): MemoryPlayer => (p === 0 ? 1 : 0);
+const BOTH: readonly MemoryPlayer[] = [0, 1];
 
 /** Fin de l'instant « deux cartes différentes visibles » : elles se retournent et l'autre joueur joue. */
 export function settle(state: MemoryState, now: number): MemoryState {
@@ -162,6 +163,36 @@ export function memoryWinner(state: MemoryState): MemoryPlayer | "tie" | null {
 /** Dernière paire trouvée (pour l'annoncer dans le panneau du joueur). */
 export function lastFound(state: MemoryState): FoundPair | null {
   return state.found[state.found.length - 1] ?? null;
+}
+
+export interface MemoryScoreMeta {
+  /** Libellé de chaque joueur, dans la langue de la partie (ex. « Mémoire du musée · Or »). */
+  labels: readonly [string, string];
+  durationMs: number;
+  lang: Lang;
+  createdAt: number;
+  newId(): string;
+}
+
+/**
+ * Les scores à enregistrer à la fin d'une partie : un par joueur (game "party"), comme le duel.
+ * score = correct = paires trouvées par ce joueur ; total = nombre de paires de la grille.
+ * Rien tant que la partie n'est pas finie (ni pour une grille vide).
+ */
+export function memoryScoreEntries(state: MemoryState, meta: MemoryScoreMeta): ScoreEntry[] {
+  if (state.phase !== "finished" || state.cards.length === 0) return [];
+  const total = state.cards.length / 2;
+  return BOTH.map((p) => ({
+    id: meta.newId(),
+    game: "party",
+    label: meta.labels[p],
+    score: state.scores[p],
+    correct: state.scores[p],
+    total,
+    durationMs: meta.durationMs,
+    lang: meta.lang,
+    createdAt: meta.createdAt,
+  }));
 }
 
 /** Ce que vient de produire un coup, pour le son et l'annonce aux lecteurs d'écran. */

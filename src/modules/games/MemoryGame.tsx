@@ -6,7 +6,8 @@
  * Règles : chacun son tour retourne 2 cartes ; une paire = 1 point et on rejoue ; sinon les cartes se retournent
  * après 1,1 s et c'est à l'autre. Les cartes sont les reliques du musée (titre, année, source) ; les projections
  * portent l'étiquette « Projection fictive ».
- * Score non enregistré tant que le contrat ScoreEntry n'a pas le type "party" (demande envoyée à Hayaty).
+ * Fin de partie : un score par joueur (game "party"), enregistré uniquement via StorageService ;
+ * un échec d'enregistrement est affiché, jamais caché.
  */
 import {
   useEffect,
@@ -26,6 +27,7 @@ import {
   createMemoryGame,
   flip,
   isFaceUp,
+  memoryScoreEntries,
   memoryWinner,
   moveEvent,
   moveFocus,
@@ -50,7 +52,7 @@ const PLAYERS: readonly MemoryPlayer[] = [0, 1];
 const NAV_KEYS = new Set(["ArrowRight", "ArrowLeft", "ArrowUp", "ArrowDown", "Home", "End"]);
 
 export function MemoryGame({ services, onExit }: MemoryGameProps) {
-  const { language, sound } = services;
+  const { language, sound, storage } = services;
   ensureGamesMessages(language);
   const lang = useSyncExternalStore(language.subscribe, language.getLang, language.getLang);
   const t: T = (key, vars) => language.t(`games.${key}`, vars);
@@ -60,6 +62,10 @@ export function MemoryGame({ services, onExit }: MemoryGameProps) {
   const [game, setGame] = useState<MemoryState>(() => createMemoryGame(createMemoryDeck(), firstPlayer.current));
   const [focus, setFocus] = useState(0);
   const [announce, setAnnounce] = useState("");
+  const [saveError, setSaveError] = useState(false);
+  const startedAt = useRef(Date.now());
+  /** Grille dont les scores ont déjà été enregistrés (une seule fois par partie). */
+  const savedCards = useRef<MemoryState["cards"] | null>(null);
   const cardRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const headingRef = useRef<HTMLHeadingElement>(null);
   const finished = game.phase === "finished";
@@ -101,6 +107,21 @@ export function MemoryGame({ services, onExit }: MemoryGameProps) {
     // t et playerName ne dépendent que de language (stable) : lang suffit dans les dépendances.
   }, [game, lang, sound]);
 
+  // Fin de partie : un score par joueur, uniquement via StorageService ; un échec est signalé, jamais caché.
+  useEffect(() => {
+    if (game.phase !== "finished" || savedCards.current === game.cards) return;
+    savedCards.current = game.cards;
+    const entries = memoryScoreEntries(game, {
+      labels: [t("memory.scoreLabel", { player: playerName(0) }), t("memory.scoreLabel", { player: playerName(1) })],
+      durationMs: Date.now() - startedAt.current,
+      lang,
+      createdAt: Date.now(),
+      newId: () => crypto.randomUUID(),
+    });
+    for (const entry of entries) void storage.addScore(entry).catch(() => setSaveError(true));
+    // t et playerName ne dépendent que de language (stable) ; la garde savedCards empêche tout double enregistrement.
+  }, [game, lang, storage]);
+
   const onFlip = (index: number) => {
     setFocus(index);
     setGame((g) => flip(g, index, Date.now()));
@@ -118,6 +139,8 @@ export function MemoryGame({ services, onExit }: MemoryGameProps) {
   /** Nouvelle partie : nouveau tirage, et l'autre joueur commence. */
   const replay = () => {
     firstPlayer.current = otherPlayer(firstPlayer.current);
+    startedAt.current = Date.now();
+    setSaveError(false);
     setFocus(0);
     setAnnounce(t("memory.announceTurn", { player: playerName(firstPlayer.current) }));
     setGame(createMemoryGame(createMemoryDeck(), firstPlayer.current));
@@ -135,6 +158,11 @@ export function MemoryGame({ services, onExit }: MemoryGameProps) {
     return (
       <div className="gm-memory gm-memory--result" data-winner={w ?? "tie"}>
         {w !== null && w !== "tie" && <span className="gm-memory__sweep" data-player={w} aria-hidden="true" />}
+        {saveError && (
+          <p className="gm-memory__error" role="alert">
+            {t("saveError")}
+          </p>
+        )}
         <div className="gm-memory__result">
           <div className="gm-memory__result-head">
             <p className="gm-memory__eyebrow">{t("memory.resultEyebrow")}</p>
