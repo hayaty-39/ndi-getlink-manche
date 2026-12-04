@@ -340,10 +340,111 @@
   .gm-memory__side[data-player="1"]::before { background: radial-gradient(circle at 100% 50%, var(--gm-color) 0%, transparent 70%); }
 }
 
+/* =====================================================================
+   Passe de design (Khadije, 04/12) — CSS seulement, aucun changement de comportement.
+   Concept : chaque carte est une petite porte du tunnel de lumière ; point focal : le côté du joueur dont c'est
+   le tour ; « wow » : un anneau de lumière s'ouvre une fois depuis la carte quand une paire est trouvée.
+   ===================================================================== */
+
+/* Le titre du jeu prend sa place. */
+.gm-memory .gm-memory__heading {
+  font-size: clamp(1.25rem, 4.6vw, 1.75rem);
+  color: var(--ink-100);
+}
+
+/* Dos : les arches du portail, sur un fond qui s'éclaire vers le centre. */
+.gm-memory__back {
+  background:
+    radial-gradient(ellipse at 50% 70%, color-mix(in srgb, var(--cyan-300) 16%, transparent) 0%, transparent 68%),
+    var(--bg-deep);
+}
+.gm-memory__back::before,
+.gm-memory__back::after {
+  border-bottom: 0;
+  border-radius: 999px 999px 0 0;
+}
+.gm-memory__back::before { inset: 18% 18% 0; }
+.gm-memory__back::after { inset: 40% 33% 0; }
+
+/* Paire trouvée : la face garde la lueur de l'équipe qui l'a gagnée. */
+.gm-memory__card[data-state="owned"][data-player] .gm-memory__front {
+  background:
+    radial-gradient(circle at 50% 42%, color-mix(in srgb, var(--gm-color) 20%, transparent) 0%, transparent 72%),
+    var(--surface-strong);
+}
+.gm-memory__card[data-state="owned"][data-player] .gm-memory__year { color: var(--gm-color); }
+
+/* « Wow » : un anneau de lumière s'ouvre une seule fois depuis la carte gagnée. */
+.gm-memory__card::after {
+  content: "";
+  position: absolute;
+  inset: 12%;
+  border: 2px solid var(--gm-color, var(--gold-400));
+  border-radius: 50%;
+  opacity: 0;
+  pointer-events: none;
+}
+.gm-memory__card[data-state="owned"][data-player]::after {
+  animation: gm-memory-ring var(--dur-slow) var(--ease-out);
+}
+@keyframes gm-memory-ring {
+  0% { opacity: 0.95; transform: scale(0.2); }
+  100% { opacity: 0; transform: scale(1.5); }
+}
+
+/* Point focal : le côté du joueur dont c'est le tour. Grand score, barre de lumière tournée vers la grille. */
+.gm-memory__score {
+  font-size: clamp(2rem, 7vw, 2.75rem);
+  color: var(--ink-300);
+  transition: color var(--dur-base) var(--ease-out);
+}
+.gm-memory__side[data-active="true"] .gm-memory__score { color: var(--gm-color); }
+.gm-memory__side::after {
+  content: "";
+  position: absolute;
+  left: 12%;
+  right: 12%;
+  height: 3px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, transparent, var(--gm-color), transparent);
+  opacity: 0;
+  transform: scaleX(0.3);
+  transition: opacity var(--dur-base) var(--ease-out), transform var(--dur-base) var(--ease-out);
+}
+/* Portrait : Or en haut (barre en bas, vers la grille), Cyan en bas (barre en haut). */
+.gm-memory__side[data-player="0"]::after { bottom: 0; }
+.gm-memory__side[data-player="1"]::after { top: 0; }
+.gm-memory__side[data-active="true"]::after { opacity: 1; transform: scaleX(1); }
+/* L'autre côté s'efface un peu : fond plus sombre (le texte garde son contraste). */
+.gm-memory__side:not([data-active]) { background: color-mix(in srgb, var(--surface) 55%, var(--bg)); }
+
+/* Paysage : Or à gauche (barre à droite), Cyan à droite (barre à gauche). */
+@media (orientation: landscape) {
+  .gm-memory__side::after {
+    top: 12%;
+    bottom: 12%;
+    left: auto;
+    right: auto;
+    width: 3px;
+    height: auto;
+    background: linear-gradient(180deg, transparent, var(--gm-color), transparent);
+    transform: scaleY(0.3);
+  }
+  .gm-memory__side[data-player="0"]::after,
+  .gm-memory__side[data-player="1"]::after { top: 12%; bottom: 12%; }
+  .gm-memory__side[data-player="0"]::after { right: 0; }
+  .gm-memory__side[data-player="1"]::after { left: 0; }
+  .gm-memory__side[data-active="true"]::after { transform: scaleY(1); }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .gm-memory__side,
   .gm-memory__side::before,
+  .gm-memory__side::after,
+  .gm-memory__score,
   .gm-memory__card { transition: none; }
+  /* Pas d'anneau qui s'ouvre : la paire garde simplement la couleur et la lueur de l'équipe. */
+  .gm-memory__card::after { display: none; }
   /* Sélecteurs aussi précis que ceux des animations, placés après eux : ils l'emportent. */
   .gm-memory .gm-memory__card[data-state],
   .gm-memory .gm-memory__card[data-miss="true"],
