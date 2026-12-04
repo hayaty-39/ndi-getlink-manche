@@ -1,0 +1,123 @@
+/* Module games — accueil « Fête dans le tunnel » (jeux à deux). Uniquement les variables de tokens.css.
+   Préfixe gm-party. Asymétrique : un seul point focal (la carte du jeu disponible), les jeux à venir en retrait. */
+
+.gm-party {
+  display: grid;
+  gap: var(--space-6);
+  max-width: 1080px;
+  margin: 0 auto;
+}
+.gm-party .gm-party__header { display: flex; }
+
+.gm-party .gm-party__eyebrow {
+  margin: 0 0 var(--space-2);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+.gm-party .gm-party__title { font-size: clamp(2.5rem, 10vw, 4.5rem); line-height: 1; color: var(--ink-100); }
+.gm-party .gm-party__title:focus { outline: none; }
+.gm-party .gm-party__title:focus-visible { outline: 2px solid var(--gold-400); outline-offset: 4px; }
+.gm-party .gm-party__lead { margin: var(--space-3) 0 0; max-width: 46ch; color: var(--ink-300); }
+
+.gm-party__games { display: grid; gap: var(--space-4); align-items: start; }
+
+/* ---------- Le jeu disponible : grande carte, Or et Cyan s'y rencontrent ---------- */
+.gm-party__feature {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  gap: var(--space-6);
+  justify-items: start;
+  padding: var(--space-6);
+  overflow: hidden;
+  border: 1.5px solid var(--gold-400);
+  border-radius: var(--radius-m);
+  background: var(--surface);
+  color: var(--ink-100);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: transform var(--dur-base) var(--ease-out);
+}
+/* Lumière intérieure : discrète au repos, elle monte au survol ou au focus. */
+.gm-party__feature::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: radial-gradient(ellipse at 20% 100%, var(--gold-400) 0%, transparent 60%);
+  opacity: 0.08;
+  transition: opacity var(--dur-slow) var(--ease-out);
+}
+.gm-party__feature:hover::before,
+.gm-party__feature:focus-visible::before { opacity: 0.22; }
+.gm-party__feature:focus-visible { outline: 2px solid var(--gold-400); outline-offset: 4px; }
+.gm-party__feature:active { transform: scale(0.98); }
+
+.gm-party__art {
+  display: grid;
+  grid-template-columns: repeat(4, 26px);
+  gap: 6px;
+}
+.gm-party__art-card {
+  aspect-ratio: 1;
+  border: 1.5px solid var(--border);
+  border-radius: 6px;
+  background: var(--bg-deep);
+}
+.gm-party__art-card[data-lit="0"] { border-color: var(--gold-400); background: var(--gold-400); }
+.gm-party__art-card[data-lit="1"] { border-color: var(--cyan-300); background: var(--cyan-300); }
+
+.gm-party__feature-text { display: grid; gap: var(--space-2); }
+.gm-party__feature-title {
+  font-family: "Instrument Serif", serif;
+  font-size: clamp(2rem, 8vw, 2.75rem);
+  line-height: 1.05;
+}
+.gm-party__feature-lead { max-width: 40ch; color: var(--ink-300); }
+.gm-party__meta {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--gold-400);
+}
+
+/* ---------- Les jeux à venir : en retrait, non jouables ---------- */
+.gm-party .gm-party__soon {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.gm-party__soon-item {
+  display: grid;
+  gap: var(--space-2);
+  justify-items: start;
+  padding: var(--space-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-s);
+}
+.gm-party .gm-party__soon-title { margin: 0; font-weight: 600; color: var(--ink-100); }
+.gm-party .gm-party__soon-text { margin: 0; font-size: 0.875rem; color: var(--ink-300); }
+
+@media (min-width: 640px) {
+  .gm-party__feature { grid-template-columns: auto minmax(0, 1fr); align-items: center; padding: var(--space-8); }
+  .gm-party__art { grid-template-columns: repeat(4, 34px); gap: 8px; }
+}
+
+/* Ordinateur : la grande carte à gauche, les jeux à venir empilés à droite. */
+@media (min-width: 900px) {
+  .gm-party__games { grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gm-party__feature,
+  .gm-party__feature::before { transition: none; }
+  .gm-party__feature:active { transform: none; }
+}

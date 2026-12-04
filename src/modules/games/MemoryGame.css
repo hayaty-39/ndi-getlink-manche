@@ -1,0 +1,349 @@
+/* Module games — Mémoire du musée (« Fête dans le tunnel »). Uniquement les variables de src/shared/styles/tokens.css.
+   Préfixe gm-memory ; animations : transform et opacity seulement, aucune 3D ; tout est figé avec prefers-reduced-motion. */
+
+.gm-memory {
+  --gm-p0: var(--gold-400);
+  --gm-p1: var(--cyan-300);
+  display: grid;
+  gap: var(--space-3);
+  max-width: 1080px;
+  margin: 0 auto;
+}
+.gm-memory [data-player="0"] { --gm-color: var(--gm-p0); }
+.gm-memory [data-player="1"] { --gm-color: var(--gm-p1); }
+
+.gm-memory .gm-memory__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-4);
+}
+.gm-memory .gm-memory__heading {
+  margin: 0;
+  font-size: 1rem;
+  line-height: 1.2;
+  color: var(--ink-300);
+}
+.gm-memory .gm-memory__heading:focus,
+.gm-memory .gm-memory__title:focus { outline: none; }
+.gm-memory .gm-memory__heading:focus-visible,
+.gm-memory .gm-memory__title:focus-visible { outline: 2px solid var(--gold-400); outline-offset: 4px; }
+
+/* ---------- La table : côté Or, grille, côté Cyan ---------- */
+.gm-memory__table {
+  display: grid;
+  grid-template-areas: "p0" "board" "p1";
+  grid-template-rows: minmax(0, 1fr) auto minmax(0, 1fr);
+  gap: var(--space-2);
+  min-height: max(420px, calc(100dvh - 300px));
+}
+.gm-memory__side[data-player="0"] { grid-area: p0; }
+.gm-memory__side[data-player="1"] { grid-area: p1; }
+
+.gm-memory__side {
+  position: relative;
+  display: flex;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-m);
+  background: var(--surface);
+  isolation: isolate;
+  transition: border-color var(--dur-base) var(--ease-out);
+}
+/* Le côté du joueur dont c'est le tour s'allume depuis son bout de l'écran (seul halo de l'écran). */
+.gm-memory__side::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: radial-gradient(circle at 50% 100%, var(--gm-color) 0%, transparent 70%);
+  opacity: 0;
+  transition: opacity var(--dur-base) var(--ease-out);
+}
+.gm-memory__side[data-player="0"]::before { background: radial-gradient(circle at 50% 0%, var(--gm-color) 0%, transparent 70%); }
+.gm-memory__side[data-active="true"] { border-color: var(--gm-color); }
+.gm-memory__side[data-active="true"]::before { opacity: 0.2; }
+
+.gm-memory__side-inner {
+  display: grid;
+  align-content: center;
+  gap: var(--space-1);
+  width: 100%;
+  padding: var(--space-3) var(--space-4);
+  /* Une source longue défile dans le côté au lieu d'être coupée (aussi en écriture verticale). */
+  overflow: auto;
+}
+.gm-memory .gm-memory__who {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin: 0;
+}
+.gm-memory__name {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--gm-color);
+}
+.gm-memory__score {
+  font-family: "Unbounded", sans-serif;
+  font-weight: 600;
+  font-size: 1.75rem;
+  line-height: 1;
+  color: var(--gm-color);
+  animation: gm-memory-bump var(--dur-base) var(--ease-out);
+}
+.gm-memory .gm-memory__status { margin: 0; font-size: 0.875rem; color: var(--ink-300); }
+.gm-memory__side[data-active="true"] .gm-memory__status { font-weight: 600; color: var(--gm-color); }
+
+.gm-memory .gm-memory__flipped {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.gm-memory .gm-memory__flipped li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-2);
+}
+.gm-memory__flipped-title { font-size: 0.875rem; color: var(--ink-100); overflow-wrap: anywhere; }
+
+.gm-memory__pair { display: grid; gap: 2px; justify-items: start; animation: gm-memory-fade var(--dur-base) var(--ease-out); }
+.gm-memory .gm-memory__pair-title { margin: 0; font-size: 0.875rem; font-weight: 600; color: var(--ink-100); overflow-wrap: anywhere; }
+.gm-memory .gm-memory__source { margin: 0; font-size: 0.75rem; line-height: 1.35; color: var(--ink-300); overflow-wrap: anywhere; }
+.gm-memory__source-label { font-weight: 600; }
+
+/* ---------- La grille de 16 cartes ---------- */
+.gm-memory__board {
+  grid-area: board;
+  align-self: center;
+  justify-self: center;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-2);
+  /* Assez grande pour le pouce (cartes ≥ 56 px), sans pousser les deux côtés hors de l'écran. */
+  width: max(248px, min(100%, 460px, calc(100dvh - 420px)));
+}
+
+.gm-memory__card {
+  position: relative;
+  aspect-ratio: 1;
+  padding: 0;
+  overflow: hidden;
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-s);
+  background: var(--bg-deep);
+  color: var(--ink-100);
+  font: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: border-color var(--dur-fast) var(--ease-out);
+}
+.gm-memory__card:focus-visible { outline: 2px solid var(--gold-400); outline-offset: 2px; }
+.gm-memory__card[aria-disabled="true"] { cursor: default; }
+.gm-memory__card[data-projection]:not([data-state="hidden"]) { border-style: dashed; border-color: var(--cyan-300); }
+/* Paire trouvée : la couleur du joueur qui l'a trouvée (même sur une projection, qui garde ses pointillés). */
+.gm-memory__card[data-state="owned"][data-player] {
+  border-width: 2px;
+  border-color: var(--gm-color);
+  animation: gm-memory-pair var(--dur-base) var(--ease-out);
+}
+/* Pas de paire : les deux cartes vacillent une fois avant de se retourner. */
+.gm-memory__card[data-miss="true"] { animation: gm-memory-nope var(--dur-base) var(--ease-out) var(--dur-fast); }
+
+.gm-memory__face {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+}
+/* Un seul côté est affiché ; celui qui apparaît se déplie (aplatissement horizontal, sans 3D). */
+.gm-memory__card[data-state="hidden"] .gm-memory__front,
+.gm-memory__card:not([data-state="hidden"]) .gm-memory__back { display: none; }
+.gm-memory__card[data-state="hidden"] .gm-memory__back,
+.gm-memory__card:not([data-state="hidden"]) .gm-memory__front { animation: gm-memory-unfold var(--dur-fast) var(--ease-out); }
+
+/* Dos : deux anneaux du portail. */
+.gm-memory__back::before,
+.gm-memory__back::after {
+  content: "";
+  position: absolute;
+  border: 1.5px solid;
+  border-radius: 50%;
+}
+.gm-memory__back::before { inset: 20%; border-color: var(--gold-400); opacity: 0.55; }
+.gm-memory__back::after { inset: 34%; border-color: var(--cyan-300); opacity: 0.45; }
+@media (hover: hover) {
+  .gm-memory__card:not([aria-disabled="true"]):hover .gm-memory__back::before { opacity: 0.9; }
+}
+
+/* Face : la relique (dessin du musée) et son année. */
+.gm-memory__front {
+  grid-template-rows: minmax(0, 1fr) auto;
+  gap: 2px;
+  padding: 14% 12% 8%;
+  background: var(--surface-strong);
+}
+.gm-memory__icon {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: var(--ink-100);
+  -webkit-mask: var(--gm-icon) center / contain no-repeat;
+  mask: var(--gm-icon) center / contain no-repeat;
+}
+.gm-memory__card[data-projection] .gm-memory__icon { background: var(--cyan-300); }
+.gm-memory__card[data-state="owned"] .gm-memory__icon { background: var(--gm-color); }
+.gm-memory__year {
+  font-size: 0.6875rem;
+  font-weight: 600;
+  line-height: 1;
+  color: var(--ink-300);
+}
+
+/* ---------- Fin de partie ---------- */
+.gm-memory--result { position: relative; overflow: hidden; }
+.gm-memory__result { display: grid; gap: var(--space-6); justify-items: center; text-align: center; padding-block: var(--space-4); }
+.gm-memory__result-head { display: grid; gap: var(--space-2); }
+.gm-memory .gm-memory__eyebrow {
+  margin: 0;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+.gm-memory .gm-memory__title {
+  margin: 0;
+  font-size: clamp(2rem, 7vw, 3.25rem);
+  line-height: 1.05;
+  color: var(--ink-100);
+  overflow-wrap: anywhere;
+}
+.gm-memory .gm-memory__final { display: flex; gap: var(--space-8); margin: 0; }
+.gm-memory__final-side { display: grid; justify-items: center; gap: var(--space-1); }
+.gm-memory__final-name {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--gm-color);
+}
+.gm-memory__final-value {
+  font-family: "Unbounded", sans-serif;
+  font-weight: 600;
+  font-size: clamp(3.5rem, 18vw, 6rem);
+  line-height: 1;
+  color: var(--ink-300);
+}
+/* Le score du gagnant s'allume quand la lumière est passée. */
+.gm-memory__final-side[data-won="true"] .gm-memory__final-value,
+.gm-memory--result[data-winner="tie"] .gm-memory__final-value { color: var(--gm-color); }
+.gm-memory__final-side[data-won="true"] .gm-memory__final-value { animation: gm-memory-bump var(--dur-slow) var(--ease-out) 500ms both; }
+
+/* Moment « wow » : la lumière de l'équipe gagnante traverse tout l'écran, une fois. */
+.gm-memory__sweep {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: linear-gradient(90deg, transparent 0%, var(--gm-color) 50%, transparent 100%);
+  opacity: 0;
+  pointer-events: none;
+  animation: gm-memory-sweep var(--dur-slow) var(--ease-out);
+}
+
+.gm-memory__recap { display: grid; gap: var(--space-3); width: min(100%, 640px); text-align: start; }
+.gm-memory .gm-memory__recap-title { margin: 0; font-size: 1.125rem; color: var(--ink-100); }
+.gm-memory .gm-memory__recap-list { display: grid; gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
+.gm-memory__recap-item {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr);
+  align-items: start;
+  gap: var(--space-3);
+  padding: var(--space-3);
+  border-left: 3px solid var(--gm-color);
+  border-radius: var(--radius-s);
+  background: var(--surface);
+}
+.gm-memory__recap-item .gm-memory__icon { width: 40px; height: 40px; background: var(--gm-color); }
+.gm-memory__recap-text { display: grid; gap: 2px; justify-items: start; }
+.gm-memory .gm-memory__recap-name { margin: 0; font-weight: 600; color: var(--ink-100); }
+.gm-memory .gm-memory__recap-by { margin: 0; font-size: 0.8125rem; color: var(--gm-color); }
+.gm-memory__actions { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-3); }
+
+/* ---------- Animations ---------- */
+@keyframes gm-memory-unfold {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+@keyframes gm-memory-pair {
+  0% { transform: scale(1); }
+  45% { transform: scale(1.08); }
+  100% { transform: scale(1); }
+}
+@keyframes gm-memory-nope {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-4px); }
+  75% { transform: translateX(4px); }
+}
+@keyframes gm-memory-bump {
+  0% { transform: scale(1); }
+  40% { transform: scale(1.3); }
+  100% { transform: scale(1); }
+}
+@keyframes gm-memory-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes gm-memory-sweep {
+  0% { opacity: 0; transform: translateX(-100%); }
+  30% { opacity: 0.35; }
+  100% { opacity: 0; transform: translateX(100%); }
+}
+
+/* ---------- Téléphone en portrait : le côté Or, en haut, est à l'endroit pour lui (tourné de 180°) ---------- */
+@media (max-width: 899px) and (orientation: portrait) {
+  .gm-memory__side[data-player="0"] .gm-memory__side-inner { transform: rotate(180deg); }
+}
+
+/* ---------- Paysage (téléphone couché, ordinateur) : Or à gauche, la grille, Cyan à droite ---------- */
+@media (orientation: landscape) {
+  .gm-memory__table {
+    grid-template-areas: "p0 board p1";
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr);
+    min-height: 0;
+  }
+  .gm-memory__board { width: max(212px, min(52vw, 520px, calc(100dvh - 140px))); }
+  .gm-memory__side::before,
+  .gm-memory__side[data-player="0"]::before { background: radial-gradient(circle at 50% 50%, var(--gm-color) 0%, transparent 70%); }
+}
+/* Téléphone ou tablette couché à plat : chaque joueur est à un bout, le texte de son côté est tourné vers lui. */
+@media (orientation: landscape) and (hover: none) and (pointer: coarse) {
+  .gm-memory__side-inner { writing-mode: vertical-rl; padding: var(--space-4) var(--space-3); }
+  .gm-memory__side[data-player="1"] .gm-memory__side-inner { transform: rotate(180deg); }
+  .gm-memory__side[data-player="0"]::before { background: radial-gradient(circle at 0% 50%, var(--gm-color) 0%, transparent 70%); }
+  .gm-memory__side[data-player="1"]::before { background: radial-gradient(circle at 100% 50%, var(--gm-color) 0%, transparent 70%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gm-memory__side,
+  .gm-memory__side::before,
+  .gm-memory__card { transition: none; }
+  /* Sélecteurs aussi précis que ceux des animations, placés après eux : ils l'emportent. */
+  .gm-memory .gm-memory__card[data-state],
+  .gm-memory .gm-memory__card[data-miss="true"],
+  .gm-memory .gm-memory__card[data-state] .gm-memory__face,
+  .gm-memory__score,
+  .gm-memory__pair,
+  .gm-memory__final-side[data-won="true"] .gm-memory__final-value { animation: none; }
+  /* Pas de traversée de lumière : le score du gagnant est simplement allumé. */
+  .gm-memory__sweep { display: none; }
+}
