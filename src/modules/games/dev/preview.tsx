@@ -15,6 +15,8 @@ import { createLanguageService } from "../../../shared/i18n";
 import { createMockNetwork, createMockOffline, createMockStorage, createMockSync } from "../../../shared/mocks";
 import { FaceOffDuel } from "../FaceOffDuel";
 import { FamilyChallenge } from "../FamilyChallenge";
+import { createSoundService } from "../sound/createSoundService";
+import { SoundToggle } from "../SoundToggle";
 import { TorchHunt } from "../TorchHunt";
 import { TreasureHunt } from "../TreasureHunt";
 
@@ -29,7 +31,9 @@ const services: Services = {
   offline: createMockOffline(),
 };
 // Page de développement uniquement : permet de lire les scores enregistrés depuis la console.
-(window as unknown as { gamesServices: Services }).gamesServices = services;
+// Sons (ME-8) : coupés par défaut, activés par le bouton « Son » de l'aperçu.
+const gameServices = { ...services, sound: createSoundService() };
+(window as unknown as { gamesServices: typeof gameServices }).gamesServices = gameServices;
 
 function Preview() {
   const [exits, setExits] = useState(0);
@@ -47,15 +51,16 @@ function Preview() {
           Jeu : {game}
         </button>
         <span>onExit : {exits}</span>
+        <SoundToggle services={gameServices} />
       </p>
       {game === "hunt" ? (
-        <TreasureHunt services={services} onExit={() => setExits((n) => n + 1)} />
+        <TreasureHunt services={gameServices} onExit={() => setExits((n) => n + 1)} />
       ) : game === "quiz" ? (
-        <FamilyChallenge services={services} onExit={() => setExits((n) => n + 1)} />
+        <FamilyChallenge services={gameServices} onExit={() => setExits((n) => n + 1)} />
       ) : game === "duel" ? (
-        <FaceOffDuel services={services} onExit={() => setExits((n) => n + 1)} />
+        <FaceOffDuel services={gameServices} onExit={() => setExits((n) => n + 1)} />
       ) : (
-        <TorchHunt services={services} onExit={() => setExits((n) => n + 1)} />
+        <TorchHunt services={gameServices} onExit={() => setExits((n) => n + 1)} />
       )}
     </div>
   );

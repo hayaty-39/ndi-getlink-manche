@@ -149,6 +149,9 @@ export const gamesMessages = {
     "torch.replay": "Rejouer",
     "torch.exit": "Retour aux jeux",
     "torch.scoreLabel": "Lampe torche",
+    "sound.label": "Son",
+    "sound.on": "Son activé",
+    "sound.off": "Son coupé",
   },
   en: {
     "back": "Back to the museum",
@@ -297,6 +300,9 @@ export const gamesMessages = {
     "torch.replay": "Play again",
     "torch.exit": "Back to the games",
     "torch.scoreLabel": "Torchlight",
+    "sound.label": "Sound",
+    "sound.on": "Sound on",
+    "sound.off": "Sound off",
   },
 } satisfies { fr: Record<string, string>; en: Record<string, string> };
 

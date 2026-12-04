@@ -6,7 +6,8 @@
  * Sauvegarde uniquement via StorageService ; reprise à l'énigme en cours après rechargement.
  */
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
-import type { ProgressData, Services } from "../../shared/contracts";
+import type { ProgressData } from "../../shared/contracts";
+import type { GameServices } from "./sound/soundTypes";
 import { Badge, Button, Card, PortalRings } from "../../shared/components";
 import { treasureBadges, treasureSecret, type SourcedRiddle } from "../../content/games";
 import { ensureGamesMessages } from "./games.messages";
@@ -22,14 +23,14 @@ import {
 import "./TreasureHunt.css";
 
 export interface TreasureHuntProps {
-  services: Services;
+  services: GameServices;
   onExit(): void;
 }
 
 type Solved = { riddle: SourcedRiddle; points: number; last: boolean };
 
 export function TreasureHunt({ services, onExit }: TreasureHuntProps) {
-  const { storage, language } = services;
+  const { storage, language, sound } = services;
   ensureGamesMessages(language);
   const lang = useSyncExternalStore(language.subscribe, language.getLang, language.getLang);
   const t = (key: string, vars?: Record<string, string | number>) => language.t(`games.${key}`, vars);
@@ -109,9 +110,11 @@ export function TreasureHunt({ services, onExit }: TreasureHuntProps) {
     if (!view.current || justSolved) return;
     const riddle = view.current;
     if (!isCorrect(riddle, index)) {
+      sound?.play("wrong");
       setWrong((w) => new Set(w).add(index));
       return;
     }
+    sound?.play("correct");
     const patch = solveRiddle(progress, riddle.id);
     if (!patch) return;
     const points = pointsFor(progress, riddle.id);

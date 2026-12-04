@@ -7,7 +7,8 @@
  * 15 s maximum par manche ; sauvegarde à la fin seulement (un addScore par joueur) ; la langue change à la manche suivante.
  */
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
-import type { Lang, Services } from "../../shared/contracts";
+import type { Lang } from "../../shared/contracts";
+import type { GameServices } from "./sound/soundTypes";
 import { Button } from "../../shared/components";
 import { ensureGamesMessages } from "./games.messages";
 import {
@@ -30,7 +31,7 @@ import {
 import "./FaceOffDuel.css";
 
 export interface FaceOffDuelProps {
-  services: Services;
+  services: GameServices;
   onExit(): void;
 }
 
@@ -42,7 +43,7 @@ const PLAYERS: readonly DuelPlayer[] = [0, 1];
 const KEYS: Record<string, [DuelPlayer, 0 | 1]> = { d: [0, 0], f: [0, 1], j: [1, 0], k: [1, 1] };
 
 export function FaceOffDuel({ services, onExit }: FaceOffDuelProps) {
-  const { storage, language } = services;
+  const { storage, language, sound } = services;
   ensureGamesMessages(language);
   const lang = useSyncExternalStore(language.subscribe, language.getLang, language.getLang);
   const t: T = (key, vars) => language.t(`games.${key}`, vars);
@@ -63,6 +64,17 @@ export function FaceOffDuel({ services, onExit }: FaceOffDuelProps) {
     if (phase === "intro" || phase === "finished") headingRef.current?.focus();
     if (phase === "revealed") nextRef.current?.querySelector("button")?.focus();
   }, [phase, duel?.round]);
+
+  // Sons (ME-8) : une manche gagnée = bonne réponse ; un choix faux = mauvaise réponse.
+  const heard = useRef({ results: 0, wrong: 0 });
+  useEffect(() => {
+    if (!duel) return;
+    const results = duel.results.length;
+    const wrong = duel.wrong[0].length + duel.wrong[1].length;
+    if (results > heard.current.results && duel.results[results - 1] !== "none") sound?.play("correct");
+    else if (wrong > heard.current.wrong) sound?.play("wrong");
+    heard.current = { results, wrong };
+  }, [duel, sound]);
 
   // Horloge de la manche (seulement pendant le jeu).
   useEffect(() => {
